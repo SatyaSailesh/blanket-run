@@ -12,7 +12,7 @@ from .contracts.blanket_run import (
     Application, Centre, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
 )
 from .repositories import RuleViolation, Snapshot, T, Transaction
-from .records import IDS, Reservation, contact, summary
+from .records import IDS, Reservation, audit_details, contact, summary
 from .security import Principal
 from .seed_data import Seed
 
@@ -60,6 +60,13 @@ class SQLiteTransaction:
         )
         return [model.model_validate_json(row["payload"]) for row in rows]
 
+    def volunteer_registered_or_pending(self, volunteer_id: str) -> bool:
+        return self.db.execute("""
+            SELECT 1 FROM records WHERE (kind='Volunteer' AND id=?)
+            OR (kind='Application' AND json_extract(payload,'$.status')='pending_verification'
+                AND json_extract(private,'$.volunteer_id')=?) LIMIT 1
+        """, (volunteer_id, volunteer_id)).fetchone() is not None
+
     def insert(self, record: T, details: dict | None = None) -> None:
         kind = type(record).__name__
         identity = getattr(record, IDS[type(record)])
@@ -80,7 +87,8 @@ class SQLiteTransaction:
             (new.model_dump_json(), json.dumps(details), contact(new, details), kind, identity),
         )
         self.changes.append({
-            "kind": kind, "id": identity, "before": summary(old), "after": summary(new),
+            "kind": kind, "id": identity, "before": summary(old),
+            "after": summary(new) | audit_details(details),
         })
 
     def replay(self, scope, fingerprint: str, model: type[T]) -> T | None:
@@ -134,15 +142,8 @@ class SQLiteRepository:
             if tx.db.execute("SELECT 1 FROM metadata WHERE name='seed'").fetchone():
                 return False
             seed = seed_factory()
-            for record in [*seed.centres, *seed.shelters, *seed.deliveries,
-                           *seed.needs, *seed.emergencies]:
-                tx.insert(record)
-            for v in seed.volunteers:
-                tx.insert(v, {"profile": seed.profiles[v.volunteer_id].model_dump()})
-            for d in seed.donations:
-                tx.insert(d, {"owner": f"demo-donor-{d.donation_id}", "accepted_quantity": d.quantity})
-            for r in seed.requests:
-                tx.insert(r, {"urgency": "medium", "reason": "Synthetic winter relief"})
+            for record, private in seed.storage_rows():
+                tx.insert(record, private)
             tx.audit(Principal(sub="synthetic-seed", role="admin"), "initialize")
             tx.db.execute("INSERT INTO metadata VALUES('seed',?)", (json.dumps(seed.summary()),))
             return True
@@ -166,6 +167,15 @@ class SQLiteRepository:
     def read(self, model: type[T], identity: str) -> tuple[T, dict]:
         with self._transaction() as tx:
             return tx.get(model, identity), tx.details(model, identity)
+
+    def record_conflict(self, actor: Principal, operation: str) -> None:
+        with self._transaction(write=True) as tx:
+            tx.changes.append({"rejected_operation": operation})
+            tx.audit(actor, "blockedConflict")
+
+    def count_conflicts(self) -> int:
+        with self._transaction() as tx:
+            return tx.db.execute("SELECT count(*) FROM audit WHERE operation='blockedConflict'").fetchone()[0]
 
     def due(self, now: datetime) -> list[Reservation]:
         with self._transaction() as tx:

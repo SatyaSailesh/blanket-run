@@ -3,8 +3,9 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from .repositories import Repository, Snapshot
+from .repositories import read_view, Repository, Snapshot
 from .security import IdentityProvider, Principal
+from .weather import as_of
 
 bearer = HTTPBearer(scheme_name="bearerAuth", bearerFormat="JWT", auto_error=False)
 
@@ -32,7 +33,15 @@ def require_admin(user: User) -> None:
 def read_snapshot(request: Request) -> Snapshot:
     repository: Repository = request.app.state.repository
     try:
-        return repository.snapshot()
+        data = read_view(repository, request.scope["route"].operation_id)
+        engine = getattr(request.app.state, "allocator", None)
+        if engine is None:
+            return data
+        now = engine.clock()
+        return data.model_copy(update={"shelters": tuple(
+            s.model_copy(update={"weather": as_of(s.weather, now, engine.settings.weather)})
+            for s in data.shelters
+        )})
     except OSError as exc:
         raise HTTPException(503) from exc
 

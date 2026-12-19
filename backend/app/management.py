@@ -44,8 +44,9 @@ class Mutation:
     key: str
     path_params: dict
 
-    def fingerprint(self, body: ContractModel) -> str:
-        payload = [self.actor.role, self.actor.entity_id, self.path_params, body.model_dump(mode="json")]
+    def fingerprint(self, body: ContractModel | None) -> str:
+        payload = [self.actor.role, self.actor.entity_id, self.path_params,
+                   body.model_dump(mode="json") if body else None]
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
     def run(self, body: ContractModel, model: type[T], change: Callable[[Services], T]) -> T:
@@ -61,6 +62,7 @@ def mutation(
 ) -> Mutation:
     if not key.strip() or len(request.headers.getlist("idempotency-key")) != 1:
         raise HTTPException(422)
+    request.state.mutation_actor = user
     return Mutation(
         request.app.state.repository, user, request.scope["route"].operation_id,
         key, request.path_params,
@@ -137,5 +139,5 @@ def list_requests(user: User, data: Data, request: Request) -> list[ShelterReque
 def create_request(body: RequestCreate, write: Write, request: Request) -> ShelterRequest:
     engine = request.app.state.allocator
     return write.run(body, ShelterRequest, lambda service: service.create_request(
-        body, engine.settings.priority, engine.clock(),
+        body, engine.settings.priority, engine.clock(), engine.settings.weather,
     ))

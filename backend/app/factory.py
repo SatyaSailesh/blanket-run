@@ -3,18 +3,16 @@ from datetime import datetime, timezone
 
 from fastapi import FastAPI
 
-from backend.scripts.generate_dataset import generate
-
 from .allocation import Allocator
 from .api import VERSION, router
 from .dispatch_api import router as dispatch_router
 from .config import Settings
-from .errors import ApiCORS, register_errors
+from .delivery_api import router as delivery_router
+from .errors import ApiCORS, error_response, register_errors
 from .management import router as management_router
 from .repositories import LocalRepository, Repository, WritableRepository
 from .routing import JourneyCache, RoutingProvider, SimulatedRouting
 from .security import IdentityProvider, LocalIdentityProvider
-from .sqlite_repository import SQLiteRepository
 
 
 def create_app(
@@ -26,15 +24,29 @@ def create_app(
     clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
 ) -> FastAPI:
     settings = settings or Settings.load()
+    development = settings.app_env == "development"
+    if not development and isinstance(identity_provider, LocalIdentityProvider):
+        raise ValueError("Local tokens are disabled outside development")
+    if not development and isinstance(repository, WritableRepository):
+        if identity_provider is None or routing_provider is None or isinstance(routing_provider, SimulatedRouting):
+            raise ValueError("Explicit production identity and road routing providers required")
     app = FastAPI(
         title="Blanket Run API",
         version=VERSION,
         description="Synthetic local data. Authorize with a development JWT. Reuse the same "
                     "Idempotency-Key only when retrying the same action.",
         redirect_slashes=False,
+        openapi_url="/openapi.json" if development else None,
     )
     if repository is None:
-        if settings.app_env == "development":
+        if settings.repository_backend == "dynamodb":
+            from .dynamo_access import development_repository
+
+            repository = development_repository(settings)
+        elif development:
+            from backend.scripts.generate_dataset import generate
+            from .sqlite_repository import SQLiteRepository
+
             repository = SQLiteRepository(settings.database_path)
             repository.initialize(generate)
         else:
@@ -46,6 +58,18 @@ def create_app(
         if identity_provider is not None
         else LocalIdentityProvider.from_settings(settings)
     )
+
+    @app.middleware("http")
+    async def private_response(request, call_next):
+        try:
+            response = await call_next(request)
+        except Exception:
+            # Avoid sending an exception containing headers or request bodies
+            # through the ASGI server's traceback logger.
+            response = error_response(500)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
     app.add_middleware(
         ApiCORS,
         allow_origins=settings.cors_origins,
@@ -62,4 +86,5 @@ def create_app(
         app.state.allocator = Allocator(settings, JourneyCache(routing_provider), clock)
         app.include_router(management_router)
         app.include_router(dispatch_router)
+        app.include_router(delivery_router)
     return app

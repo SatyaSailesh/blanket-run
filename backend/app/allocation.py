@@ -12,16 +12,18 @@ from .contracts.blanket_run import (
 )
 from .management import Mutation
 from .matching import propose
-from .repositories import RuleViolation, Transaction
+from .repositories import read_view, RuleViolation, Transaction
 from .reservations import StaleCandidate, reserve
 from .routing import RoutingProvider
 
 
 class Allocator:
-    def __init__(self, settings: Settings, routes: RoutingProvider, clock: Callable[[], datetime]):
+    def __init__(self, settings: Settings, routes: RoutingProvider, clock: Callable[[], datetime],
+                 *, planner=propose):
         self.settings = settings
         self.routes = routes
         self.clock = clock
+        self.planner = planner
 
     def preview(self, write: Mutation, body: AllocationInput) -> AllocationPlan:
         repo = write.repository
@@ -30,7 +32,7 @@ class Allocator:
         if previous is not None:
             return previous
         # No provider call while holding a database write transaction.
-        tasks, outstanding = propose(repo.snapshot(), body.request_id, self.routes)
+        tasks, outstanding = self.planner(read_view(repo, "planning"), body.request_id, self.routes)
         plan = AllocationPlan(
             plan_id="PLAN-" + uuid4().hex, request_id=body.request_id,
             candidates=[task for task, _ in tasks], unallocated_quantity=outstanding,
@@ -65,6 +67,8 @@ class Allocator:
         budget = sum(c.quantity for c in plan.candidates)
         committed = []
         retries = 0
+        size = 128
+        replay_limit = getattr(repo, "replay_limit", None)
 
         # Replaying each durable child reconstructs the original response even
         # after an interrupted approval, a different worker, or later expiry.
@@ -81,7 +85,7 @@ class Allocator:
                     # A previous worker committed a replacement. Its split may
                     # differ from the preview, so rebuild only the unused budget.
                     try:
-                        tasks, _ = propose(repo.snapshot(), plan.request_id, self.routes, budget)
+                        tasks, _ = self.planner(read_view(repo, "planning"), plan.request_id, self.routes, budget)
                     except RuleViolation as exc:
                         if exc.status in {409, 503}:
                             break
@@ -89,6 +93,12 @@ class Allocator:
                 if not tasks:
                     break
                 candidate, inputs = tasks[0]
+                # Bound the size of the final replay before committing another
+                # child, including replacements with more detailed geometry.
+                if replay_limit and size + len(candidate.model_dump_json().encode()) + 2048 > replay_limit:
+                    if committed:
+                        break
+                    raise RuleViolation(503, "Route exceeds the delivery storage limit.")
                 try:
                     delivery = repo.execute(*child, lambda tx: reserve(
                         tx, plan.plan_id, owner, index, candidate, inputs, self.clock(),
@@ -101,7 +111,7 @@ class Allocator:
                             break
                         raise
                     try:
-                        alternatives, _ = propose(repo.snapshot(), plan.request_id, self.routes, budget)
+                        alternatives, _ = self.planner(read_view(repo, "planning"), plan.request_id, self.routes, budget)
                     except RuleViolation as exc:
                         if committed and exc.status in {409, 503}:
                             break
@@ -114,6 +124,7 @@ class Allocator:
                     tasks = alternatives
                     continue
             committed.append(delivery)
+            size += len(delivery.model_dump_json().encode()) + 1
             budget -= delivery.quantity
             if tasks:
                 expected, _ = tasks.pop(0)

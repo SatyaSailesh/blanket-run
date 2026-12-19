@@ -9,7 +9,8 @@ from backend.app.sqlite_repository import SQLiteRepository
 
 if __name__ == "__main__":
     settings = Settings.load()
-    if settings.app_env != "development" or not settings.database_path.is_file():
+    if (settings.app_env != "development" or settings.repository_backend != "sqlite"
+            or not settings.database_path.is_file()):
         raise SystemExit("Select an initialized local development database.")
     released = expire_due(SQLiteRepository(settings.database_path), datetime.now(timezone.utc))
     print(f"Released {len(released)} expired reservation(s).")

@@ -1,6 +1,8 @@
 fastapi>=0.115,<1
-boto3>=1.38,<2
+httpx>=0.28,<1
+boto3>=1.45.5,<2
+mangum>=0.22,<1
 pydantic>=2.10,<3
-PyJWT>=2.10,<3
+PyJWT[crypto]>=2.15.1,<3
 python-dotenv>=1,<2
 uvicorn>=0.30,<1

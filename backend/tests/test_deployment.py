@@ -1,0 +1,180 @@
+"""Offline authentication, adapter and proxy tests. All keys are ephemeral."""
+
+import asyncio
+import json
+import os
+import secrets
+import time
+import unittest
+from unittest.mock import Mock, patch
+
+import jwt
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+from backend.app import aws_runtime as runtime
+from backend.app.cognito import CognitoIdentityProvider
+from backend.app.config import Settings
+from backend.app.contracts.blanket_run import Centre, Delivery, Shelter, ShelterRequest, Volunteer
+from backend.app.factory import create_app
+from backend.app.matching import propose
+from backend.app.recovery import find_backup
+from backend.app.repositories import RuleViolation, Snapshot
+from backend.app.routing import AmazonLocationRouting, limit_routes
+from backend.app.security import LocalIdentityProvider
+from backend.tests.reservation_cases import example
+
+ENV = dict(APP_ENV="production", DATA_MODE="synthetic", AWS_REGION="ap-south-1",
+           COGNITO_USER_POOL_ID="ap-south-1_Example", COGNITO_CLIENT_ID="exampleClient",
+           COGNITO_SCOPE="blanket-run/access", TABLE_PREFIX="review-synthetic",
+           CORS_ORIGINS="https://demo.example.invalid", ROUTING_MODE="amazon_location")
+
+
+class DeploymentTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    def setUp(self):
+        env = patch.dict(os.environ, ENV, clear=True)
+        env.start()
+        self.addCleanup(env.stop)
+        self.row = {"role": {"S": "volunteer"}, "entity_id": {"S": "V001"}, "approved": {"BOOL": True}}
+        self.lookup = Mock(return_value=self.row)
+        self.auth = CognitoIdentityProvider(
+            ENV["AWS_REGION"], ENV["COGNITO_USER_POOL_ID"], ENV["COGNITO_CLIENT_ID"],
+            ENV["COGNITO_SCOPE"], self.lookup,
+        )
+        keys = patch.object(jwt.PyJWKClient, "get_signing_key", return_value=Mock(key=self.key.public_key()))
+        self.keys = keys.start()
+        self.addCleanup(keys.stop)
+
+    def token(self, **claims):
+        now = int(time.time())
+        payload = dict(sub="operator", exp=now + 300, iat=now, token_use="access", iss=self.auth.issuer,
+                       scope=ENV["COGNITO_SCOPE"], client_id=ENV["COGNITO_CLIENT_ID"], role="admin")
+        return jwt.encode(payload | claims, self.key, algorithm="RS256", headers={"kid": "local-test"})
+
+    def test_signed_access_token_uses_only_authoritative_scope(self):
+        token = self.token()
+        user = self.auth.authenticate(token)
+        self.assertEqual((user.sub, user.role, user.entity_id), ("operator", "volunteer", "V001"))
+        self.lookup.assert_called_once_with("operator")
+        self.row.pop("entity_id")
+        self.assertIsNone(self.auth.authenticate(token))
+        self.row.update(role={"S": "admin"}, approved={"BOOL": False})
+        self.assertIsNone(self.auth.authenticate(token))
+        self.lookup.return_value = None
+        self.assertIsNone(self.auth.authenticate(token))
+
+    def test_wrong_use_issuer_scope_client_expiry_and_signature_rejected(self):
+        for claims in ({"token_use": "id"}, {"iss": "other"}, {"scope": "unrelated"},
+                       {"client_id": "unrelated"}, {"aud": "unrelated"}, {"exp": 1}):
+            self.assertIsNone(self.auth.authenticate(self.token(**claims)))
+        local = jwt.encode({"sub": "local"}, secrets.token_bytes(32), algorithm="HS256")
+        self.assertIsNone(self.auth.authenticate(local))
+        self.keys.return_value.key = rsa.generate_private_key(public_exponent=65537, key_size=2048).public_key()
+        self.assertIsNone(self.auth.authenticate(self.token()))
+        self.lookup.assert_not_called()
+        self.keys.side_effect = jwt.exceptions.PyJWKClientConnectionError("offline")
+        with self.assertRaises(RuleViolation) as error:
+            self.auth.authenticate(self.token())
+        self.assertEqual(error.exception.status, 503)
+
+    def test_unsafe_lambda_settings_fail_closed(self):
+        for key, value in {
+            "APP_ENV": "development", "ROUTING_MODE": "simulated", "AWS_PROFILE": "personal",
+            "COGNITO_USER_POOL_ID": "wrong", "CORS_ORIGINS": "http://localhost:5173",
+            "LOCAL_JWT_SECRET": secrets.token_urlsafe(32), "AWS_ENDPOINT_URL": "http://localhost",
+            "TABLE_PREFIX": "operational", "COGNITO_CLIENT_ID": "", "COGNITO_SCOPE": "",
+        }.items():
+            with self.subTest(key=key), patch.dict(os.environ, {key: value}), self.assertRaises(ValueError):
+                runtime.build_api(Mock())
+        with self.assertRaises(ValueError):
+            create_app(Settings(app_env="production"), identity_provider=LocalIdentityProvider(secrets.token_urlsafe(32)))
+        with self.assertRaises(ValueError):
+            runtime.weather_handler({"id": "demo"}, None)
+
+    def test_api_gateway_v2_mangum_cognito_and_scoped_dynamo_reads(self):
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        self.addCleanup(asyncio.set_event_loop, None)
+        self.addCleanup(loop.close)
+        session = Mock()
+        dynamo, routes = Mock(), Mock()
+        session.client.side_effect = lambda name, **kw: {"dynamodb": dynamo, "geo-routes": routes}[name]
+        dynamo.get_item.return_value = {"Item": self.row}
+        dynamo.scan.return_value = {"Items": []}
+        app = runtime.build_api(session)
+        ctx = Mock()
+        ctx.get_remaining_time_in_millis.return_value = 29000
+
+        def get(path, **headers):
+            event = {"version": "2.0", "rawPath": path, "rawQueryString": "",
+                     "requestContext": {"http": {"method": "GET", "path": path, "sourceIp": "127.0.0.1"}},
+                     "headers": {"host": "gateway.example.invalid", "origin": ENV["CORS_ORIGINS"], **headers}}
+            with patch.object(runtime, "_api", return_value=app):
+                return runtime.api_handler(event, ctx)
+
+        self.assertEqual(get("/api/v1/health")["statusCode"], 200)
+        self.assertEqual(get("/api/v1/centres")["statusCode"], 401)
+        self.assertEqual(get("/openapi.json")["statusCode"], 404)
+        self.assertEqual(get("/api/v1/map", authorization="Bearer " + self.token())["statusCode"], 403)
+        response = get("/api/v1/deliveries", authorization="Bearer " + self.token())
+        self.assertEqual(response["statusCode"], 200)
+        self.assertEqual(json.loads(response["body"]), [])
+        self.assertEqual(response["headers"]["cache-control"], "no-store")
+        self.assertEqual(response["headers"]["access-control-allow-origin"], ENV["CORS_ORIGINS"])
+        dynamo.scan.assert_called_once_with(TableName="review-synthetic-Deliveries", ConsistentRead=True)
+        self.assertEqual(dynamo.get_item.call_args.kwargs["TableName"], "review-synthetic-Users")
+        self.assertEqual(get("/api/v1/map", authorization="a,b")["statusCode"], 422)
+        routes.calculate_routes.assert_not_called()
+
+    def test_real_provider_budget_includes_retries_and_cache_misses(self):
+        client = Mock()
+        client.calculate_routes.return_value = {"Routes": []}
+        provider = AmazonLocationRouting(client)
+        args = example(Volunteer), example(Centre), example(Shelter)
+        with limit_routes(1, 10):
+            self.assertIsNone(provider.route(*args))
+            with self.assertRaises(RuleViolation) as error:
+                provider.route(*args)
+            self.assertEqual(error.exception.status, 503)
+        with limit_routes(5, 0), self.assertRaises(RuleViolation):
+            provider.route(*args)
+        client.calculate_routes.assert_called_once()
+
+    def test_route_cap_preserves_only_evaluated_journeys(self):
+        data = Snapshot(
+            centres=[example(Centre)], shelters=[example(
+                Shelter, required_blankets=150, existing_blankets=20, committed_blankets=30,
+                unallocated_demand=100,
+            )],
+            requests=[example(ShelterRequest, requested_quantity=130, remaining_quantity=100)],
+            volunteers=[example(Volunteer, volunteer_id=v) for v in ("V002", "V003")], deliveries=[],
+        )
+        client = Mock()
+        leg = {"Geometry": {"LineString": [[77.1, 28.7], [77.2, 28.6]]},
+               "VehicleLegDetails": {"Summary": {"Overview": {"Distance": 300, "Duration": 60}}}}
+        client.calculate_routes.return_value = {"Routes": [{"Legs": [leg, leg]}]}
+        routes = AmazonLocationRouting(client)
+        with limit_routes(1, 10):
+            tasks, left = propose(data, "REQ001", routes)
+            self.assertEqual((len(tasks), tasks[0][0].quantity, left), (1, 50, 50))
+            self.assertEqual(tasks[0][0].route.source, "amazon_location")
+            with self.assertRaises(RuleViolation) as missing:
+                propose(data, "REQ001", routes)
+            self.assertEqual(missing.exception.status, 503)
+        with limit_routes(1, 10):
+            self.assertEqual(find_backup(data, example(Delivery), routes, None).volunteer_id, "V002")
+        self.assertEqual(client.calculate_routes.call_count, 2)
+
+    def test_separate_job_handlers_use_injected_dependencies(self):
+        repo = Mock()
+        repo.due.return_value = []
+        repo.snapshot.return_value.shelters = []
+        with patch.object(runtime, "_jobs_storage", return_value=(Settings(), repo)):
+            self.assertEqual(runtime.expiry_handler({}, None), {"released": 0})
+            with patch.dict(os.environ, {"WEATHER_MODE": "open_meteo"}):
+                with self.assertRaises(ValueError):
+                    runtime.weather_handler({}, None)
+                self.assertEqual(runtime.weather_handler({"id": "daily"}, None)["review_shelter_ids"], [])

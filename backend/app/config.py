@@ -1,14 +1,36 @@
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .priority import PriorityPolicy
 
 BACKEND = Path(__file__).resolve().parents[1]
 FIXTURES = BACKEND.parent / "docs" / "mock-data" / "responses.json"
+
+
+def synthetic_prefix(value: str) -> bool:
+    return len(value) <= 61 and re.fullmatch(r"[a-z][a-z0-9-]+-synthetic", value) is not None
+
+
+class WeatherPolicy(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+
+    ttl_seconds: int = Field(default=1800, gt=0)
+    max_age_seconds: int = Field(default=21600, gt=0)
+    timeout_seconds: float = Field(default=3, gt=0, le=15)
+    attempts: int = Field(default=2, ge=1, le=3)
+    alert_c: float = 5.0
+
+    @model_validator(mode="after")
+    def check_window(self):
+        if self.max_age_seconds < self.ttl_seconds:
+            raise ValueError("Maximum age must cover the freshness window")
+        return self
 
 
 @dataclass(frozen=True)
@@ -19,11 +41,19 @@ class Settings:
     local_jwt_secret: str = field(default="", repr=False)
     database_path: Path = BACKEND / ".local" / "blanket-run.sqlite3"
     priority: PriorityPolicy = field(default_factory=PriorityPolicy)
+    weather: WeatherPolicy = field(default_factory=WeatherPolicy)
     plan_seconds: int = 300
     reservation_seconds: int = 900
     routing_mode: str = "simulated"
+    repository_backend: str = "sqlite"
+    aws_profile: str = ""
+    aws_region: str = ""
+    aws_expected_account: str = field(default="", repr=False)
+    table_prefix: str = ""
 
     def __post_init__(self) -> None:
+        if self.repository_backend not in {"sqlite", "dynamodb"}:
+            raise ValueError("REPOSITORY_BACKEND must be sqlite or dynamodb")
         if self.plan_seconds <= 0 or self.reservation_seconds <= 0:
             raise ValueError("Plan and reservation lifetimes must be positive")
         if self.routing_mode not in {"simulated", "amazon_location"}:
@@ -32,18 +62,21 @@ class Settings:
             raise ValueError("The local backend supports only DATA_MODE=synthetic")
         for origin in self.cors_origins:
             url = urlsplit(origin)
+            # Accessing port also rejects malformed and out-of-range values.
+            port = url.port
             if (
                 url.scheme not in {"http", "https"}
                 or not url.hostname
                 or url.username is not None
                 or "*" in origin
+                or port == 0 or any(c.isspace() for c in origin) or "\\" in origin
                 or origin != f"{url.scheme}://{url.netloc}"
             ):
                 raise ValueError("CORS_ORIGINS must contain exact HTTP(S) origins")
 
     @classmethod
-    def load(cls, env_file: Path = BACKEND / ".env") -> "Settings":
-        env = {**dotenv_values(env_file), **os.environ}
+    def load(cls, env_file: Path | None = BACKEND / ".env") -> "Settings":
+        env = {**(dotenv_values(env_file) if env_file else {}), **os.environ}
         origins = env.get("CORS_ORIGINS", "http://localhost:5173") or ""
         return cls(
             app_env=env.get("APP_ENV", "development"),
@@ -52,7 +85,13 @@ class Settings:
             local_jwt_secret=env.get("LOCAL_JWT_SECRET") or "",
             database_path=BACKEND / (env.get("LOCAL_DB_PATH") or ".local/blanket-run.sqlite3"),
             priority=PriorityPolicy.model_validate_json(env.get("PRIORITY_POLICY") or "{}"),
+            weather=WeatherPolicy.model_validate_json(env.get("WEATHER_POLICY") or "{}"),
             plan_seconds=int(env.get("PLAN_SECONDS", "300")),
             reservation_seconds=int(env.get("RESERVATION_SECONDS", "900")),
             routing_mode=env.get("ROUTING_MODE", "simulated"),
+            repository_backend=env.get("REPOSITORY_BACKEND", "sqlite"),
+            aws_profile=env.get("AWS_PROFILE", ""),
+            aws_region=env.get("AWS_REGION", ""),
+            aws_expected_account=env.get("AWS_EXPECTED_ACCOUNT_ID", ""),
+            table_prefix=env.get("TABLE_PREFIX", ""),
         )

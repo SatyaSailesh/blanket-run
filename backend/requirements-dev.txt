@@ -1,3 +1,4 @@
 -r requirements.txt
 -r ../requirements-contract.txt
-httpx>=0.28,<1
+# aws login profiles require the matching AWS Common Runtime package.
+botocore[crt]>=1.45.5,<2

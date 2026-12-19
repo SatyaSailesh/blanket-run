@@ -17,16 +17,19 @@ from botocore.exceptions import BotoCoreError, ClientError
 from .contracts.blanket_run import (
     AllocationPlan, Application, Centre, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
 )
-from .records import IDS, Reservation, contact, summary
+from .records import IDS, Reservation, VerificationCode, WeatherEntry, audit_details, contact, summary
 from .repositories import RuleViolation, Snapshot
+from .seed_data import EmergencyCase, NeedRecord
 
 TABLES = {
     Centre: "Centres", Shelter: "Shelters", Volunteer: "Volunteers",
     Application: "Applications", Donation: "Donations", ShelterRequest: "Requests",
     AllocationPlan: "Plans", Reservation: "Reservations", Delivery: "Deliveries",
+    VerificationCode: "VerificationCodes", WeatherEntry: "WeatherCache",
+    NeedRecord: "Needs", EmergencyCase: "EmergencyScenarios",
 }
 KEYS = {TABLES[model]: IDS[model] for model in TABLES}
-KEYS.update(AuditEvents="event_id", Idempotency="key", UniqueContacts="key")
+KEYS.update(Users="user_id", AuditEvents="event_id", Idempotency="key", UniqueContacts="key")
 
 _encode = TypeSerializer().serialize
 _decode = TypeDeserializer().deserialize
@@ -80,6 +83,10 @@ class DynamoTransaction:
     def list(self, model):
         return [record for record, _, _ in self.repo.scan(model)]
 
+    def volunteer_registered_or_pending(self, volunteer_id):
+        return bool(self.repo.lookup("Volunteers", volunteer_id)
+                    or self.repo.lookup("UniqueContacts", "APPLICATION#" + volunteer_id))
+
     def insert(self, record, details=None):
         self._stage(None, record, details or {})
 
@@ -105,10 +112,18 @@ class DynamoTransaction:
                 self.contacts[previous] = [identity, None]
             if current:
                 self.contacts.setdefault(current, [None, None])[1] = identity
+        if model is Application:
+            # Scanning pending applications alone cannot serialize two submissions
+            # by the same scoped volunteer with different contact numbers.
+            guard = "APPLICATION#" + details["volunteer_id"]
+            if old is None:
+                self.contacts[guard] = [None, identity]
+            elif new.status == "rejected":
+                self.contacts[guard] = [identity, None]
         self.writes[key] = new, details
         self.changes.append({
             "kind": model.__name__, "id": identity, "before": summary(old) if old else None,
-            "after": summary(new),
+            "after": summary(new) | audit_details(details),
         })
 
     def actions(self):
@@ -138,6 +153,7 @@ class DynamoTransaction:
                 ShelterRequest: ("status", "remaining_quantity", "committed_quantity"),
                 Volunteer: ("status", "verification_status", "active_delivery_id", "capacity_blankets"),
                 Delivery: ("status", "volunteer_id"), Reservation: ("status",),
+                VerificationCode: ("used", "attempts", "purpose"),
             }
             for i, field in enumerate(guards.get(model, ())):
                 names[f"#g{i}"] = field
@@ -172,6 +188,9 @@ class DynamoTransaction:
 
 
 class DynamoRepository:
+    # Leave headroom below the 400 KiB item limit for replay metadata.
+    replay_limit = 380 * 1024
+
     def __init__(self, client, prefix: str):
         if not prefix:
             raise ValueError("An environment-specific table prefix is required")
@@ -210,14 +229,35 @@ class DynamoRepository:
             raise RuleViolation(503, "Storage scan unavailable") from exc
 
     def snapshot(self):
-        # Scans are advisory. Every reservation rereads its four authoritative
-        # items and conditionally commits the versions used in the checks.
-        tx = DynamoTransaction(self)
-        donations = self.scan(Donation)
-        requests = self.scan(ShelterRequest)
+        return self.snapshot_for("all")
+
+    def snapshot_for(self, operation: str):
+        # Scans are advisory. Mutations always re-read and condition the relevant items.
+        views = {
+            "listCentres": {Centre}, "listVolunteers": {Volunteer},
+            "listDonations": {Donation}, "listApplications": {Application},
+            "listRequests": {Shelter, ShelterRequest}, "listPriorities": {Shelter, ShelterRequest},
+            "listShelters": {Shelter, ShelterRequest}, "refreshWeather": {Shelter},
+            "listDeliveries": {Delivery}, "getDelivery": {Delivery},
+            "analytics": {Delivery, ShelterRequest},
+            "planning": {Centre, Shelter, ShelterRequest, Volunteer},
+            "recovery": {Centre, Shelter, Volunteer},
+            "dashboard": {Centre, Shelter, ShelterRequest, Volunteer, Delivery},
+            "getMap": {Centre, Shelter, ShelterRequest, Volunteer, Delivery},
+        }
+        selected = views.get(operation, TABLES)
+
+        def rows(model):
+            return self.scan(model) if model in selected else []
+
+        def public(model):
+            return [item for item, _, _ in rows(model)]
+
+        donations = rows(Donation)
+        requests = rows(ShelterRequest)
         return Snapshot(
-            centres=tx.list(Centre), shelters=tx.list(Shelter), volunteers=tx.list(Volunteer),
-            deliveries=tx.list(Delivery), applications=tx.list(Application),
+            centres=public(Centre), shelters=public(Shelter), volunteers=public(Volunteer),
+            deliveries=public(Delivery), applications=public(Application),
             requests=[r for r, _, _ in requests], donations=[d for d, _, _ in donations],
             donor_subjects={d.donation_id: p["owner"] for d, p, _ in donations},
             urgencies={r.request_id: p["urgency"] for r, p, _ in requests},
@@ -229,6 +269,31 @@ class DynamoRepository:
 
     def due(self, now):
         return [r for r, _, _ in self.scan(Reservation) if r.status == "active" and r.expires_at <= now]
+
+    def record_conflict(self, actor, operation):
+        try:
+            self.client.put_item(**self.create("AuditEvents", _item({
+                "event_id": uuid4().hex, "actor": actor.sub, "role": actor.role, "scope": actor.entity_id,
+                "operation": "blockedConflict", "occurred_at": datetime.now(timezone.utc).isoformat(),
+                "changes": json.dumps([{"rejected_operation": operation}]),
+            }))["Put"])
+        except (ClientError, BotoCoreError) as exc:
+            raise RuleViolation(503, "Conflict counter unavailable") from exc
+
+    def count_conflicts(self):
+        params = dict(TableName=self.table("AuditEvents"), ConsistentRead=True, Select="COUNT",
+                      FilterExpression="#op = :op", ExpressionAttributeNames={"#op": "operation"},
+                      ExpressionAttributeValues={":op": _encode("blockedConflict")})
+        total = 0
+        try:
+            while True:
+                page = self.client.scan(**params)
+                total += page["Count"]
+                if not page.get("LastEvaluatedKey"):
+                    return total
+                params["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+        except (ClientError, BotoCoreError) as exc:
+            raise RuleViolation(503, "Conflict counter unavailable") from exc
 
     def replay(self, actor, operation, key, fingerprint, model):
         item = self.lookup("Idempotency", _scope_key(actor, operation, key))
@@ -260,9 +325,12 @@ class DynamoRepository:
                 "operation": operation, "occurred_at": datetime.now(timezone.utc).isoformat(),
                 "changes": json.dumps(tx.changes),
             })))
+            response = result.model_dump_json()
+            if len(response.encode()) > self.replay_limit:
+                raise RuleViolation(503, "Result exceeds the storage limit. Reduce the batch size.")
             actions.append(self.create("Idempotency", _item({
                 "key": _scope_key(actor, operation, key), "fingerprint": fingerprint,
-                "response": result.model_dump_json(), "event_id": event,
+                "response": response, "event_id": event,
             })))
             try:
                 self.client.transact_write_items(TransactItems=actions, ClientRequestToken=event)

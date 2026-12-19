@@ -57,10 +57,8 @@ def deliveries(user: User, data: Data) -> list[Delivery]:
 
 @router.get("/deliveries/{id}", operation_id="getDelivery",
             **access("admin", "volunteer", "centre", "shelter"))
-def delivery_detail(identity: Identity, user: User, data: Data) -> Delivery:
-    for delivery in data.deliveries:
-        if delivery.delivery_id == identity:
-            if not visible(user, delivery):
-                raise HTTPException(403)
-            return delivery
-    raise HTTPException(404)
+def delivery_detail(identity: Identity, user: User, request: Request) -> Delivery:
+    delivery, _ = request.app.state.repository.read(Delivery, identity)
+    if not visible(user, delivery):
+        raise HTTPException(403)
+    return delivery

@@ -13,6 +13,8 @@ from .repositories import RuleViolation, Transaction
 from .priority import PriorityPolicy, score
 from .rules import contact_key, demand, population_valid, unavailable_weather, unscored, valid_capacity
 from .security import Principal
+from .config import WeatherPolicy
+from .weather import as_of
 
 
 def _id(prefix: str) -> str:
@@ -77,14 +79,8 @@ class Services:
         if not all(re.fullmatch(r"DEMO-[A-Za-z0-9_-]+", ref) for ref in documents):
             raise RuleViolation(422, "Use fictional DEMO- document references only")
         volunteer_id = self.user.entity_id if self.user.role == "volunteer" else _id("V")
-        if self.user.role == "volunteer":
-            if any(v.volunteer_id == volunteer_id for v in self.tx.list(Volunteer)):
-                raise RuleViolation(409, "Volunteer already registered")
-            for pending in self.tx.list(Application):
-                if pending.status == "pending_verification":
-                    details = self.tx.details(Application, pending.application_id)
-                    if details["volunteer_id"] == volunteer_id:
-                        raise RuleViolation(409, "Application already pending")
+        if self.user.role == "volunteer" and self.tx.volunteer_registered_or_pending(volunteer_id):
+            raise RuleViolation(409, "Volunteer registered or application already pending")
         application = Application(application_id=_id("APP"), status="pending_verification")
         self.tx.insert(application, {
             "owner": self.user.sub, "volunteer_id": volunteer_id, "profile": body.model_dump(),
@@ -167,7 +163,8 @@ class Services:
         self.tx.update(donation, result, details)
         return result
 
-    def create_request(self, body: RequestCreate, policy: PriorityPolicy, now: datetime) -> ShelterRequest:
+    def create_request(self, body: RequestCreate, policy: PriorityPolicy, now: datetime,
+                       weather_policy: WeatherPolicy = WeatherPolicy()) -> ShelterRequest:
         self._owner(body.shelter_id)
         _required(body.reason)
         shelter = self.tx.get(Shelter, body.shelter_id)
@@ -190,7 +187,8 @@ class Services:
             committed_quantity=0, delivered_quantity=0, status="pending_allocation",
             created_at=now, priority=unscored(),
         )
-        request = request.model_copy(update={"priority": score(shelter, request, body.urgency, now, policy)})
+        current = shelter.model_copy(update={"weather": as_of(shelter.weather, now, weather_policy)})
+        request = request.model_copy(update={"priority": score(current, request, body.urgency, now, policy)})
         # Serialize competing submissions on the same shelter version in
         # DynamoDB without counting an unreserved request as incoming stock.
         self.tx.update(shelter, shelter)

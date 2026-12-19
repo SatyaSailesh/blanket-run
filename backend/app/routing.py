@@ -1,6 +1,9 @@
 """Full volunteer -> centre -> shelter journeys. No automatic provider fallback."""
 
 from collections import OrderedDict
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from math import asin, cos, radians, sin, sqrt
 from threading import Lock
@@ -12,6 +15,30 @@ from botocore.exceptions import BotoCoreError, ClientError
 
 from .contracts.blanket_run import Centre, Coordinate, Route, Shelter, Volunteer
 from .repositories import RuleViolation
+
+
+class RouteBudgetExhausted(RuleViolation):
+    def __init__(self):
+        super().__init__(503, "Routing budget exhausted. Retry with the same key.")
+
+
+@dataclass
+class RouteBudget:
+    remaining: int
+    deadline: float
+
+
+_budget: ContextVar[RouteBudget | None] = ContextVar("route_budget", default=None)
+
+
+@contextmanager
+def limit_routes(calls: int, seconds: float):
+    # FastAPI copies the request context into its sync worker thread.
+    token = _budget.set(RouteBudget(calls, monotonic() + seconds))
+    try:
+        yield
+    finally:
+        _budget.reset(token)
 
 
 def distance(a: Coordinate, b: Coordinate) -> float:
@@ -46,12 +73,18 @@ class AmazonLocationRouting:
     def from_session(cls, session):
         return cls(session.client("geo-routes", config=Config(
             connect_timeout=1, read_timeout=2, retries={"total_max_attempts": 1},
+            ignore_configured_endpoint_urls=True,
         )))
 
     def route(self, volunteer: Volunteer, centre: Centre, shelter: Shelter) -> Route | None:
         def point(location):
             return [location.longitude, location.latitude]
 
+        budget = _budget.get()
+        if budget is not None:
+            if budget.remaining <= 0 or monotonic() >= budget.deadline:
+                raise RouteBudgetExhausted()
+            budget.remaining -= 1
         mode = {"car": "Car", "van": "Car", "truck": "Truck", "bike": "Scooter"}
         response = self.client.calculate_routes(
             Origin=point(volunteer.location), Destination=point(shelter.location),
