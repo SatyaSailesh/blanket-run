@@ -1,0 +1,3202 @@
+[
+  {
+    "need_id": "NEED-S001-0",
+    "shelter_id": "S001",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 81,
+      "elderly_60_69": 20,
+      "elderly_70_79": 4,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 2,
+      "total": 142
+    },
+    "existing_blankets": 3,
+    "required_blankets": 142
+  },
+  {
+    "need_id": "NEED-S001-1",
+    "shelter_id": "S001",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 73,
+      "elderly_60_69": 11,
+      "elderly_70_79": 2,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 115
+    },
+    "existing_blankets": 12,
+    "required_blankets": 115
+  },
+  {
+    "need_id": "NEED-S001-2",
+    "shelter_id": "S001",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 49,
+      "elderly_60_69": 17,
+      "elderly_70_79": 7,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 0,
+      "total": 103
+    },
+    "existing_blankets": 23,
+    "required_blankets": 103
+  },
+  {
+    "need_id": "NEED-S001-3",
+    "shelter_id": "S001",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 46,
+      "elderly_60_69": 6,
+      "elderly_70_79": 7,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 84
+    },
+    "existing_blankets": 23,
+    "required_blankets": 84
+  },
+  {
+    "need_id": "NEED-S002-0",
+    "shelter_id": "S002",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 74,
+      "elderly_60_69": 4,
+      "elderly_70_79": 10,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 112
+    },
+    "existing_blankets": 32,
+    "required_blankets": 112
+  },
+  {
+    "need_id": "NEED-S002-1",
+    "shelter_id": "S002",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 53,
+      "elderly_60_69": 19,
+      "elderly_70_79": 5,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 0,
+      "total": 89
+    },
+    "existing_blankets": 46,
+    "required_blankets": 89
+  },
+  {
+    "need_id": "NEED-S002-2",
+    "shelter_id": "S002",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 28,
+      "residents_8_59": 77,
+      "elderly_60_69": 15,
+      "elderly_70_79": 13,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 3,
+      "total": 137
+    },
+    "existing_blankets": 58,
+    "required_blankets": 137
+  },
+  {
+    "need_id": "NEED-S002-3",
+    "shelter_id": "S002",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 28,
+      "residents_8_59": 39,
+      "elderly_60_69": 16,
+      "elderly_70_79": 8,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 2,
+      "total": 100
+    },
+    "existing_blankets": 58,
+    "required_blankets": 100
+  },
+  {
+    "need_id": "NEED-S003-0",
+    "shelter_id": "S003",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 49,
+      "elderly_60_69": 9,
+      "elderly_70_79": 14,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 4,
+      "total": 94
+    },
+    "existing_blankets": 5,
+    "required_blankets": 94
+  },
+  {
+    "need_id": "NEED-S003-1",
+    "shelter_id": "S003",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 40,
+      "elderly_60_69": 11,
+      "elderly_70_79": 3,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 0,
+      "total": 74
+    },
+    "existing_blankets": 12,
+    "required_blankets": 74
+  },
+  {
+    "need_id": "NEED-S003-2",
+    "shelter_id": "S003",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 57,
+      "elderly_60_69": 12,
+      "elderly_70_79": 9,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 0,
+      "total": 104
+    },
+    "existing_blankets": 18,
+    "required_blankets": 104
+  },
+  {
+    "need_id": "NEED-S003-3",
+    "shelter_id": "S003",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 68,
+      "elderly_60_69": 3,
+      "elderly_70_79": 15,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 1,
+      "total": 98
+    },
+    "existing_blankets": 18,
+    "required_blankets": 98
+  },
+  {
+    "need_id": "NEED-S004-0",
+    "shelter_id": "S004",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 51,
+      "elderly_60_69": 10,
+      "elderly_70_79": 10,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 95
+    },
+    "existing_blankets": 12,
+    "required_blankets": 95
+  },
+  {
+    "need_id": "NEED-S004-1",
+    "shelter_id": "S004",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 71,
+      "elderly_60_69": 3,
+      "elderly_70_79": 7,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 1,
+      "total": 111
+    },
+    "existing_blankets": 21,
+    "required_blankets": 111
+  },
+  {
+    "need_id": "NEED-S004-2",
+    "shelter_id": "S004",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 13,
+      "residents_8_59": 64,
+      "elderly_60_69": 9,
+      "elderly_70_79": 11,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 0,
+      "total": 107
+    },
+    "existing_blankets": 29,
+    "required_blankets": 107
+  },
+  {
+    "need_id": "NEED-S004-3",
+    "shelter_id": "S004",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 63,
+      "elderly_60_69": 12,
+      "elderly_70_79": 3,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 104
+    },
+    "existing_blankets": 29,
+    "required_blankets": 104
+  },
+  {
+    "need_id": "NEED-S005-0",
+    "shelter_id": "S005",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 55,
+      "elderly_60_69": 11,
+      "elderly_70_79": 6,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 4,
+      "total": 96
+    },
+    "existing_blankets": 13,
+    "required_blankets": 96
+  },
+  {
+    "need_id": "NEED-S005-1",
+    "shelter_id": "S005",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 51,
+      "elderly_60_69": 17,
+      "elderly_70_79": 10,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 4,
+      "total": 94
+    },
+    "existing_blankets": 26,
+    "required_blankets": 94
+  },
+  {
+    "need_id": "NEED-S005-2",
+    "shelter_id": "S005",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 6,
+      "residents_8_59": 51,
+      "elderly_60_69": 3,
+      "elderly_70_79": 11,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 3,
+      "total": 75
+    },
+    "existing_blankets": 35,
+    "required_blankets": 75
+  },
+  {
+    "need_id": "NEED-S005-3",
+    "shelter_id": "S005",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 56,
+      "elderly_60_69": 6,
+      "elderly_70_79": 2,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 4,
+      "total": 85
+    },
+    "existing_blankets": 35,
+    "required_blankets": 85
+  },
+  {
+    "need_id": "NEED-S006-0",
+    "shelter_id": "S006",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 46,
+      "elderly_60_69": 8,
+      "elderly_70_79": 8,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 1,
+      "total": 81
+    },
+    "existing_blankets": 5,
+    "required_blankets": 81
+  },
+  {
+    "need_id": "NEED-S006-1",
+    "shelter_id": "S006",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 57,
+      "elderly_60_69": 7,
+      "elderly_70_79": 8,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 2,
+      "total": 84
+    },
+    "existing_blankets": 15,
+    "required_blankets": 84
+  },
+  {
+    "need_id": "NEED-S006-2",
+    "shelter_id": "S006",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 70,
+      "elderly_60_69": 4,
+      "elderly_70_79": 10,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 0,
+      "total": 108
+    },
+    "existing_blankets": 23,
+    "required_blankets": 108
+  },
+  {
+    "need_id": "NEED-S006-3",
+    "shelter_id": "S006",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 55,
+      "elderly_60_69": 15,
+      "elderly_70_79": 4,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 4,
+      "total": 85
+    },
+    "existing_blankets": 23,
+    "required_blankets": 85
+  },
+  {
+    "need_id": "NEED-S007-0",
+    "shelter_id": "S007",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 70,
+      "elderly_60_69": 11,
+      "elderly_70_79": 9,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 3,
+      "total": 116
+    },
+    "existing_blankets": 16,
+    "required_blankets": 116
+  },
+  {
+    "need_id": "NEED-S007-1",
+    "shelter_id": "S007",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 54,
+      "elderly_60_69": 6,
+      "elderly_70_79": 13,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 2,
+      "total": 102
+    },
+    "existing_blankets": 21,
+    "required_blankets": 102
+  },
+  {
+    "need_id": "NEED-S007-2",
+    "shelter_id": "S007",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 71,
+      "elderly_60_69": 15,
+      "elderly_70_79": 7,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 4,
+      "total": 122
+    },
+    "existing_blankets": 31,
+    "required_blankets": 122
+  },
+  {
+    "need_id": "NEED-S007-3",
+    "shelter_id": "S007",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 18,
+      "residents_8_59": 71,
+      "elderly_60_69": 11,
+      "elderly_70_79": 6,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 0,
+      "total": 111
+    },
+    "existing_blankets": 31,
+    "required_blankets": 111
+  },
+  {
+    "need_id": "NEED-S008-0",
+    "shelter_id": "S008",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 8,
+      "residents_8_59": 90,
+      "elderly_60_69": 12,
+      "elderly_70_79": 11,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 4,
+      "total": 126
+    },
+    "existing_blankets": 9,
+    "required_blankets": 126
+  },
+  {
+    "need_id": "NEED-S008-1",
+    "shelter_id": "S008",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 72,
+      "elderly_60_69": 19,
+      "elderly_70_79": 3,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 2,
+      "total": 125
+    },
+    "existing_blankets": 16,
+    "required_blankets": 125
+  },
+  {
+    "need_id": "NEED-S008-2",
+    "shelter_id": "S008",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 71,
+      "elderly_60_69": 8,
+      "elderly_70_79": 12,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 1,
+      "total": 120
+    },
+    "existing_blankets": 25,
+    "required_blankets": 120
+  },
+  {
+    "need_id": "NEED-S008-3",
+    "shelter_id": "S008",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 88,
+      "elderly_60_69": 8,
+      "elderly_70_79": 7,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 0,
+      "total": 112
+    },
+    "existing_blankets": 25,
+    "required_blankets": 112
+  },
+  {
+    "need_id": "NEED-S009-0",
+    "shelter_id": "S009",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 50,
+      "elderly_60_69": 11,
+      "elderly_70_79": 12,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 2,
+      "total": 86
+    },
+    "existing_blankets": 20,
+    "required_blankets": 86
+  },
+  {
+    "need_id": "NEED-S009-1",
+    "shelter_id": "S009",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 18,
+      "residents_8_59": 67,
+      "elderly_60_69": 17,
+      "elderly_70_79": 3,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 3,
+      "total": 114
+    },
+    "existing_blankets": 27,
+    "required_blankets": 114
+  },
+  {
+    "need_id": "NEED-S009-2",
+    "shelter_id": "S009",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 89,
+      "elderly_60_69": 4,
+      "elderly_70_79": 4,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 109
+    },
+    "existing_blankets": 42,
+    "required_blankets": 109
+  },
+  {
+    "need_id": "NEED-S009-3",
+    "shelter_id": "S009",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 84,
+      "elderly_60_69": 16,
+      "elderly_70_79": 10,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 133
+    },
+    "existing_blankets": 42,
+    "required_blankets": 133
+  },
+  {
+    "need_id": "NEED-S010-0",
+    "shelter_id": "S010",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 79,
+      "elderly_60_69": 19,
+      "elderly_70_79": 8,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 138
+    },
+    "existing_blankets": 28,
+    "required_blankets": 138
+  },
+  {
+    "need_id": "NEED-S010-1",
+    "shelter_id": "S010",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 89,
+      "elderly_60_69": 16,
+      "elderly_70_79": 6,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 1,
+      "total": 134
+    },
+    "existing_blankets": 43,
+    "required_blankets": 134
+  },
+  {
+    "need_id": "NEED-S010-2",
+    "shelter_id": "S010",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 47,
+      "elderly_60_69": 6,
+      "elderly_70_79": 12,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 3,
+      "total": 93
+    },
+    "existing_blankets": 56,
+    "required_blankets": 93
+  },
+  {
+    "need_id": "NEED-S010-3",
+    "shelter_id": "S010",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 13,
+      "residents_8_59": 62,
+      "elderly_60_69": 4,
+      "elderly_70_79": 10,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 2,
+      "total": 92
+    },
+    "existing_blankets": 56,
+    "required_blankets": 92
+  },
+  {
+    "need_id": "NEED-S011-0",
+    "shelter_id": "S011",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 8,
+      "residents_8_59": 75,
+      "elderly_60_69": 12,
+      "elderly_70_79": 11,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 1,
+      "total": 114
+    },
+    "existing_blankets": 20,
+    "required_blankets": 114
+  },
+  {
+    "need_id": "NEED-S011-1",
+    "shelter_id": "S011",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 60,
+      "elderly_60_69": 14,
+      "elderly_70_79": 7,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 1,
+      "total": 98
+    },
+    "existing_blankets": 32,
+    "required_blankets": 98
+  },
+  {
+    "need_id": "NEED-S011-2",
+    "shelter_id": "S011",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 65,
+      "elderly_60_69": 17,
+      "elderly_70_79": 4,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 0,
+      "total": 99
+    },
+    "existing_blankets": 44,
+    "required_blankets": 99
+  },
+  {
+    "need_id": "NEED-S011-3",
+    "shelter_id": "S011",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 82,
+      "elderly_60_69": 3,
+      "elderly_70_79": 15,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 4,
+      "total": 114
+    },
+    "existing_blankets": 44,
+    "required_blankets": 114
+  },
+  {
+    "need_id": "NEED-S012-0",
+    "shelter_id": "S012",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 69,
+      "elderly_60_69": 10,
+      "elderly_70_79": 6,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 3,
+      "total": 101
+    },
+    "existing_blankets": 31,
+    "required_blankets": 101
+  },
+  {
+    "need_id": "NEED-S012-1",
+    "shelter_id": "S012",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 20,
+      "residents_8_59": 69,
+      "elderly_60_69": 19,
+      "elderly_70_79": 12,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 1,
+      "total": 128
+    },
+    "existing_blankets": 36,
+    "required_blankets": 128
+  },
+  {
+    "need_id": "NEED-S012-2",
+    "shelter_id": "S012",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 52,
+      "elderly_60_69": 19,
+      "elderly_70_79": 3,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 2,
+      "total": 101
+    },
+    "existing_blankets": 49,
+    "required_blankets": 101
+  },
+  {
+    "need_id": "NEED-S012-3",
+    "shelter_id": "S012",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 46,
+      "elderly_60_69": 8,
+      "elderly_70_79": 7,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 0,
+      "total": 79
+    },
+    "existing_blankets": 49,
+    "required_blankets": 79
+  },
+  {
+    "need_id": "NEED-S013-0",
+    "shelter_id": "S013",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 5,
+      "residents_8_59": 51,
+      "elderly_60_69": 6,
+      "elderly_70_79": 10,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 1,
+      "total": 80
+    },
+    "existing_blankets": 32,
+    "required_blankets": 80
+  },
+  {
+    "need_id": "NEED-S013-1",
+    "shelter_id": "S013",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 64,
+      "elderly_60_69": 10,
+      "elderly_70_79": 12,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 3,
+      "total": 112
+    },
+    "existing_blankets": 40,
+    "required_blankets": 112
+  },
+  {
+    "need_id": "NEED-S013-2",
+    "shelter_id": "S013",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 36,
+      "elderly_60_69": 14,
+      "elderly_70_79": 15,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 3,
+      "total": 87
+    },
+    "existing_blankets": 46,
+    "required_blankets": 87
+  },
+  {
+    "need_id": "NEED-S013-3",
+    "shelter_id": "S013",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 78,
+      "elderly_60_69": 18,
+      "elderly_70_79": 3,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 126
+    },
+    "existing_blankets": 46,
+    "required_blankets": 126
+  },
+  {
+    "need_id": "NEED-S014-0",
+    "shelter_id": "S014",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 87,
+      "elderly_60_69": 8,
+      "elderly_70_79": 15,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 0,
+      "total": 132
+    },
+    "existing_blankets": 27,
+    "required_blankets": 132
+  },
+  {
+    "need_id": "NEED-S014-1",
+    "shelter_id": "S014",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 85,
+      "elderly_60_69": 10,
+      "elderly_70_79": 2,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 4,
+      "total": 111
+    },
+    "existing_blankets": 41,
+    "required_blankets": 111
+  },
+  {
+    "need_id": "NEED-S014-2",
+    "shelter_id": "S014",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 85,
+      "elderly_60_69": 12,
+      "elderly_70_79": 12,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 124
+    },
+    "existing_blankets": 46,
+    "required_blankets": 124
+  },
+  {
+    "need_id": "NEED-S014-3",
+    "shelter_id": "S014",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 45,
+      "elderly_60_69": 18,
+      "elderly_70_79": 8,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 92
+    },
+    "existing_blankets": 46,
+    "required_blankets": 92
+  },
+  {
+    "need_id": "NEED-S015-0",
+    "shelter_id": "S015",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 20,
+      "residents_8_59": 73,
+      "elderly_60_69": 3,
+      "elderly_70_79": 2,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 1,
+      "total": 102
+    },
+    "existing_blankets": 18,
+    "required_blankets": 102
+  },
+  {
+    "need_id": "NEED-S015-1",
+    "shelter_id": "S015",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 56,
+      "elderly_60_69": 18,
+      "elderly_70_79": 5,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 2,
+      "total": 114
+    },
+    "existing_blankets": 30,
+    "required_blankets": 114
+  },
+  {
+    "need_id": "NEED-S015-2",
+    "shelter_id": "S015",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 62,
+      "elderly_60_69": 11,
+      "elderly_70_79": 13,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 120
+    },
+    "existing_blankets": 38,
+    "required_blankets": 120
+  },
+  {
+    "need_id": "NEED-S015-3",
+    "shelter_id": "S015",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 64,
+      "elderly_60_69": 7,
+      "elderly_70_79": 13,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 3,
+      "total": 103
+    },
+    "existing_blankets": 38,
+    "required_blankets": 103
+  },
+  {
+    "need_id": "NEED-S016-0",
+    "shelter_id": "S016",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 18,
+      "residents_8_59": 89,
+      "elderly_60_69": 3,
+      "elderly_70_79": 7,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 2,
+      "total": 122
+    },
+    "existing_blankets": 20,
+    "required_blankets": 122
+  },
+  {
+    "need_id": "NEED-S016-1",
+    "shelter_id": "S016",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 73,
+      "elderly_60_69": 8,
+      "elderly_70_79": 15,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 0,
+      "total": 104
+    },
+    "existing_blankets": 32,
+    "required_blankets": 104
+  },
+  {
+    "need_id": "NEED-S016-2",
+    "shelter_id": "S016",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 20,
+      "residents_8_59": 55,
+      "elderly_60_69": 5,
+      "elderly_70_79": 10,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 3,
+      "total": 97
+    },
+    "existing_blankets": 46,
+    "required_blankets": 97
+  },
+  {
+    "need_id": "NEED-S016-3",
+    "shelter_id": "S016",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 55,
+      "elderly_60_69": 18,
+      "elderly_70_79": 11,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 1,
+      "total": 109
+    },
+    "existing_blankets": 46,
+    "required_blankets": 109
+  },
+  {
+    "need_id": "NEED-S017-0",
+    "shelter_id": "S017",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 27,
+      "residents_8_59": 67,
+      "elderly_60_69": 9,
+      "elderly_70_79": 11,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 0,
+      "total": 124
+    },
+    "existing_blankets": 3,
+    "required_blankets": 124
+  },
+  {
+    "need_id": "NEED-S017-1",
+    "shelter_id": "S017",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 18,
+      "residents_8_59": 49,
+      "elderly_60_69": 8,
+      "elderly_70_79": 6,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 2,
+      "total": 89
+    },
+    "existing_blankets": 17,
+    "required_blankets": 89
+  },
+  {
+    "need_id": "NEED-S017-2",
+    "shelter_id": "S017",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 87,
+      "elderly_60_69": 14,
+      "elderly_70_79": 12,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 1,
+      "total": 130
+    },
+    "existing_blankets": 29,
+    "required_blankets": 130
+  },
+  {
+    "need_id": "NEED-S017-3",
+    "shelter_id": "S017",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 23,
+      "residents_8_59": 84,
+      "elderly_60_69": 12,
+      "elderly_70_79": 13,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 4,
+      "total": 144
+    },
+    "existing_blankets": 29,
+    "required_blankets": 144
+  },
+  {
+    "need_id": "NEED-S018-0",
+    "shelter_id": "S018",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 90,
+      "elderly_60_69": 8,
+      "elderly_70_79": 15,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 0,
+      "total": 132
+    },
+    "existing_blankets": 12,
+    "required_blankets": 132
+  },
+  {
+    "need_id": "NEED-S018-1",
+    "shelter_id": "S018",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 74,
+      "elderly_60_69": 17,
+      "elderly_70_79": 11,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 1,
+      "total": 134
+    },
+    "existing_blankets": 26,
+    "required_blankets": 134
+  },
+  {
+    "need_id": "NEED-S018-2",
+    "shelter_id": "S018",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 27,
+      "residents_8_59": 45,
+      "elderly_60_69": 4,
+      "elderly_70_79": 5,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 4,
+      "total": 86
+    },
+    "existing_blankets": 39,
+    "required_blankets": 86
+  },
+  {
+    "need_id": "NEED-S018-3",
+    "shelter_id": "S018",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 66,
+      "elderly_60_69": 20,
+      "elderly_70_79": 14,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 1,
+      "total": 133
+    },
+    "existing_blankets": 39,
+    "required_blankets": 133
+  },
+  {
+    "need_id": "NEED-S019-0",
+    "shelter_id": "S019",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 41,
+      "elderly_60_69": 6,
+      "elderly_70_79": 7,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 4,
+      "total": 86
+    },
+    "existing_blankets": 10,
+    "required_blankets": 86
+  },
+  {
+    "need_id": "NEED-S019-1",
+    "shelter_id": "S019",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 46,
+      "elderly_60_69": 7,
+      "elderly_70_79": 12,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 1,
+      "total": 97
+    },
+    "existing_blankets": 16,
+    "required_blankets": 97
+  },
+  {
+    "need_id": "NEED-S019-2",
+    "shelter_id": "S019",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 63,
+      "elderly_60_69": 10,
+      "elderly_70_79": 13,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 3,
+      "total": 105
+    },
+    "existing_blankets": 24,
+    "required_blankets": 105
+  },
+  {
+    "need_id": "NEED-S019-3",
+    "shelter_id": "S019",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 85,
+      "elderly_60_69": 7,
+      "elderly_70_79": 4,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 3,
+      "total": 124
+    },
+    "existing_blankets": 24,
+    "required_blankets": 124
+  },
+  {
+    "need_id": "NEED-S020-0",
+    "shelter_id": "S020",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 13,
+      "residents_8_59": 50,
+      "elderly_60_69": 4,
+      "elderly_70_79": 12,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 1,
+      "total": 85
+    },
+    "existing_blankets": 20,
+    "required_blankets": 85
+  },
+  {
+    "need_id": "NEED-S020-1",
+    "shelter_id": "S020",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 40,
+      "elderly_60_69": 3,
+      "elderly_70_79": 14,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 3,
+      "total": 72
+    },
+    "existing_blankets": 30,
+    "required_blankets": 72
+  },
+  {
+    "need_id": "NEED-S020-2",
+    "shelter_id": "S020",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 63,
+      "elderly_60_69": 12,
+      "elderly_70_79": 14,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 1,
+      "total": 119
+    },
+    "existing_blankets": 36,
+    "required_blankets": 119
+  },
+  {
+    "need_id": "NEED-S020-3",
+    "shelter_id": "S020",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 62,
+      "elderly_60_69": 16,
+      "elderly_70_79": 7,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 2,
+      "total": 110
+    },
+    "existing_blankets": 36,
+    "required_blankets": 110
+  },
+  {
+    "need_id": "NEED-S021-0",
+    "shelter_id": "S021",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 39,
+      "elderly_60_69": 18,
+      "elderly_70_79": 10,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 1,
+      "total": 84
+    },
+    "existing_blankets": 32,
+    "required_blankets": 84
+  },
+  {
+    "need_id": "NEED-S021-1",
+    "shelter_id": "S021",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 25,
+      "residents_8_59": 43,
+      "elderly_60_69": 20,
+      "elderly_70_79": 5,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 2,
+      "total": 101
+    },
+    "existing_blankets": 38,
+    "required_blankets": 101
+  },
+  {
+    "need_id": "NEED-S021-2",
+    "shelter_id": "S021",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 23,
+      "residents_8_59": 85,
+      "elderly_60_69": 4,
+      "elderly_70_79": 14,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 2,
+      "total": 130
+    },
+    "existing_blankets": 49,
+    "required_blankets": 130
+  },
+  {
+    "need_id": "NEED-S021-3",
+    "shelter_id": "S021",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 45,
+      "elderly_60_69": 20,
+      "elderly_70_79": 11,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 4,
+      "total": 97
+    },
+    "existing_blankets": 49,
+    "required_blankets": 97
+  },
+  {
+    "need_id": "NEED-S022-0",
+    "shelter_id": "S022",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 64,
+      "elderly_60_69": 19,
+      "elderly_70_79": 15,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 3,
+      "total": 132
+    },
+    "existing_blankets": 9,
+    "required_blankets": 132
+  },
+  {
+    "need_id": "NEED-S022-1",
+    "shelter_id": "S022",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 42,
+      "elderly_60_69": 4,
+      "elderly_70_79": 6,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 3,
+      "total": 87
+    },
+    "existing_blankets": 20,
+    "required_blankets": 87
+  },
+  {
+    "need_id": "NEED-S022-2",
+    "shelter_id": "S022",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 47,
+      "elderly_60_69": 7,
+      "elderly_70_79": 4,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 0,
+      "total": 74
+    },
+    "existing_blankets": 28,
+    "required_blankets": 74
+  },
+  {
+    "need_id": "NEED-S022-3",
+    "shelter_id": "S022",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 76,
+      "elderly_60_69": 13,
+      "elderly_70_79": 12,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 3,
+      "total": 128
+    },
+    "existing_blankets": 28,
+    "required_blankets": 128
+  },
+  {
+    "need_id": "NEED-S023-0",
+    "shelter_id": "S023",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 86,
+      "elderly_60_69": 20,
+      "elderly_70_79": 3,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 0,
+      "total": 129
+    },
+    "existing_blankets": 20,
+    "required_blankets": 129
+  },
+  {
+    "need_id": "NEED-S023-1",
+    "shelter_id": "S023",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 57,
+      "elderly_60_69": 19,
+      "elderly_70_79": 7,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 2,
+      "total": 102
+    },
+    "existing_blankets": 33,
+    "required_blankets": 102
+  },
+  {
+    "need_id": "NEED-S023-2",
+    "shelter_id": "S023",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 37,
+      "elderly_60_69": 19,
+      "elderly_70_79": 2,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 0,
+      "total": 69
+    },
+    "existing_blankets": 39,
+    "required_blankets": 69
+  },
+  {
+    "need_id": "NEED-S023-3",
+    "shelter_id": "S023",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 43,
+      "elderly_60_69": 16,
+      "elderly_70_79": 11,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 0,
+      "total": 94
+    },
+    "existing_blankets": 39,
+    "required_blankets": 94
+  },
+  {
+    "need_id": "NEED-S024-0",
+    "shelter_id": "S024",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 65,
+      "elderly_60_69": 20,
+      "elderly_70_79": 9,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 0,
+      "total": 120
+    },
+    "existing_blankets": 32,
+    "required_blankets": 120
+  },
+  {
+    "need_id": "NEED-S024-1",
+    "shelter_id": "S024",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 54,
+      "elderly_60_69": 6,
+      "elderly_70_79": 11,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 98
+    },
+    "existing_blankets": 46,
+    "required_blankets": 98
+  },
+  {
+    "need_id": "NEED-S024-2",
+    "shelter_id": "S024",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 89,
+      "elderly_60_69": 19,
+      "elderly_70_79": 12,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 149
+    },
+    "existing_blankets": 56,
+    "required_blankets": 149
+  },
+  {
+    "need_id": "NEED-S024-3",
+    "shelter_id": "S024",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 50,
+      "elderly_60_69": 19,
+      "elderly_70_79": 15,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 3,
+      "total": 98
+    },
+    "existing_blankets": 56,
+    "required_blankets": 98
+  },
+  {
+    "need_id": "NEED-S025-0",
+    "shelter_id": "S025",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 71,
+      "elderly_60_69": 7,
+      "elderly_70_79": 7,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 111
+    },
+    "existing_blankets": 8,
+    "required_blankets": 111
+  },
+  {
+    "need_id": "NEED-S025-1",
+    "shelter_id": "S025",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 18,
+      "residents_8_59": 76,
+      "elderly_60_69": 11,
+      "elderly_70_79": 8,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 0,
+      "total": 122
+    },
+    "existing_blankets": 15,
+    "required_blankets": 122
+  },
+  {
+    "need_id": "NEED-S025-2",
+    "shelter_id": "S025",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 25,
+      "residents_8_59": 71,
+      "elderly_60_69": 13,
+      "elderly_70_79": 3,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 3,
+      "total": 117
+    },
+    "existing_blankets": 29,
+    "required_blankets": 117
+  },
+  {
+    "need_id": "NEED-S025-3",
+    "shelter_id": "S025",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 44,
+      "elderly_60_69": 3,
+      "elderly_70_79": 2,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 0,
+      "total": 85
+    },
+    "existing_blankets": 29,
+    "required_blankets": 85
+  },
+  {
+    "need_id": "NEED-S026-0",
+    "shelter_id": "S026",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 88,
+      "elderly_60_69": 9,
+      "elderly_70_79": 15,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 4,
+      "total": 133
+    },
+    "existing_blankets": 8,
+    "required_blankets": 133
+  },
+  {
+    "need_id": "NEED-S026-1",
+    "shelter_id": "S026",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 28,
+      "residents_8_59": 79,
+      "elderly_60_69": 18,
+      "elderly_70_79": 14,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 3,
+      "total": 152
+    },
+    "existing_blankets": 14,
+    "required_blankets": 152
+  },
+  {
+    "need_id": "NEED-S026-2",
+    "shelter_id": "S026",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 55,
+      "elderly_60_69": 4,
+      "elderly_70_79": 15,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 2,
+      "total": 95
+    },
+    "existing_blankets": 22,
+    "required_blankets": 95
+  },
+  {
+    "need_id": "NEED-S026-3",
+    "shelter_id": "S026",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 39,
+      "elderly_60_69": 6,
+      "elderly_70_79": 14,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 1,
+      "total": 74
+    },
+    "existing_blankets": 22,
+    "required_blankets": 74
+  },
+  {
+    "need_id": "NEED-S027-0",
+    "shelter_id": "S027",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 79,
+      "elderly_60_69": 5,
+      "elderly_70_79": 2,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 3,
+      "total": 116
+    },
+    "existing_blankets": 30,
+    "required_blankets": 116
+  },
+  {
+    "need_id": "NEED-S027-1",
+    "shelter_id": "S027",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 79,
+      "elderly_60_69": 9,
+      "elderly_70_79": 3,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 0,
+      "total": 117
+    },
+    "existing_blankets": 39,
+    "required_blankets": 117
+  },
+  {
+    "need_id": "NEED-S027-2",
+    "shelter_id": "S027",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 23,
+      "residents_8_59": 81,
+      "elderly_60_69": 4,
+      "elderly_70_79": 6,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 0,
+      "total": 115
+    },
+    "existing_blankets": 46,
+    "required_blankets": 115
+  },
+  {
+    "need_id": "NEED-S027-3",
+    "shelter_id": "S027",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 49,
+      "elderly_60_69": 16,
+      "elderly_70_79": 5,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 4,
+      "total": 100
+    },
+    "existing_blankets": 46,
+    "required_blankets": 100
+  },
+  {
+    "need_id": "NEED-S028-0",
+    "shelter_id": "S028",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 57,
+      "elderly_60_69": 8,
+      "elderly_70_79": 10,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 3,
+      "total": 92
+    },
+    "existing_blankets": 27,
+    "required_blankets": 92
+  },
+  {
+    "need_id": "NEED-S028-1",
+    "shelter_id": "S028",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 28,
+      "residents_8_59": 54,
+      "elderly_60_69": 8,
+      "elderly_70_79": 11,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 0,
+      "total": 103
+    },
+    "existing_blankets": 37,
+    "required_blankets": 103
+  },
+  {
+    "need_id": "NEED-S028-2",
+    "shelter_id": "S028",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 6,
+      "residents_8_59": 67,
+      "elderly_60_69": 16,
+      "elderly_70_79": 12,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 0,
+      "total": 108
+    },
+    "existing_blankets": 49,
+    "required_blankets": 108
+  },
+  {
+    "need_id": "NEED-S028-3",
+    "shelter_id": "S028",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 8,
+      "residents_8_59": 39,
+      "elderly_60_69": 20,
+      "elderly_70_79": 13,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 88
+    },
+    "existing_blankets": 49,
+    "required_blankets": 88
+  },
+  {
+    "need_id": "NEED-S029-0",
+    "shelter_id": "S029",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 72,
+      "elderly_60_69": 16,
+      "elderly_70_79": 11,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 0,
+      "total": 120
+    },
+    "existing_blankets": 18,
+    "required_blankets": 120
+  },
+  {
+    "need_id": "NEED-S029-1",
+    "shelter_id": "S029",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 77,
+      "elderly_60_69": 14,
+      "elderly_70_79": 5,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 4,
+      "total": 119
+    },
+    "existing_blankets": 33,
+    "required_blankets": 119
+  },
+  {
+    "need_id": "NEED-S029-2",
+    "shelter_id": "S029",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 36,
+      "elderly_60_69": 6,
+      "elderly_70_79": 3,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 1,
+      "total": 73
+    },
+    "existing_blankets": 41,
+    "required_blankets": 73
+  },
+  {
+    "need_id": "NEED-S029-3",
+    "shelter_id": "S029",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 85,
+      "elderly_60_69": 6,
+      "elderly_70_79": 11,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 2,
+      "total": 123
+    },
+    "existing_blankets": 41,
+    "required_blankets": 123
+  },
+  {
+    "need_id": "NEED-S030-0",
+    "shelter_id": "S030",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 6,
+      "residents_8_59": 70,
+      "elderly_60_69": 3,
+      "elderly_70_79": 15,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 102
+    },
+    "existing_blankets": 16,
+    "required_blankets": 102
+  },
+  {
+    "need_id": "NEED-S030-1",
+    "shelter_id": "S030",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 42,
+      "elderly_60_69": 5,
+      "elderly_70_79": 2,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 68
+    },
+    "existing_blankets": 24,
+    "required_blankets": 68
+  },
+  {
+    "need_id": "NEED-S030-2",
+    "shelter_id": "S030",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 63,
+      "elderly_60_69": 11,
+      "elderly_70_79": 5,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 1,
+      "total": 114
+    },
+    "existing_blankets": 39,
+    "required_blankets": 114
+  },
+  {
+    "need_id": "NEED-S030-3",
+    "shelter_id": "S030",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 45,
+      "elderly_60_69": 3,
+      "elderly_70_79": 9,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 1,
+      "total": 74
+    },
+    "existing_blankets": 39,
+    "required_blankets": 74
+  },
+  {
+    "need_id": "NEED-S031-0",
+    "shelter_id": "S031",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 57,
+      "elderly_60_69": 6,
+      "elderly_70_79": 11,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 2,
+      "total": 94
+    },
+    "existing_blankets": 25,
+    "required_blankets": 94
+  },
+  {
+    "need_id": "NEED-S031-1",
+    "shelter_id": "S031",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 85,
+      "elderly_60_69": 17,
+      "elderly_70_79": 2,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 1,
+      "total": 125
+    },
+    "existing_blankets": 35,
+    "required_blankets": 125
+  },
+  {
+    "need_id": "NEED-S031-2",
+    "shelter_id": "S031",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 38,
+      "elderly_60_69": 9,
+      "elderly_70_79": 8,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 3,
+      "total": 92
+    },
+    "existing_blankets": 43,
+    "required_blankets": 92
+  },
+  {
+    "need_id": "NEED-S031-3",
+    "shelter_id": "S031",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 59,
+      "elderly_60_69": 13,
+      "elderly_70_79": 9,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 1,
+      "total": 104
+    },
+    "existing_blankets": 43,
+    "required_blankets": 104
+  },
+  {
+    "need_id": "NEED-S032-0",
+    "shelter_id": "S032",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 25,
+      "residents_8_59": 81,
+      "elderly_60_69": 3,
+      "elderly_70_79": 3,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 1,
+      "total": 121
+    },
+    "existing_blankets": 24,
+    "required_blankets": 121
+  },
+  {
+    "need_id": "NEED-S032-1",
+    "shelter_id": "S032",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 5,
+      "residents_8_59": 52,
+      "elderly_60_69": 15,
+      "elderly_70_79": 14,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 1,
+      "total": 95
+    },
+    "existing_blankets": 38,
+    "required_blankets": 95
+  },
+  {
+    "need_id": "NEED-S032-2",
+    "shelter_id": "S032",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 37,
+      "elderly_60_69": 20,
+      "elderly_70_79": 11,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 101
+    },
+    "existing_blankets": 48,
+    "required_blankets": 101
+  },
+  {
+    "need_id": "NEED-S032-3",
+    "shelter_id": "S032",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 90,
+      "elderly_60_69": 7,
+      "elderly_70_79": 2,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 3,
+      "total": 116
+    },
+    "existing_blankets": 48,
+    "required_blankets": 116
+  },
+  {
+    "need_id": "NEED-S033-0",
+    "shelter_id": "S033",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 5,
+      "residents_8_59": 64,
+      "elderly_60_69": 19,
+      "elderly_70_79": 11,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 1,
+      "total": 103
+    },
+    "existing_blankets": 28,
+    "required_blankets": 103
+  },
+  {
+    "need_id": "NEED-S033-1",
+    "shelter_id": "S033",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 86,
+      "elderly_60_69": 3,
+      "elderly_70_79": 3,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 1,
+      "total": 121
+    },
+    "existing_blankets": 37,
+    "required_blankets": 121
+  },
+  {
+    "need_id": "NEED-S033-2",
+    "shelter_id": "S033",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 66,
+      "elderly_60_69": 14,
+      "elderly_70_79": 9,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 115
+    },
+    "existing_blankets": 51,
+    "required_blankets": 115
+  },
+  {
+    "need_id": "NEED-S033-3",
+    "shelter_id": "S033",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 27,
+      "residents_8_59": 81,
+      "elderly_60_69": 3,
+      "elderly_70_79": 11,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 0,
+      "total": 129
+    },
+    "existing_blankets": 51,
+    "required_blankets": 129
+  },
+  {
+    "need_id": "NEED-S034-0",
+    "shelter_id": "S034",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 85,
+      "elderly_60_69": 11,
+      "elderly_70_79": 5,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 2,
+      "total": 114
+    },
+    "existing_blankets": 5,
+    "required_blankets": 114
+  },
+  {
+    "need_id": "NEED-S034-1",
+    "shelter_id": "S034",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 86,
+      "elderly_60_69": 18,
+      "elderly_70_79": 13,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 1,
+      "total": 142
+    },
+    "existing_blankets": 17,
+    "required_blankets": 142
+  },
+  {
+    "need_id": "NEED-S034-2",
+    "shelter_id": "S034",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 45,
+      "elderly_60_69": 12,
+      "elderly_70_79": 6,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 4,
+      "total": 78
+    },
+    "existing_blankets": 27,
+    "required_blankets": 78
+  },
+  {
+    "need_id": "NEED-S034-3",
+    "shelter_id": "S034",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 42,
+      "elderly_60_69": 19,
+      "elderly_70_79": 11,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 0,
+      "total": 85
+    },
+    "existing_blankets": 27,
+    "required_blankets": 85
+  },
+  {
+    "need_id": "NEED-S035-0",
+    "shelter_id": "S035",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 77,
+      "elderly_60_69": 8,
+      "elderly_70_79": 4,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 3,
+      "total": 103
+    },
+    "existing_blankets": 26,
+    "required_blankets": 103
+  },
+  {
+    "need_id": "NEED-S035-1",
+    "shelter_id": "S035",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 25,
+      "residents_8_59": 57,
+      "elderly_60_69": 6,
+      "elderly_70_79": 15,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 1,
+      "total": 114
+    },
+    "existing_blankets": 38,
+    "required_blankets": 114
+  },
+  {
+    "need_id": "NEED-S035-2",
+    "shelter_id": "S035",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 5,
+      "residents_8_59": 61,
+      "elderly_60_69": 20,
+      "elderly_70_79": 9,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 0,
+      "total": 104
+    },
+    "existing_blankets": 45,
+    "required_blankets": 104
+  },
+  {
+    "need_id": "NEED-S035-3",
+    "shelter_id": "S035",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 76,
+      "elderly_60_69": 4,
+      "elderly_70_79": 15,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 122
+    },
+    "existing_blankets": 45,
+    "required_blankets": 122
+  },
+  {
+    "need_id": "NEED-S036-0",
+    "shelter_id": "S036",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 39,
+      "elderly_60_69": 9,
+      "elderly_70_79": 12,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 3,
+      "total": 70
+    },
+    "existing_blankets": 12,
+    "required_blankets": 70
+  },
+  {
+    "need_id": "NEED-S036-1",
+    "shelter_id": "S036",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 82,
+      "elderly_60_69": 20,
+      "elderly_70_79": 15,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 157
+    },
+    "existing_blankets": 26,
+    "required_blankets": 157
+  },
+  {
+    "need_id": "NEED-S036-2",
+    "shelter_id": "S036",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 78,
+      "elderly_60_69": 9,
+      "elderly_70_79": 14,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 3,
+      "total": 125
+    },
+    "existing_blankets": 40,
+    "required_blankets": 125
+  },
+  {
+    "need_id": "NEED-S036-3",
+    "shelter_id": "S036",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 79,
+      "elderly_60_69": 19,
+      "elderly_70_79": 10,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 136
+    },
+    "existing_blankets": 40,
+    "required_blankets": 136
+  },
+  {
+    "need_id": "NEED-S037-0",
+    "shelter_id": "S037",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 75,
+      "elderly_60_69": 10,
+      "elderly_70_79": 11,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 3,
+      "total": 123
+    },
+    "existing_blankets": 29,
+    "required_blankets": 123
+  },
+  {
+    "need_id": "NEED-S037-1",
+    "shelter_id": "S037",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 67,
+      "elderly_60_69": 9,
+      "elderly_70_79": 3,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 110
+    },
+    "existing_blankets": 39,
+    "required_blankets": 110
+  },
+  {
+    "need_id": "NEED-S037-2",
+    "shelter_id": "S037",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 80,
+      "elderly_60_69": 18,
+      "elderly_70_79": 4,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 139
+    },
+    "existing_blankets": 49,
+    "required_blankets": 139
+  },
+  {
+    "need_id": "NEED-S037-3",
+    "shelter_id": "S037",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 68,
+      "elderly_60_69": 13,
+      "elderly_70_79": 2,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 104
+    },
+    "existing_blankets": 49,
+    "required_blankets": 104
+  },
+  {
+    "need_id": "NEED-S038-0",
+    "shelter_id": "S038",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 43,
+      "elderly_60_69": 19,
+      "elderly_70_79": 13,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 0,
+      "total": 92
+    },
+    "existing_blankets": 23,
+    "required_blankets": 92
+  },
+  {
+    "need_id": "NEED-S038-1",
+    "shelter_id": "S038",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 13,
+      "residents_8_59": 51,
+      "elderly_60_69": 13,
+      "elderly_70_79": 2,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 2,
+      "total": 91
+    },
+    "existing_blankets": 36,
+    "required_blankets": 91
+  },
+  {
+    "need_id": "NEED-S038-2",
+    "shelter_id": "S038",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 43,
+      "elderly_60_69": 14,
+      "elderly_70_79": 8,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 3,
+      "total": 78
+    },
+    "existing_blankets": 48,
+    "required_blankets": 78
+  },
+  {
+    "need_id": "NEED-S038-3",
+    "shelter_id": "S038",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 11,
+      "residents_8_59": 72,
+      "elderly_60_69": 4,
+      "elderly_70_79": 6,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 1,
+      "total": 99
+    },
+    "existing_blankets": 48,
+    "required_blankets": 99
+  },
+  {
+    "need_id": "NEED-S039-0",
+    "shelter_id": "S039",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 20,
+      "residents_8_59": 37,
+      "elderly_60_69": 16,
+      "elderly_70_79": 13,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 94
+    },
+    "existing_blankets": 6,
+    "required_blankets": 94
+  },
+  {
+    "need_id": "NEED-S039-1",
+    "shelter_id": "S039",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 23,
+      "residents_8_59": 44,
+      "elderly_60_69": 5,
+      "elderly_70_79": 14,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 3,
+      "total": 94
+    },
+    "existing_blankets": 11,
+    "required_blankets": 94
+  },
+  {
+    "need_id": "NEED-S039-2",
+    "shelter_id": "S039",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 11,
+      "residents_8_59": 65,
+      "elderly_60_69": 16,
+      "elderly_70_79": 12,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 2,
+      "total": 107
+    },
+    "existing_blankets": 19,
+    "required_blankets": 107
+  },
+  {
+    "need_id": "NEED-S039-3",
+    "shelter_id": "S039",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 49,
+      "elderly_60_69": 7,
+      "elderly_70_79": 15,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 94
+    },
+    "existing_blankets": 19,
+    "required_blankets": 94
+  },
+  {
+    "need_id": "NEED-S040-0",
+    "shelter_id": "S040",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 35,
+      "elderly_60_69": 13,
+      "elderly_70_79": 7,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 3,
+      "total": 72
+    },
+    "existing_blankets": 6,
+    "required_blankets": 72
+  },
+  {
+    "need_id": "NEED-S040-1",
+    "shelter_id": "S040",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 38,
+      "elderly_60_69": 16,
+      "elderly_70_79": 3,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 3,
+      "total": 84
+    },
+    "existing_blankets": 18,
+    "required_blankets": 84
+  },
+  {
+    "need_id": "NEED-S040-2",
+    "shelter_id": "S040",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 20,
+      "residents_8_59": 54,
+      "elderly_60_69": 3,
+      "elderly_70_79": 10,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 2,
+      "total": 97
+    },
+    "existing_blankets": 24,
+    "required_blankets": 97
+  },
+  {
+    "need_id": "NEED-S040-3",
+    "shelter_id": "S040",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 83,
+      "elderly_60_69": 16,
+      "elderly_70_79": 9,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 134
+    },
+    "existing_blankets": 24,
+    "required_blankets": 134
+  },
+  {
+    "need_id": "NEED-S041-0",
+    "shelter_id": "S041",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 49,
+      "elderly_60_69": 18,
+      "elderly_70_79": 10,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 2,
+      "total": 92
+    },
+    "existing_blankets": 5,
+    "required_blankets": 92
+  },
+  {
+    "need_id": "NEED-S041-1",
+    "shelter_id": "S041",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 49,
+      "elderly_60_69": 13,
+      "elderly_70_79": 5,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 2,
+      "total": 97
+    },
+    "existing_blankets": 19,
+    "required_blankets": 97
+  },
+  {
+    "need_id": "NEED-S041-2",
+    "shelter_id": "S041",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 88,
+      "elderly_60_69": 12,
+      "elderly_70_79": 13,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 2,
+      "total": 141
+    },
+    "existing_blankets": 32,
+    "required_blankets": 141
+  },
+  {
+    "need_id": "NEED-S041-3",
+    "shelter_id": "S041",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 60,
+      "elderly_60_69": 10,
+      "elderly_70_79": 5,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 2,
+      "total": 107
+    },
+    "existing_blankets": 32,
+    "required_blankets": 107
+  },
+  {
+    "need_id": "NEED-S042-0",
+    "shelter_id": "S042",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 28,
+      "residents_8_59": 50,
+      "elderly_60_69": 6,
+      "elderly_70_79": 13,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 3,
+      "total": 103
+    },
+    "existing_blankets": 9,
+    "required_blankets": 103
+  },
+  {
+    "need_id": "NEED-S042-1",
+    "shelter_id": "S042",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 28,
+      "residents_8_59": 80,
+      "elderly_60_69": 4,
+      "elderly_70_79": 9,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 2,
+      "total": 132
+    },
+    "existing_blankets": 23,
+    "required_blankets": 132
+  },
+  {
+    "need_id": "NEED-S042-2",
+    "shelter_id": "S042",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 46,
+      "elderly_60_69": 8,
+      "elderly_70_79": 12,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 1,
+      "total": 98
+    },
+    "existing_blankets": 34,
+    "required_blankets": 98
+  },
+  {
+    "need_id": "NEED-S042-3",
+    "shelter_id": "S042",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 62,
+      "elderly_60_69": 16,
+      "elderly_70_79": 9,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 1,
+      "total": 108
+    },
+    "existing_blankets": 34,
+    "required_blankets": 108
+  },
+  {
+    "need_id": "NEED-S043-0",
+    "shelter_id": "S043",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 83,
+      "elderly_60_69": 20,
+      "elderly_70_79": 13,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 1,
+      "total": 142
+    },
+    "existing_blankets": 3,
+    "required_blankets": 142
+  },
+  {
+    "need_id": "NEED-S043-1",
+    "shelter_id": "S043",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 58,
+      "elderly_60_69": 8,
+      "elderly_70_79": 2,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 2,
+      "total": 96
+    },
+    "existing_blankets": 10,
+    "required_blankets": 96
+  },
+  {
+    "need_id": "NEED-S043-2",
+    "shelter_id": "S043",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 18,
+      "residents_8_59": 79,
+      "elderly_60_69": 14,
+      "elderly_70_79": 15,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 0,
+      "total": 129
+    },
+    "existing_blankets": 18,
+    "required_blankets": 129
+  },
+  {
+    "need_id": "NEED-S043-3",
+    "shelter_id": "S043",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 60,
+      "elderly_60_69": 9,
+      "elderly_70_79": 15,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 3,
+      "total": 108
+    },
+    "existing_blankets": 18,
+    "required_blankets": 108
+  },
+  {
+    "need_id": "NEED-S044-0",
+    "shelter_id": "S044",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 58,
+      "elderly_60_69": 6,
+      "elderly_70_79": 15,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 0,
+      "total": 107
+    },
+    "existing_blankets": 12,
+    "required_blankets": 107
+  },
+  {
+    "need_id": "NEED-S044-1",
+    "shelter_id": "S044",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 49,
+      "elderly_60_69": 15,
+      "elderly_70_79": 7,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 2,
+      "total": 102
+    },
+    "existing_blankets": 25,
+    "required_blankets": 102
+  },
+  {
+    "need_id": "NEED-S044-2",
+    "shelter_id": "S044",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 79,
+      "elderly_60_69": 19,
+      "elderly_70_79": 14,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 146
+    },
+    "existing_blankets": 31,
+    "required_blankets": 146
+  },
+  {
+    "need_id": "NEED-S044-3",
+    "shelter_id": "S044",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 79,
+      "elderly_60_69": 18,
+      "elderly_70_79": 2,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 0,
+      "total": 123
+    },
+    "existing_blankets": 31,
+    "required_blankets": 123
+  },
+  {
+    "need_id": "NEED-S045-0",
+    "shelter_id": "S045",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 70,
+      "elderly_60_69": 3,
+      "elderly_70_79": 15,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 109
+    },
+    "existing_blankets": 6,
+    "required_blankets": 109
+  },
+  {
+    "need_id": "NEED-S045-1",
+    "shelter_id": "S045",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 68,
+      "elderly_60_69": 17,
+      "elderly_70_79": 9,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 122
+    },
+    "existing_blankets": 16,
+    "required_blankets": 122
+  },
+  {
+    "need_id": "NEED-S045-2",
+    "shelter_id": "S045",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 83,
+      "elderly_60_69": 12,
+      "elderly_70_79": 6,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 0,
+      "total": 121
+    },
+    "existing_blankets": 24,
+    "required_blankets": 121
+  },
+  {
+    "need_id": "NEED-S045-3",
+    "shelter_id": "S045",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 62,
+      "elderly_60_69": 18,
+      "elderly_70_79": 8,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 2,
+      "total": 105
+    },
+    "existing_blankets": 24,
+    "required_blankets": 105
+  },
+  {
+    "need_id": "NEED-S046-0",
+    "shelter_id": "S046",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 25,
+      "residents_8_59": 37,
+      "elderly_60_69": 16,
+      "elderly_70_79": 12,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 3,
+      "total": 94
+    },
+    "existing_blankets": 27,
+    "required_blankets": 94
+  },
+  {
+    "need_id": "NEED-S046-1",
+    "shelter_id": "S046",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 35,
+      "elderly_60_69": 19,
+      "elderly_70_79": 15,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 3,
+      "total": 85
+    },
+    "existing_blankets": 33,
+    "required_blankets": 85
+  },
+  {
+    "need_id": "NEED-S046-2",
+    "shelter_id": "S046",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 28,
+      "residents_8_59": 57,
+      "elderly_60_69": 19,
+      "elderly_70_79": 11,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 0,
+      "total": 121
+    },
+    "existing_blankets": 40,
+    "required_blankets": 121
+  },
+  {
+    "need_id": "NEED-S046-3",
+    "shelter_id": "S046",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 69,
+      "elderly_60_69": 17,
+      "elderly_70_79": 6,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 0,
+      "total": 102
+    },
+    "existing_blankets": 40,
+    "required_blankets": 102
+  },
+  {
+    "need_id": "NEED-S047-0",
+    "shelter_id": "S047",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 45,
+      "elderly_60_69": 13,
+      "elderly_70_79": 11,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 0,
+      "total": 96
+    },
+    "existing_blankets": 15,
+    "required_blankets": 96
+  },
+  {
+    "need_id": "NEED-S047-1",
+    "shelter_id": "S047",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 20,
+      "residents_8_59": 72,
+      "elderly_60_69": 19,
+      "elderly_70_79": 9,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 130
+    },
+    "existing_blankets": 21,
+    "required_blankets": 130
+  },
+  {
+    "need_id": "NEED-S047-2",
+    "shelter_id": "S047",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 28,
+      "residents_8_59": 69,
+      "elderly_60_69": 9,
+      "elderly_70_79": 6,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 1,
+      "total": 121
+    },
+    "existing_blankets": 33,
+    "required_blankets": 121
+  },
+  {
+    "need_id": "NEED-S047-3",
+    "shelter_id": "S047",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 18,
+      "residents_8_59": 62,
+      "elderly_60_69": 6,
+      "elderly_70_79": 11,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 105
+    },
+    "existing_blankets": 33,
+    "required_blankets": 105
+  },
+  {
+    "need_id": "NEED-S048-0",
+    "shelter_id": "S048",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 13,
+      "residents_8_59": 35,
+      "elderly_60_69": 3,
+      "elderly_70_79": 6,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 68
+    },
+    "existing_blankets": 10,
+    "required_blankets": 68
+  },
+  {
+    "need_id": "NEED-S048-1",
+    "shelter_id": "S048",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 13,
+      "residents_8_59": 64,
+      "elderly_60_69": 14,
+      "elderly_70_79": 2,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 0,
+      "total": 100
+    },
+    "existing_blankets": 22,
+    "required_blankets": 100
+  },
+  {
+    "need_id": "NEED-S048-2",
+    "shelter_id": "S048",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 47,
+      "elderly_60_69": 9,
+      "elderly_70_79": 8,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 2,
+      "total": 94
+    },
+    "existing_blankets": 28,
+    "required_blankets": 94
+  },
+  {
+    "need_id": "NEED-S048-3",
+    "shelter_id": "S048",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 68,
+      "elderly_60_69": 4,
+      "elderly_70_79": 15,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 119
+    },
+    "existing_blankets": 28,
+    "required_blankets": 119
+  },
+  {
+    "need_id": "NEED-S049-0",
+    "shelter_id": "S049",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 8,
+      "residents_8_59": 68,
+      "elderly_60_69": 14,
+      "elderly_70_79": 10,
+      "elderly_80_89": 9,
+      "elderly_90_plus": 1,
+      "total": 110
+    },
+    "existing_blankets": 19,
+    "required_blankets": 110
+  },
+  {
+    "need_id": "NEED-S049-1",
+    "shelter_id": "S049",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 48,
+      "elderly_60_69": 3,
+      "elderly_70_79": 13,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 0,
+      "total": 76
+    },
+    "existing_blankets": 29,
+    "required_blankets": 76
+  },
+  {
+    "need_id": "NEED-S049-2",
+    "shelter_id": "S049",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 27,
+      "residents_8_59": 72,
+      "elderly_60_69": 11,
+      "elderly_70_79": 8,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 1,
+      "total": 123
+    },
+    "existing_blankets": 35,
+    "required_blankets": 123
+  },
+  {
+    "need_id": "NEED-S049-3",
+    "shelter_id": "S049",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 81,
+      "elderly_60_69": 7,
+      "elderly_70_79": 11,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 1,
+      "total": 108
+    },
+    "existing_blankets": 35,
+    "required_blankets": 108
+  },
+  {
+    "need_id": "NEED-S050-0",
+    "shelter_id": "S050",
+    "observed_at": "2026-01-01T18:00:00Z",
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 45,
+      "elderly_60_69": 18,
+      "elderly_70_79": 6,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 4,
+      "total": 89
+    },
+    "existing_blankets": 24,
+    "required_blankets": 89
+  },
+  {
+    "need_id": "NEED-S050-1",
+    "shelter_id": "S050",
+    "observed_at": "2026-01-02T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 38,
+      "elderly_60_69": 14,
+      "elderly_70_79": 4,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 1,
+      "total": 67
+    },
+    "existing_blankets": 35,
+    "required_blankets": 67
+  },
+  {
+    "need_id": "NEED-S050-2",
+    "shelter_id": "S050",
+    "observed_at": "2026-01-03T18:00:00Z",
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 71,
+      "elderly_60_69": 7,
+      "elderly_70_79": 10,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 1,
+      "total": 110
+    },
+    "existing_blankets": 46,
+    "required_blankets": 110
+  },
+  {
+    "need_id": "NEED-S050-3",
+    "shelter_id": "S050",
+    "observed_at": "2026-01-04T18:00:00Z",
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 70,
+      "elderly_60_69": 16,
+      "elderly_70_79": 3,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 2,
+      "total": 103
+    },
+    "existing_blankets": 46,
+    "required_blankets": 103
+  }
+]

@@ -1,0 +1,2202 @@
+[
+  {
+    "shelter_id": "S001",
+    "name": "Demo Mayur Vihar Shelter S001",
+    "contact_name": "Demo Manager S001",
+    "contact_number": "DEMO-S001",
+    "address": "Fictional site S001, Mayur Vihar, Delhi",
+    "location": {
+      "latitude": 28.61281,
+      "longitude": 77.29836
+    },
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 46,
+      "elderly_60_69": 6,
+      "elderly_70_79": 7,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 84
+    },
+    "existing_blankets": 23,
+    "required_blankets": 84,
+    "committed_blankets": 0,
+    "unallocated_demand": 61,
+    "weather": {
+      "temperature_c": 9.0,
+      "apparent_temperature_c": 7.0,
+      "forecast_min_c": 6.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S002",
+    "name": "Demo Shahdara Shelter S002",
+    "contact_name": "Demo Manager S002",
+    "contact_number": "DEMO-S002",
+    "address": "Fictional site S002, Shahdara, Delhi",
+    "location": {
+      "latitude": 28.67275,
+      "longitude": 77.28432
+    },
+    "population": {
+      "children_0_7": 28,
+      "residents_8_59": 39,
+      "elderly_60_69": 16,
+      "elderly_70_79": 8,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 2,
+      "total": 100
+    },
+    "existing_blankets": 58,
+    "required_blankets": 100,
+    "committed_blankets": 0,
+    "unallocated_demand": 42,
+    "weather": {
+      "temperature_c": 11.0,
+      "apparent_temperature_c": 9.0,
+      "forecast_min_c": 8.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S003",
+    "name": "Demo Vasant Kunj Shelter S003",
+    "contact_name": "Demo Manager S003",
+    "contact_number": "DEMO-S003",
+    "address": "Fictional site S003, Vasant Kunj, Delhi",
+    "location": {
+      "latitude": 28.52698,
+      "longitude": 77.15091
+    },
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 68,
+      "elderly_60_69": 3,
+      "elderly_70_79": 15,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 1,
+      "total": 98
+    },
+    "existing_blankets": 18,
+    "required_blankets": 98,
+    "committed_blankets": 0,
+    "unallocated_demand": 80,
+    "weather": {
+      "temperature_c": 12.0,
+      "apparent_temperature_c": 10.0,
+      "forecast_min_c": 9.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S004",
+    "name": "Demo Hauz Khas Shelter S004",
+    "contact_name": "Demo Manager S004",
+    "contact_number": "DEMO-S004",
+    "address": "Fictional site S004, Hauz Khas, Delhi",
+    "location": {
+      "latitude": 28.55089,
+      "longitude": 77.21019
+    },
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 63,
+      "elderly_60_69": 12,
+      "elderly_70_79": 3,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 104
+    },
+    "existing_blankets": 29,
+    "required_blankets": 104,
+    "committed_blankets": 0,
+    "unallocated_demand": 75,
+    "weather": {
+      "temperature_c": 13.0,
+      "apparent_temperature_c": 11.0,
+      "forecast_min_c": 10.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S005",
+    "name": "Demo Rajouri Garden Shelter S005",
+    "contact_name": "Demo Manager S005",
+    "contact_number": "DEMO-S005",
+    "address": "Fictional site S005, Rajouri Garden, Delhi",
+    "location": {
+      "latitude": 28.64633,
+      "longitude": 77.11791
+    },
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 56,
+      "elderly_60_69": 6,
+      "elderly_70_79": 2,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 4,
+      "total": 85
+    },
+    "existing_blankets": 35,
+    "required_blankets": 85,
+    "committed_blankets": 0,
+    "unallocated_demand": 50,
+    "weather": {
+      "temperature_c": 4.0,
+      "apparent_temperature_c": 2.0,
+      "forecast_min_c": 1.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S006",
+    "name": "Demo Narela Shelter S006",
+    "contact_name": "Demo Manager S006",
+    "contact_number": "DEMO-S006",
+    "address": "Fictional site S006, Narela, Delhi",
+    "location": {
+      "latitude": 28.85541,
+      "longitude": 77.09667
+    },
+    "population": {
+      "children_0_7": 4,
+      "residents_8_59": 55,
+      "elderly_60_69": 15,
+      "elderly_70_79": 4,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 4,
+      "total": 85
+    },
+    "existing_blankets": 23,
+    "required_blankets": 85,
+    "committed_blankets": 0,
+    "unallocated_demand": 62,
+    "weather": {
+      "temperature_c": 8.0,
+      "apparent_temperature_c": 6.0,
+      "forecast_min_c": 5.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S007",
+    "name": "Demo Civil Lines Shelter S007",
+    "contact_name": "Demo Manager S007",
+    "contact_number": "DEMO-S007",
+    "address": "Fictional site S007, Civil Lines, Delhi",
+    "location": {
+      "latitude": 28.67944,
+      "longitude": 77.22871
+    },
+    "population": {
+      "children_0_7": 18,
+      "residents_8_59": 71,
+      "elderly_60_69": 11,
+      "elderly_70_79": 6,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 0,
+      "total": 111
+    },
+    "existing_blankets": 31,
+    "required_blankets": 111,
+    "committed_blankets": 0,
+    "unallocated_demand": 80,
+    "weather": {
+      "temperature_c": 11.0,
+      "apparent_temperature_c": 9.0,
+      "forecast_min_c": 8.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S008",
+    "name": "Demo Kalkaji Shelter S008",
+    "contact_name": "Demo Manager S008",
+    "contact_number": "DEMO-S008",
+    "address": "Fictional site S008, Kalkaji, Delhi",
+    "location": {
+      "latitude": 28.54389,
+      "longitude": 77.25904
+    },
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 88,
+      "elderly_60_69": 8,
+      "elderly_70_79": 7,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 0,
+      "total": 112
+    },
+    "existing_blankets": 25,
+    "required_blankets": 112,
+    "committed_blankets": 0,
+    "unallocated_demand": 87,
+    "weather": {
+      "temperature_c": 6.0,
+      "apparent_temperature_c": 4.0,
+      "forecast_min_c": 3.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S009",
+    "name": "Demo Punjabi Bagh Shelter S009",
+    "contact_name": "Demo Manager S009",
+    "contact_number": "DEMO-S009",
+    "address": "Fictional site S009, Punjabi Bagh, Delhi",
+    "location": {
+      "latitude": 28.67051,
+      "longitude": 77.13696
+    },
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 84,
+      "elderly_60_69": 16,
+      "elderly_70_79": 10,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 133
+    },
+    "existing_blankets": 42,
+    "required_blankets": 133,
+    "committed_blankets": 0,
+    "unallocated_demand": 91,
+    "weather": {
+      "temperature_c": 6.0,
+      "apparent_temperature_c": 4.0,
+      "forecast_min_c": 3.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S010",
+    "name": "Demo Patparganj Shelter S010",
+    "contact_name": "Demo Manager S010",
+    "contact_number": "DEMO-S010",
+    "address": "Fictional site S010, Patparganj, Delhi",
+    "location": {
+      "latitude": 28.61922,
+      "longitude": 77.28315
+    },
+    "population": {
+      "children_0_7": 13,
+      "residents_8_59": 62,
+      "elderly_60_69": 4,
+      "elderly_70_79": 10,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 2,
+      "total": 92
+    },
+    "existing_blankets": 56,
+    "required_blankets": 92,
+    "committed_blankets": 0,
+    "unallocated_demand": 36,
+    "weather": {
+      "temperature_c": 10.0,
+      "apparent_temperature_c": 8.0,
+      "forecast_min_c": 7.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S011",
+    "name": "Demo Okhla Shelter S011",
+    "contact_name": "Demo Manager S011",
+    "contact_number": "DEMO-S011",
+    "address": "Fictional site S011, Okhla, Delhi",
+    "location": {
+      "latitude": 28.53709,
+      "longitude": 77.28148
+    },
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 82,
+      "elderly_60_69": 3,
+      "elderly_70_79": 15,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 4,
+      "total": 114
+    },
+    "existing_blankets": 44,
+    "required_blankets": 114,
+    "committed_blankets": 0,
+    "unallocated_demand": 70,
+    "weather": {
+      "temperature_c": 4.0,
+      "apparent_temperature_c": 2.0,
+      "forecast_min_c": 1.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S012",
+    "name": "Demo Model Town Shelter S012",
+    "contact_name": "Demo Manager S012",
+    "contact_number": "DEMO-S012",
+    "address": "Fictional site S012, Model Town, Delhi",
+    "location": {
+      "latitude": 28.70415,
+      "longitude": 77.18954
+    },
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 46,
+      "elderly_60_69": 8,
+      "elderly_70_79": 7,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 0,
+      "total": 79
+    },
+    "existing_blankets": 49,
+    "required_blankets": 79,
+    "committed_blankets": 0,
+    "unallocated_demand": 30,
+    "weather": {
+      "temperature_c": 4.0,
+      "apparent_temperature_c": 2.0,
+      "forecast_min_c": 1.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S013",
+    "name": "Demo Najafgarh Shelter S013",
+    "contact_name": "Demo Manager S013",
+    "contact_number": "DEMO-S013",
+    "address": "Fictional site S013, Najafgarh, Delhi",
+    "location": {
+      "latitude": 28.6083,
+      "longitude": 76.98082
+    },
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 78,
+      "elderly_60_69": 18,
+      "elderly_70_79": 3,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 126
+    },
+    "existing_blankets": 46,
+    "required_blankets": 126,
+    "committed_blankets": 0,
+    "unallocated_demand": 80,
+    "weather": {
+      "temperature_c": 14.0,
+      "apparent_temperature_c": 12.0,
+      "forecast_min_c": 11.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S014",
+    "name": "Demo Rohini Shelter S014",
+    "contact_name": "Demo Manager S014",
+    "contact_number": "DEMO-S014",
+    "address": "Fictional site S014, Rohini, Delhi",
+    "location": {
+      "latitude": 28.73317,
+      "longitude": 77.07848
+    },
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 45,
+      "elderly_60_69": 18,
+      "elderly_70_79": 8,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 92
+    },
+    "existing_blankets": 46,
+    "required_blankets": 92,
+    "committed_blankets": 0,
+    "unallocated_demand": 46,
+    "weather": {
+      "temperature_c": 8.0,
+      "apparent_temperature_c": 6.0,
+      "forecast_min_c": 5.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S015",
+    "name": "Demo Dwarka Shelter S015",
+    "contact_name": "Demo Manager S015",
+    "contact_number": "DEMO-S015",
+    "address": "Fictional site S015, Dwarka, Delhi",
+    "location": {
+      "latitude": 28.59491,
+      "longitude": 77.05104
+    },
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 64,
+      "elderly_60_69": 7,
+      "elderly_70_79": 13,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 3,
+      "total": 103
+    },
+    "existing_blankets": 38,
+    "required_blankets": 103,
+    "committed_blankets": 0,
+    "unallocated_demand": 65,
+    "weather": {
+      "temperature_c": 6.0,
+      "apparent_temperature_c": 4.0,
+      "forecast_min_c": 3.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S016",
+    "name": "Demo Saket Shelter S016",
+    "contact_name": "Demo Manager S016",
+    "contact_number": "DEMO-S016",
+    "address": "Fictional site S016, Saket, Delhi",
+    "location": {
+      "latitude": 28.52676,
+      "longitude": 77.20056
+    },
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 55,
+      "elderly_60_69": 18,
+      "elderly_70_79": 11,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 1,
+      "total": 109
+    },
+    "existing_blankets": 46,
+    "required_blankets": 109,
+    "committed_blankets": 0,
+    "unallocated_demand": 63,
+    "weather": {
+      "temperature_c": 4.0,
+      "apparent_temperature_c": 2.0,
+      "forecast_min_c": 1.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S017",
+    "name": "Demo Karol Bagh Shelter S017",
+    "contact_name": "Demo Manager S017",
+    "contact_number": "DEMO-S017",
+    "address": "Fictional site S017, Karol Bagh, Delhi",
+    "location": {
+      "latitude": 28.65006,
+      "longitude": 77.19318
+    },
+    "population": {
+      "children_0_7": 23,
+      "residents_8_59": 84,
+      "elderly_60_69": 12,
+      "elderly_70_79": 13,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 4,
+      "total": 144
+    },
+    "existing_blankets": 29,
+    "required_blankets": 144,
+    "committed_blankets": 0,
+    "unallocated_demand": 115,
+    "weather": {
+      "temperature_c": 11.0,
+      "apparent_temperature_c": 9.0,
+      "forecast_min_c": 8.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S018",
+    "name": "Demo Janakpuri Shelter S018",
+    "contact_name": "Demo Manager S018",
+    "contact_number": "DEMO-S018",
+    "address": "Fictional site S018, Janakpuri, Delhi",
+    "location": {
+      "latitude": 28.62496,
+      "longitude": 77.08613
+    },
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 66,
+      "elderly_60_69": 20,
+      "elderly_70_79": 14,
+      "elderly_80_89": 6,
+      "elderly_90_plus": 1,
+      "total": 133
+    },
+    "existing_blankets": 39,
+    "required_blankets": 133,
+    "committed_blankets": 0,
+    "unallocated_demand": 94,
+    "weather": {
+      "temperature_c": 5.0,
+      "apparent_temperature_c": 3.0,
+      "forecast_min_c": 2.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S019",
+    "name": "Demo Lajpat Nagar Shelter S019",
+    "contact_name": "Demo Manager S019",
+    "contact_number": "DEMO-S019",
+    "address": "Fictional site S019, Lajpat Nagar, Delhi",
+    "location": {
+      "latitude": 28.56277,
+      "longitude": 77.24766
+    },
+    "population": {
+      "children_0_7": 22,
+      "residents_8_59": 85,
+      "elderly_60_69": 7,
+      "elderly_70_79": 4,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 3,
+      "total": 124
+    },
+    "existing_blankets": 24,
+    "required_blankets": 124,
+    "committed_blankets": 0,
+    "unallocated_demand": 100,
+    "weather": {
+      "temperature_c": 12.0,
+      "apparent_temperature_c": 10.0,
+      "forecast_min_c": 9.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S020",
+    "name": "Demo Pitampura Shelter S020",
+    "contact_name": "Demo Manager S020",
+    "contact_number": "DEMO-S020",
+    "address": "Fictional site S020, Pitampura, Delhi",
+    "location": {
+      "latitude": 28.69542,
+      "longitude": 77.13291
+    },
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 62,
+      "elderly_60_69": 16,
+      "elderly_70_79": 7,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 2,
+      "total": 110
+    },
+    "existing_blankets": 36,
+    "required_blankets": 110,
+    "committed_blankets": 0,
+    "unallocated_demand": 74,
+    "weather": {
+      "temperature_c": 13.0,
+      "apparent_temperature_c": 11.0,
+      "forecast_min_c": 10.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S021",
+    "name": "Demo Mayur Vihar Shelter S021",
+    "contact_name": "Demo Manager S021",
+    "contact_number": "DEMO-S021",
+    "address": "Fictional site S021, Mayur Vihar, Delhi",
+    "location": {
+      "latitude": 28.60389,
+      "longitude": 77.29063
+    },
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 45,
+      "elderly_60_69": 20,
+      "elderly_70_79": 11,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 4,
+      "total": 97
+    },
+    "existing_blankets": 49,
+    "required_blankets": 97,
+    "committed_blankets": 0,
+    "unallocated_demand": 48,
+    "weather": {
+      "temperature_c": 7.0,
+      "apparent_temperature_c": 5.0,
+      "forecast_min_c": 4.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S022",
+    "name": "Demo Shahdara Shelter S022",
+    "contact_name": "Demo Manager S022",
+    "contact_number": "DEMO-S022",
+    "address": "Fictional site S022, Shahdara, Delhi",
+    "location": {
+      "latitude": 28.67058,
+      "longitude": 77.28599
+    },
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 76,
+      "elderly_60_69": 13,
+      "elderly_70_79": 12,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 3,
+      "total": 128
+    },
+    "existing_blankets": 28,
+    "required_blankets": 128,
+    "committed_blankets": 0,
+    "unallocated_demand": 100,
+    "weather": {
+      "temperature_c": 14.0,
+      "apparent_temperature_c": 12.0,
+      "forecast_min_c": 11.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S023",
+    "name": "Demo Vasant Kunj Shelter S023",
+    "contact_name": "Demo Manager S023",
+    "contact_number": "DEMO-S023",
+    "address": "Fictional site S023, Vasant Kunj, Delhi",
+    "location": {
+      "latitude": 28.5275,
+      "longitude": 77.15166
+    },
+    "population": {
+      "children_0_7": 14,
+      "residents_8_59": 43,
+      "elderly_60_69": 16,
+      "elderly_70_79": 11,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 0,
+      "total": 94
+    },
+    "existing_blankets": 39,
+    "required_blankets": 94,
+    "committed_blankets": 0,
+    "unallocated_demand": 55,
+    "weather": {
+      "temperature_c": 8.0,
+      "apparent_temperature_c": 6.0,
+      "forecast_min_c": 5.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S024",
+    "name": "Demo Hauz Khas Shelter S024",
+    "contact_name": "Demo Manager S024",
+    "contact_number": "DEMO-S024",
+    "address": "Fictional site S024, Hauz Khas, Delhi",
+    "location": {
+      "latitude": 28.54565,
+      "longitude": 77.21126
+    },
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 50,
+      "elderly_60_69": 19,
+      "elderly_70_79": 15,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 3,
+      "total": 98
+    },
+    "existing_blankets": 56,
+    "required_blankets": 98,
+    "committed_blankets": 0,
+    "unallocated_demand": 42,
+    "weather": {
+      "temperature_c": 10.0,
+      "apparent_temperature_c": 8.0,
+      "forecast_min_c": 7.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S025",
+    "name": "Demo Rajouri Garden Shelter S025",
+    "contact_name": "Demo Manager S025",
+    "contact_number": "DEMO-S025",
+    "address": "Fictional site S025, Rajouri Garden, Delhi",
+    "location": {
+      "latitude": 28.64833,
+      "longitude": 77.1237
+    },
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 44,
+      "elderly_60_69": 3,
+      "elderly_70_79": 2,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 0,
+      "total": 85
+    },
+    "existing_blankets": 29,
+    "required_blankets": 85,
+    "committed_blankets": 0,
+    "unallocated_demand": 56,
+    "weather": {
+      "temperature_c": 9.0,
+      "apparent_temperature_c": 7.0,
+      "forecast_min_c": 6.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S026",
+    "name": "Demo Narela Shelter S026",
+    "contact_name": "Demo Manager S026",
+    "contact_number": "DEMO-S026",
+    "address": "Fictional site S026, Narela, Delhi",
+    "location": {
+      "latitude": 28.8548,
+      "longitude": 77.09275
+    },
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 39,
+      "elderly_60_69": 6,
+      "elderly_70_79": 14,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 1,
+      "total": 74
+    },
+    "existing_blankets": 22,
+    "required_blankets": 74,
+    "committed_blankets": 0,
+    "unallocated_demand": 52,
+    "weather": {
+      "temperature_c": 6.0,
+      "apparent_temperature_c": 4.0,
+      "forecast_min_c": 3.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S027",
+    "name": "Demo Civil Lines Shelter S027",
+    "contact_name": "Demo Manager S027",
+    "contact_number": "DEMO-S027",
+    "address": "Fictional site S027, Civil Lines, Delhi",
+    "location": {
+      "latitude": 28.67403,
+      "longitude": 77.22486
+    },
+    "population": {
+      "children_0_7": 24,
+      "residents_8_59": 49,
+      "elderly_60_69": 16,
+      "elderly_70_79": 5,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 4,
+      "total": 100
+    },
+    "existing_blankets": 46,
+    "required_blankets": 100,
+    "committed_blankets": 0,
+    "unallocated_demand": 54,
+    "weather": {
+      "temperature_c": 6.0,
+      "apparent_temperature_c": 4.0,
+      "forecast_min_c": 3.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S028",
+    "name": "Demo Kalkaji Shelter S028",
+    "contact_name": "Demo Manager S028",
+    "contact_number": "DEMO-S028",
+    "address": "Fictional site S028, Kalkaji, Delhi",
+    "location": {
+      "latitude": 28.54453,
+      "longitude": 77.26374
+    },
+    "population": {
+      "children_0_7": 8,
+      "residents_8_59": 39,
+      "elderly_60_69": 20,
+      "elderly_70_79": 13,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 88
+    },
+    "existing_blankets": 49,
+    "required_blankets": 88,
+    "committed_blankets": 0,
+    "unallocated_demand": 39,
+    "weather": {
+      "temperature_c": 9.0,
+      "apparent_temperature_c": 7.0,
+      "forecast_min_c": 6.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S029",
+    "name": "Demo Punjabi Bagh Shelter S029",
+    "contact_name": "Demo Manager S029",
+    "contact_number": "DEMO-S029",
+    "address": "Fictional site S029, Punjabi Bagh, Delhi",
+    "location": {
+      "latitude": 28.67086,
+      "longitude": 77.13503
+    },
+    "population": {
+      "children_0_7": 9,
+      "residents_8_59": 85,
+      "elderly_60_69": 6,
+      "elderly_70_79": 11,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 2,
+      "total": 123
+    },
+    "existing_blankets": 41,
+    "required_blankets": 123,
+    "committed_blankets": 0,
+    "unallocated_demand": 82,
+    "weather": {
+      "temperature_c": 12.0,
+      "apparent_temperature_c": 10.0,
+      "forecast_min_c": 9.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S030",
+    "name": "Demo Patparganj Shelter S030",
+    "contact_name": "Demo Manager S030",
+    "contact_number": "DEMO-S030",
+    "address": "Fictional site S030, Patparganj, Delhi",
+    "location": {
+      "latitude": 28.6248,
+      "longitude": 77.28337
+    },
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 45,
+      "elderly_60_69": 3,
+      "elderly_70_79": 9,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 1,
+      "total": 74
+    },
+    "existing_blankets": 39,
+    "required_blankets": 74,
+    "committed_blankets": 0,
+    "unallocated_demand": 35,
+    "weather": {
+      "temperature_c": 3.0,
+      "apparent_temperature_c": 1.0,
+      "forecast_min_c": 0.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S031",
+    "name": "Demo Okhla Shelter S031",
+    "contact_name": "Demo Manager S031",
+    "contact_number": "DEMO-S031",
+    "address": "Fictional site S031, Okhla, Delhi",
+    "location": {
+      "latitude": 28.53457,
+      "longitude": 77.28305
+    },
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 59,
+      "elderly_60_69": 13,
+      "elderly_70_79": 9,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 1,
+      "total": 104
+    },
+    "existing_blankets": 43,
+    "required_blankets": 104,
+    "committed_blankets": 0,
+    "unallocated_demand": 61,
+    "weather": {
+      "temperature_c": 14.0,
+      "apparent_temperature_c": 12.0,
+      "forecast_min_c": 11.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S032",
+    "name": "Demo Model Town Shelter S032",
+    "contact_name": "Demo Manager S032",
+    "contact_number": "DEMO-S032",
+    "address": "Fictional site S032, Model Town, Delhi",
+    "location": {
+      "latitude": 28.70112,
+      "longitude": 77.19043
+    },
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 90,
+      "elderly_60_69": 7,
+      "elderly_70_79": 2,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 3,
+      "total": 116
+    },
+    "existing_blankets": 48,
+    "required_blankets": 116,
+    "committed_blankets": 0,
+    "unallocated_demand": 68,
+    "weather": {
+      "temperature_c": 6.0,
+      "apparent_temperature_c": 4.0,
+      "forecast_min_c": 3.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S033",
+    "name": "Demo Najafgarh Shelter S033",
+    "contact_name": "Demo Manager S033",
+    "contact_number": "DEMO-S033",
+    "address": "Fictional site S033, Najafgarh, Delhi",
+    "location": {
+      "latitude": 28.60543,
+      "longitude": 76.98486
+    },
+    "population": {
+      "children_0_7": 27,
+      "residents_8_59": 81,
+      "elderly_60_69": 3,
+      "elderly_70_79": 11,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 0,
+      "total": 129
+    },
+    "existing_blankets": 51,
+    "required_blankets": 129,
+    "committed_blankets": 0,
+    "unallocated_demand": 78,
+    "weather": {
+      "temperature_c": 10.0,
+      "apparent_temperature_c": 8.0,
+      "forecast_min_c": 7.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S034",
+    "name": "Demo Rohini Shelter S034",
+    "contact_name": "Demo Manager S034",
+    "contact_number": "DEMO-S034",
+    "address": "Fictional site S034, Rohini, Delhi",
+    "location": {
+      "latitude": 28.73463,
+      "longitude": 77.0823
+    },
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 42,
+      "elderly_60_69": 19,
+      "elderly_70_79": 11,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 0,
+      "total": 85
+    },
+    "existing_blankets": 27,
+    "required_blankets": 85,
+    "committed_blankets": 0,
+    "unallocated_demand": 58,
+    "weather": {
+      "temperature_c": 14.0,
+      "apparent_temperature_c": 12.0,
+      "forecast_min_c": 11.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S035",
+    "name": "Demo Dwarka Shelter S035",
+    "contact_name": "Demo Manager S035",
+    "contact_number": "DEMO-S035",
+    "address": "Fictional site S035, Dwarka, Delhi",
+    "location": {
+      "latitude": 28.5961,
+      "longitude": 77.05025
+    },
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 76,
+      "elderly_60_69": 4,
+      "elderly_70_79": 15,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 122
+    },
+    "existing_blankets": 45,
+    "required_blankets": 122,
+    "committed_blankets": 0,
+    "unallocated_demand": 77,
+    "weather": {
+      "temperature_c": 3.0,
+      "apparent_temperature_c": 1.0,
+      "forecast_min_c": 0.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S036",
+    "name": "Demo Saket Shelter S036",
+    "contact_name": "Demo Manager S036",
+    "contact_number": "DEMO-S036",
+    "address": "Fictional site S036, Saket, Delhi",
+    "location": {
+      "latitude": 28.5206,
+      "longitude": 77.20155
+    },
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 79,
+      "elderly_60_69": 19,
+      "elderly_70_79": 10,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 136
+    },
+    "existing_blankets": 40,
+    "required_blankets": 136,
+    "committed_blankets": 0,
+    "unallocated_demand": 96,
+    "weather": {
+      "temperature_c": 5.0,
+      "apparent_temperature_c": 3.0,
+      "forecast_min_c": 2.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S037",
+    "name": "Demo Karol Bagh Shelter S037",
+    "contact_name": "Demo Manager S037",
+    "contact_number": "DEMO-S037",
+    "address": "Fictional site S037, Karol Bagh, Delhi",
+    "location": {
+      "latitude": 28.65502,
+      "longitude": 77.18785
+    },
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 68,
+      "elderly_60_69": 13,
+      "elderly_70_79": 2,
+      "elderly_80_89": 10,
+      "elderly_90_plus": 4,
+      "total": 104
+    },
+    "existing_blankets": 49,
+    "required_blankets": 104,
+    "committed_blankets": 0,
+    "unallocated_demand": 55,
+    "weather": {
+      "temperature_c": 14.0,
+      "apparent_temperature_c": 12.0,
+      "forecast_min_c": 11.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S038",
+    "name": "Demo Janakpuri Shelter S038",
+    "contact_name": "Demo Manager S038",
+    "contact_number": "DEMO-S038",
+    "address": "Fictional site S038, Janakpuri, Delhi",
+    "location": {
+      "latitude": 28.62024,
+      "longitude": 77.09043
+    },
+    "population": {
+      "children_0_7": 11,
+      "residents_8_59": 72,
+      "elderly_60_69": 4,
+      "elderly_70_79": 6,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 1,
+      "total": 99
+    },
+    "existing_blankets": 48,
+    "required_blankets": 99,
+    "committed_blankets": 0,
+    "unallocated_demand": 51,
+    "weather": {
+      "temperature_c": 9.0,
+      "apparent_temperature_c": 7.0,
+      "forecast_min_c": 6.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S039",
+    "name": "Demo Lajpat Nagar Shelter S039",
+    "contact_name": "Demo Manager S039",
+    "contact_number": "DEMO-S039",
+    "address": "Fictional site S039, Lajpat Nagar, Delhi",
+    "location": {
+      "latitude": 28.56362,
+      "longitude": 77.24459
+    },
+    "population": {
+      "children_0_7": 12,
+      "residents_8_59": 49,
+      "elderly_60_69": 7,
+      "elderly_70_79": 15,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 94
+    },
+    "existing_blankets": 19,
+    "required_blankets": 94,
+    "committed_blankets": 0,
+    "unallocated_demand": 75,
+    "weather": {
+      "temperature_c": 10.0,
+      "apparent_temperature_c": 8.0,
+      "forecast_min_c": 7.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S040",
+    "name": "Demo Pitampura Shelter S040",
+    "contact_name": "Demo Manager S040",
+    "contact_number": "DEMO-S040",
+    "address": "Fictional site S040, Pitampura, Delhi",
+    "location": {
+      "latitude": 28.69503,
+      "longitude": 77.13032
+    },
+    "population": {
+      "children_0_7": 16,
+      "residents_8_59": 83,
+      "elderly_60_69": 16,
+      "elderly_70_79": 9,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 3,
+      "total": 134
+    },
+    "existing_blankets": 24,
+    "required_blankets": 134,
+    "committed_blankets": 0,
+    "unallocated_demand": 110,
+    "weather": {
+      "temperature_c": 8.0,
+      "apparent_temperature_c": 6.0,
+      "forecast_min_c": 5.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S041",
+    "name": "Demo Mayur Vihar Shelter S041",
+    "contact_name": "Demo Manager S041",
+    "contact_number": "DEMO-S041",
+    "address": "Fictional site S041, Mayur Vihar, Delhi",
+    "location": {
+      "latitude": 28.60688,
+      "longitude": 77.30022
+    },
+    "population": {
+      "children_0_7": 26,
+      "residents_8_59": 60,
+      "elderly_60_69": 10,
+      "elderly_70_79": 5,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 2,
+      "total": 107
+    },
+    "existing_blankets": 32,
+    "required_blankets": 107,
+    "committed_blankets": 0,
+    "unallocated_demand": 75,
+    "weather": {
+      "temperature_c": 7.0,
+      "apparent_temperature_c": 5.0,
+      "forecast_min_c": 4.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S042",
+    "name": "Demo Shahdara Shelter S042",
+    "contact_name": "Demo Manager S042",
+    "contact_number": "DEMO-S042",
+    "address": "Fictional site S042, Shahdara, Delhi",
+    "location": {
+      "latitude": 28.66991,
+      "longitude": 77.28409
+    },
+    "population": {
+      "children_0_7": 15,
+      "residents_8_59": 62,
+      "elderly_60_69": 16,
+      "elderly_70_79": 9,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 1,
+      "total": 108
+    },
+    "existing_blankets": 34,
+    "required_blankets": 108,
+    "committed_blankets": 0,
+    "unallocated_demand": 74,
+    "weather": {
+      "temperature_c": 8.0,
+      "apparent_temperature_c": 6.0,
+      "forecast_min_c": 5.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S043",
+    "name": "Demo Vasant Kunj Shelter S043",
+    "contact_name": "Demo Manager S043",
+    "contact_number": "DEMO-S043",
+    "address": "Fictional site S043, Vasant Kunj, Delhi",
+    "location": {
+      "latitude": 28.52879,
+      "longitude": 77.14963
+    },
+    "population": {
+      "children_0_7": 19,
+      "residents_8_59": 60,
+      "elderly_60_69": 9,
+      "elderly_70_79": 15,
+      "elderly_80_89": 2,
+      "elderly_90_plus": 3,
+      "total": 108
+    },
+    "existing_blankets": 18,
+    "required_blankets": 108,
+    "committed_blankets": 0,
+    "unallocated_demand": 90,
+    "weather": {
+      "temperature_c": 5.0,
+      "apparent_temperature_c": 3.0,
+      "forecast_min_c": 2.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S044",
+    "name": "Demo Hauz Khas Shelter S044",
+    "contact_name": "Demo Manager S044",
+    "contact_number": "DEMO-S044",
+    "address": "Fictional site S044, Hauz Khas, Delhi",
+    "location": {
+      "latitude": 28.5471,
+      "longitude": 77.21092
+    },
+    "population": {
+      "children_0_7": 17,
+      "residents_8_59": 79,
+      "elderly_60_69": 18,
+      "elderly_70_79": 2,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 0,
+      "total": 123
+    },
+    "existing_blankets": 31,
+    "required_blankets": 123,
+    "committed_blankets": 0,
+    "unallocated_demand": 92,
+    "weather": {
+      "temperature_c": 5.0,
+      "apparent_temperature_c": 3.0,
+      "forecast_min_c": 2.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S045",
+    "name": "Demo Rajouri Garden Shelter S045",
+    "contact_name": "Demo Manager S045",
+    "contact_number": "DEMO-S045",
+    "address": "Fictional site S045, Rajouri Garden, Delhi",
+    "location": {
+      "latitude": 28.64987,
+      "longitude": 77.12249
+    },
+    "population": {
+      "children_0_7": 10,
+      "residents_8_59": 62,
+      "elderly_60_69": 18,
+      "elderly_70_79": 8,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 2,
+      "total": 105
+    },
+    "existing_blankets": 24,
+    "required_blankets": 105,
+    "committed_blankets": 0,
+    "unallocated_demand": 81,
+    "weather": {
+      "temperature_c": 4.0,
+      "apparent_temperature_c": 2.0,
+      "forecast_min_c": 1.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S046",
+    "name": "Demo Narela Shelter S046",
+    "contact_name": "Demo Manager S046",
+    "contact_number": "DEMO-S046",
+    "address": "Fictional site S046, Narela, Delhi",
+    "location": {
+      "latitude": 28.85779,
+      "longitude": 77.09371
+    },
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 69,
+      "elderly_60_69": 17,
+      "elderly_70_79": 6,
+      "elderly_80_89": 3,
+      "elderly_90_plus": 0,
+      "total": 102
+    },
+    "existing_blankets": 40,
+    "required_blankets": 102,
+    "committed_blankets": 0,
+    "unallocated_demand": 62,
+    "weather": {
+      "temperature_c": 13.0,
+      "apparent_temperature_c": 11.0,
+      "forecast_min_c": 10.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S047",
+    "name": "Demo Civil Lines Shelter S047",
+    "contact_name": "Demo Manager S047",
+    "contact_number": "DEMO-S047",
+    "address": "Fictional site S047, Civil Lines, Delhi",
+    "location": {
+      "latitude": 28.67664,
+      "longitude": 77.22512
+    },
+    "population": {
+      "children_0_7": 18,
+      "residents_8_59": 62,
+      "elderly_60_69": 6,
+      "elderly_70_79": 11,
+      "elderly_80_89": 4,
+      "elderly_90_plus": 4,
+      "total": 105
+    },
+    "existing_blankets": 33,
+    "required_blankets": 105,
+    "committed_blankets": 0,
+    "unallocated_demand": 72,
+    "weather": {
+      "temperature_c": 12.0,
+      "apparent_temperature_c": 10.0,
+      "forecast_min_c": 9.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S048",
+    "name": "Demo Kalkaji Shelter S048",
+    "contact_name": "Demo Manager S048",
+    "contact_number": "DEMO-S048",
+    "address": "Fictional site S048, Kalkaji, Delhi",
+    "location": {
+      "latitude": 28.54352,
+      "longitude": 77.25881
+    },
+    "population": {
+      "children_0_7": 21,
+      "residents_8_59": 68,
+      "elderly_60_69": 4,
+      "elderly_70_79": 15,
+      "elderly_80_89": 7,
+      "elderly_90_plus": 4,
+      "total": 119
+    },
+    "existing_blankets": 28,
+    "required_blankets": 119,
+    "committed_blankets": 0,
+    "unallocated_demand": 91,
+    "weather": {
+      "temperature_c": 7.0,
+      "apparent_temperature_c": 5.0,
+      "forecast_min_c": 4.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S049",
+    "name": "Demo Punjabi Bagh Shelter S049",
+    "contact_name": "Demo Manager S049",
+    "contact_number": "DEMO-S049",
+    "address": "Fictional site S049, Punjabi Bagh, Delhi",
+    "location": {
+      "latitude": 28.66409,
+      "longitude": 77.13583
+    },
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 81,
+      "elderly_60_69": 7,
+      "elderly_70_79": 11,
+      "elderly_80_89": 1,
+      "elderly_90_plus": 1,
+      "total": 108
+    },
+    "existing_blankets": 35,
+    "required_blankets": 108,
+    "committed_blankets": 0,
+    "unallocated_demand": 73,
+    "weather": {
+      "temperature_c": 13.0,
+      "apparent_temperature_c": 11.0,
+      "forecast_min_c": 10.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  },
+  {
+    "shelter_id": "S050",
+    "name": "Demo Patparganj Shelter S050",
+    "contact_name": "Demo Manager S050",
+    "contact_number": "DEMO-S050",
+    "address": "Fictional site S050, Patparganj, Delhi",
+    "location": {
+      "latitude": 28.61476,
+      "longitude": 77.294
+    },
+    "population": {
+      "children_0_7": 7,
+      "residents_8_59": 70,
+      "elderly_60_69": 16,
+      "elderly_70_79": 3,
+      "elderly_80_89": 5,
+      "elderly_90_plus": 2,
+      "total": 103
+    },
+    "existing_blankets": 46,
+    "required_blankets": 103,
+    "committed_blankets": 0,
+    "unallocated_demand": 57,
+    "weather": {
+      "temperature_c": 4.0,
+      "apparent_temperature_c": 2.0,
+      "forecast_min_c": 1.0,
+      "observed_at": "2026-01-04T18:00:00Z",
+      "source": "simulated",
+      "stale": true
+    },
+    "priority": {
+      "score": 0.0,
+      "level": "low",
+      "weather": 0.0,
+      "vulnerability": 0.0,
+      "shortage": 0.0,
+      "urgency": 0.0,
+      "waiting": 0.0,
+      "explanation": "Awaiting assessment. No priority score has been calculated.",
+      "algorithm_version": "unscored"
+    },
+    "status": "active"
+  }
+]
