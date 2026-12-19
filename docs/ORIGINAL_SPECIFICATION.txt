@@ -1,0 +1,655 @@
+Project: BLANKET RUN
+
+A Smart, Location-Based Blanket Distribution and Emergency Relief Management System
+
+1. Project Overview
+
+Build a complete, responsive, interactive web application called BLANKET RUN.
+
+Blanket Run is a location-based blanket distribution management platform that connects:
+
+- Blanket Collection Centers
+- Shelters (Old Age Homes, Orphanages, Homeless Shelters, etc.)
+- Volunteers
+- Blanket Donors
+
+The main objective is to ensure that blankets reach the shelters that need them the most, based on geographical location, weather conditions, temperature, population composition, and available blanket inventory.
+
+The system should intelligently identify the nearest collection center and available volunteer, calculate travel distance and time, allocate blankets, and track every movement from the collection center to the shelter.
+
+The platform should prioritize shelters based on urgency rather than simply following a first-come, first-served approach.
+
+---
+
+2. Initial Hardcoded Dataset
+
+For the hackathon demonstration, create a realistic, interconnected, hardcoded dataset.
+
+The initial dataset should contain:
+
+Entity| Number of Records
+Collection Centers| 20
+Shelters| 50
+Volunteers| 100
+Blankets (initial inventory)| 5,000
+Donation Records| 500
+Shelter-related population/need records| 200
+
+Important:
+
+- All records should have unique IDs.
+- Every center, shelter, and volunteer must have a unique contact number.
+- Use realistic Indian names, locations, phone numbers, and geographical coordinates.
+- Ensure that the dataset is interconnected through IDs.
+- Generate different inventory levels for different centers.
+- Generate different shelter requirements and volunteer availability statuses.
+- Ensure that the total initial blanket inventory is consistent with the dataset.
+- The 200 shelter-related records should represent additional population or requirement records associated with the 50 shelters, not 200 additional shelters.
+
+The data can initially be hardcoded or stored in a local database, but the architecture should support future integration with a real backend database.
+
+---
+
+3. Collection Center Management
+
+A collection center is a physical location where donated blankets are collected, stored, and distributed to volunteers.
+
+Each collection center must contain:
+
+- Center ID
+- Center name
+- Contact person name
+- Unique contact number
+- Complete address
+- Latitude and longitude
+- Total blankets available
+- Blankets reserved for pending deliveries
+- Blankets currently available for allocation
+- Donation history
+- Distribution history
+- Current operational status
+
+Inventory Management
+
+The blanket count must be dynamically updated.
+
+Scenario 1: Volunteer collects blankets
+
+- When a volunteer collects blankets from a center, decrease the available inventory immediately.
+- Record the number of blankets collected.
+- Record the volunteer ID and center ID.
+- Update the inventory in real time.
+
+Scenario 2: New donation arrives
+
+- When blankets are donated to a center, increase its inventory.
+- Create a donation record.
+- Record donor information, donation quantity, date, and center ID.
+
+Scenario 3: Insufficient inventory
+
+- If a volunteer arrives at a center and the required blankets are unavailable, the system must immediately identify another nearby center.
+- Recalculate the route and notify the volunteer.
+- Never allow two volunteers to reserve or collect the same blankets.
+
+Implement atomic inventory updates and reservation locking to prevent race conditions.
+
+---
+
+4. Shelter Management
+
+A shelter is a location where people require blankets. Examples include old-age homes, orphanages, homeless shelters, and temporary relief camps.
+
+Each shelter must contain:
+
+- Shelter ID
+- Shelter name
+- Shelter contact person
+- Unique contact number
+- Full address
+- Latitude and longitude
+- Total population
+- Number of children (ages 0–7)
+- Number of adults
+- Number of elderly people
+- Elderly age distribution (age ranges)
+- Number of blankets currently available
+- Number of additional blankets required
+- Total blanket requirement
+- Current temperature
+- Shelter priority level
+- Request status
+
+Age-Based Population Information
+
+Do not calculate shelter priority using the average age of the population.
+
+Instead, maintain separate population categories:
+
+- Children: 0–7 years
+- Adults: 8 years and above, excluding elderly classification
+- Elderly: Maintain separate age groups, such as 60–69, 70–79, 80–89, and 90+.
+
+The total population must equal the sum of all population categories.
+
+Blanket Requirement Calculation
+
+The system should calculate the additional blankets required by considering:
+
+- Total number of residents
+- Number of children
+- Number of elderly people
+- Existing blankets available at the shelter
+- Current local temperature
+- Weather conditions
+- Shelter urgency
+
+For example:
+
+If a shelter has:
+
+- 100 residents
+- 30 elderly people
+- 15 children
+- 20 blankets already available
+- An estimated requirement of 100 blankets
+
+Then the additional requirement is 80 blankets.
+
+The system should not blindly distribute blankets based only on population. It must consider the vulnerability of the residents and the existing inventory.
+
+---
+
+5. Intelligent Shelter Prioritization
+
+This is one of the most important features of Blanket Run.
+
+The system must identify which shelter needs blankets most urgently.
+
+Priority should be determined using:
+
+1. Current temperature at the shelter.
+2. Geographical location and local weather conditions.
+3. Number of elderly residents.
+4. Number of children.
+5. Total population.
+6. Existing blanket availability.
+7. Additional blankets required.
+8. Distance from available collection centers.
+9. Urgency of the shelter request.
+
+Example Scenario
+
+Consider two shelters:
+
+Shelter A
+
+- Temperature: 10°C
+- Elderly residents: 60
+- Children: 10
+- Available blankets: 5
+
+Shelter B
+
+- Temperature: 4°C
+- Elderly residents: 10
+- Children: 5
+- Available blankets: 30
+
+Even though Shelter A has more elderly residents, Shelter B is exposed to a much colder temperature.
+
+The system should calculate a combined vulnerability and urgency score instead of prioritizing only by temperature or elderly population.
+
+Display:
+
+- High Priority
+- Medium Priority
+- Low Priority
+
+The priority score should be transparent, configurable, and explainable.
+
+---
+
+6. Volunteer Management
+
+Each volunteer must have:
+
+- Volunteer ID
+- Full name
+- Unique contact number
+- ID proof details
+- Driving license details (where applicable)
+- Current geographical location
+- Latitude and longitude
+- Availability status
+- Assigned collection center
+- Assigned shelter
+- Current delivery status
+- Vehicle type
+
+Volunteer statuses should include:
+
+- Available
+- Assigned
+- Travelling to Collection Center
+- Collecting Blankets
+- Travelling to Shelter
+- Delivery Completed
+- Unavailable
+
+The system must identify:
+
+- The nearest available volunteer to the shelter.
+- The nearest suitable collection center to the volunteer.
+- The best combination of volunteer, center, and shelter based on travel time, distance, and inventory availability.
+
+Use geographical coordinates and route calculations rather than simple straight-line distance.
+
+---
+
+7. New Volunteer Registration
+
+Create a separate page called Become a Volunteer.
+
+A new volunteer should be able to apply through a registration form.
+
+Required fields:
+
+- Full name
+- Mobile number
+- Email address
+- Address
+- ID proof upload
+- Driving license details/upload (if applicable)
+- Vehicle availability
+- Vehicle type
+- Current location
+- Availability
+
+After submitting:
+
+- Create a volunteer application.
+- Set the application status to Pending Verification.
+- Allow an administrator to approve or reject the application.
+- Once approved, add the volunteer to the volunteer database.
+- The approved volunteer should be eligible for assignments.
+
+Do not expose sensitive ID documents publicly.
+
+---
+
+8. Adding New Collection Centers and Shelters
+
+Create separate registration pages for:
+
+Add a New Collection Center
+
+Allow authorized administrators to add:
+
+- Center name
+- Contact person
+- Contact number
+- Address
+- Location on map
+- Initial blanket inventory
+
+Register a New Shelter
+
+Allow authorized users to add:
+
+- Shelter name
+- Contact person
+- Contact number
+- Address
+- Geographical location
+- Total population
+- Age-wise population distribution
+- Existing blanket inventory
+- Required blankets
+- Current conditions
+
+Newly registered centers and shelters must immediately become part of the system after approval.
+
+---
+
+9. Amazon Location Service Integration
+
+Integrate Amazon Location Service for geographical and routing operations.
+
+Use it to:
+
+- Obtain geographical locations.
+- Calculate road travel distance.
+- Calculate estimated travel time.
+- Find routes between collection centers and shelters.
+- Find routes from volunteers to collection centers.
+- Find routes from volunteers to shelters.
+- Identify alternative routes when roads are blocked.
+- Support live location tracking where available.
+
+The system should choose routes based on actual road networks, travel time, and availability.
+
+Do not use straight-line distance as the final delivery distance.
+
+---
+
+10. Intelligent Volunteer Assignment
+
+When a shelter submits a blanket request:
+
+1. Retrieve the shelter's geographical location.
+2. Calculate its urgency score.
+3. Identify available volunteers nearby.
+4. Identify collection centers with sufficient available blankets.
+5. Calculate travel time from the volunteer to the collection center.
+6. Calculate travel time from the collection center to the shelter.
+7. Identify the most suitable volunteer-center combination.
+8. Reserve the required blankets.
+9. Assign the volunteer.
+10. Display the delivery route.
+
+The assignment should consider the complete journey:
+
+Volunteer → Collection Center → Shelter
+
+Choose the best feasible combination rather than simply choosing the nearest volunteer or nearest center independently.
+
+---
+
+11. Backup Volunteer Mechanism
+
+Implement an emergency backup volunteer system.
+
+Unexpected situations may occur:
+
+- Vehicle puncture
+- Vehicle breakdown
+- Road blockage
+- Volunteer becomes unavailable
+- Unexpected emergency
+
+In these situations:
+
+1. Detect or receive an emergency status update.
+2. Identify the affected delivery.
+3. Find another available volunteer near the relevant collection center or shelter.
+4. Reassign the delivery.
+5. Notify the backup volunteer.
+6. Update the route.
+7. Ensure that the original blanket reservation is not duplicated.
+8. Maintain the delivery until successful completion.
+
+If the original volunteer has already collected the blankets, the system must account for their current possession of the inventory before reassigning the delivery.
+
+---
+
+12. Real-Time Inventory Race Condition Handling
+
+This feature is extremely important.
+
+Consider this situation:
+
+- A center has 50 blankets.
+- Volunteer A needs 30 blankets.
+- Volunteer B also needs 30 blankets.
+- Both volunteers approach the center at almost the same time.
+
+The system must prevent both volunteers from collecting 30 blankets when only 50 are available.
+
+Implement:
+
+- Atomic inventory transactions.
+- Real-time inventory updates.
+- Blanket reservation before dispatch.
+- Reservation expiry if a volunteer does not collect the blankets.
+- Inventory validation before collection.
+- Automatic alternative-center identification.
+
+Expected Behavior
+
+If Volunteer A successfully reserves 30 blankets:
+
+- Available inventory becomes 20.
+- Volunteer B cannot reserve another 30.
+- The system immediately searches for another nearby center with sufficient available inventory.
+- Volunteer B receives an updated collection-center assignment.
+- The route is recalculated.
+- The volunteer receives a notification.
+
+Never allow negative inventory or duplicate reservations.
+
+---
+
+13. Animated Delivery Visualization – Truck and Shelter
+
+The website should have an attractive, interactive delivery visualization inspired by the movement animations in Blinkit.
+
+Delivery Vehicle
+
+Create a small animated delivery truck:
+
+- Green and yellow color combination.
+- A blanket symbol/logo on the truck.
+- Friendly, modern illustration.
+- Smooth movement along the selected route.
+- The truck should travel from the collection center to the shelter.
+
+The truck should move along the actual displayed route rather than simply moving in a straight line across the screen.
+
+Shelter Illustration
+
+Create a small shelter/house illustration that represents the destination.
+
+When the delivery starts:
+
+- Show the truck at the collection center.
+- Animate it travelling towards the shelter.
+- Update its location as the delivery progresses.
+- Show the destination shelter.
+- Display the estimated arrival time.
+- Display the number of blankets being delivered.
+
+When delivery is completed:
+
+- Show a delivery-completed animation.
+- Update the shelter's available blanket count.
+- Update the center's inventory and delivery history.
+
+Use the provided Google reference images for the truck and shelter as visual inspiration. Do not simply embed unlicensed images without checking their usage rights. Recreate suitable illustrations if needed.
+
+---
+
+14. Dashboard and Website Pages
+
+Build a modern, responsive dashboard with the following pages:
+
+A. Home Dashboard
+
+Display:
+
+- Total collection centers
+- Total shelters
+- Total volunteers
+- Total blankets available
+- Total blankets distributed
+- Pending shelter requests
+- Active deliveries
+- Emergency requests
+
+B. Live Map
+
+Display:
+
+- All collection centers
+- All shelters
+- All volunteers
+- Volunteer availability
+- Center inventory status
+- Shelter priority levels
+- Active delivery routes
+- Animated delivery trucks
+
+Use different map markers for centers, shelters, and volunteers.
+
+C. Collection Centers
+
+Display:
+
+- Center details
+- Contact numbers
+- Locations
+- Available blanket counts
+- Reserved blankets
+- Donation history
+- Distribution history
+
+D. Shelters
+
+Display:
+
+- Shelter details
+- Population distribution
+- Current temperature
+- Existing blankets
+- Additional requirements
+- Priority level
+- Delivery status
+
+E. Volunteers
+
+Display:
+
+- Volunteer profiles
+- Contact numbers
+- Locations
+- Availability
+- Assigned deliveries
+- Registration approvals
+
+F. Donations
+
+Display:
+
+- Donor information
+- Donation quantity
+- Collection center
+- Donation date
+- Donation status
+
+G. Delivery Tracking
+
+Display:
+
+- Assigned volunteer
+- Collection center
+- Destination shelter
+- Route
+- Distance
+- Estimated travel time
+- Delivery status
+- Backup volunteer details
+
+H. Registration
+
+Separate forms for:
+
+- Become a Volunteer
+- Register a Shelter
+- Add a Collection Center
+
+I. Admin Panel
+
+Allow administrators to:
+
+- Approve volunteer applications.
+- Add or edit centers.
+- Add or edit shelters.
+- Manage donations.
+- Monitor inventory.
+- Assign or reassign volunteers.
+- Monitor active deliveries.
+- Handle emergencies.
+
+---
+
+15. Suggested Technology Stack
+
+Frontend:
+
+- React.js
+- TypeScript
+- Tailwind CSS
+- Responsive UI
+
+Backend:
+
+- Python FastAPI or Node.js
+- REST APIs
+
+Database:
+
+- PostgreSQL or another suitable database.
+
+Location:
+
+- Amazon Location Service
+
+Weather:
+
+- Weather API or an appropriate weather data provider.
+
+Real-time updates:
+
+- WebSockets or another suitable real-time communication mechanism.
+
+Mapping:
+
+- Amazon Location Service maps and routing capabilities.
+
+---
+
+16. Important System Rules
+
+1. A collection center and a shelter are two completely different entities.
+2. A collection center stores and distributes blankets.
+3. A shelter receives blankets and maintains its own inventory.
+4. Volunteers transport blankets from centers to shelters.
+5. Every center, shelter, and volunteer must have a unique ID and contact number.
+6. All blanket inventory changes must be recorded.
+7. Shelter requirements must account for existing blankets.
+8. Shelter priority must account for temperature and vulnerable population groups.
+9. Average population age must never be used as the only measure of vulnerability.
+10. A volunteer must not be assigned to multiple simultaneous deliveries.
+11. A center must never distribute more blankets than its available inventory.
+12. Every delivery must have a unique delivery ID.
+13. Backup volunteers must be available for emergency reassignment.
+14. If a center runs out of blankets, automatically find an alternative center.
+15. All assignments and inventory updates must be reflected in the dashboard.
+16. Maintain a complete audit history of donations, reservations, collections, and deliveries.
+
+---
+
+17. Expected Final Outcome
+
+Build a fully functional hackathon prototype of BLANKET RUN.
+
+The final application should demonstrate the complete workflow:
+
+1. A shelter registers and submits a blanket request.
+2. The system calculates the shelter's urgency.
+3. The system identifies the nearest suitable collection center.
+4. The system finds the nearest available volunteer.
+5. The system calculates the optimal route using Amazon Location Service.
+6. The blankets are reserved at the collection center.
+7. The volunteer receives the assignment.
+8. The animated green-and-yellow truck starts travelling towards the shelter.
+9. The system tracks the delivery.
+10. If an emergency occurs, a backup volunteer is assigned.
+11. If the collection center runs out of blankets, an alternative center is selected.
+12. Once the delivery is completed, the shelter and center inventories are updated.
+
+Most importantly, do not build this as just a static dashboard. The project must demonstrate actual working logic, interconnected datasets, inventory management, intelligent prioritization, geographical routing, volunteer assignment, emergency handling, and real-time updates.
+
+The UI should be clean, modern, visually attractive, and easy to demonstrate to hackathon judges.
+
+Build the project in modular components, keep the code maintainable, and ensure that the initial hardcoded dataset can later be replaced with a production database.

@@ -1,0 +1,3004 @@
+openapi: 3.1.0
+info:
+  title: Blanket Run API
+  version: 1.0.0
+  description: Frozen starter contract. All operational examples are synthetic.
+servers:
+- url: http://localhost:8000/api/v1
+security:
+- bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: health
+      x-roles:
+      - public
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+  /dashboard:
+    get:
+      operationId: dashboard
+      summary: dashboard
+      x-roles:
+      - authenticated
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /centres:
+    get:
+      operationId: listCentres
+      summary: listCentres
+      x-roles:
+      - authenticated
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Centre'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createCentre
+      summary: createCentre
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Centre'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CentreCreate'
+  /shelters:
+    get:
+      operationId: listShelters
+      summary: listShelters
+      x-roles:
+      - authenticated
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Shelter'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createShelter
+      summary: createShelter
+      x-roles:
+      - admin
+      - shelter
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shelter'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShelterCreate'
+  /volunteers:
+    get:
+      operationId: listVolunteers
+      summary: listVolunteers
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Volunteer'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /volunteers/apply:
+    post:
+      operationId: applyVolunteer
+      summary: applyVolunteer
+      x-roles:
+      - authenticated
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VolunteerApply'
+  /volunteer-applications:
+    get:
+      operationId: listApplications
+      summary: listApplications
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Application'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /volunteer-applications/{id}/review:
+    post:
+      operationId: reviewApplication
+      summary: reviewApplication
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Approval'
+  /volunteers/{id}/availability:
+    post:
+      operationId: updateAvailability
+      summary: updateAvailability
+      x-roles:
+      - admin
+      - volunteer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Volunteer'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Availability'
+  /donations:
+    get:
+      operationId: listDonations
+      summary: listDonations
+      x-roles:
+      - admin
+      - centre
+      - donor
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Donation'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createDonation
+      summary: createDonation
+      x-roles:
+      - admin
+      - donor
+      - centre
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donation'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonationCreate'
+  /donations/{id}/verify:
+    post:
+      operationId: verifyDonation
+      summary: verifyDonation
+      x-roles:
+      - admin
+      - centre
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Donation'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DonationVerify'
+  /requests:
+    get:
+      operationId: listRequests
+      summary: listRequests
+      x-roles:
+      - admin
+      - shelter
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShelterRequest'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createRequest
+      summary: createRequest
+      x-roles:
+      - admin
+      - shelter
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShelterRequest'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestCreate'
+  /priorities:
+    get:
+      operationId: listPriorities
+      summary: listPriorities
+      x-roles:
+      - admin
+      - shelter
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Shelter'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /allocations:
+    post:
+      operationId: planAllocation
+      summary: planAllocation
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AllocationPlan'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationInput'
+  /allocations/approve:
+    post:
+      operationId: approveAllocation
+      summary: approveAllocation
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AllocationResult'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationApprove'
+  /deliveries:
+    get:
+      operationId: listDeliveries
+      summary: listDeliveries
+      x-roles:
+      - admin
+      - volunteer
+      - centre
+      - shelter
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /deliveries/{id}:
+    get:
+      operationId: getDelivery
+      summary: getDelivery
+      x-roles:
+      - admin
+      - volunteer
+      - centre
+      - shelter
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+  /deliveries/{id}/claim:
+    post:
+      operationId: claimDelivery
+      summary: claimDelivery
+      x-roles:
+      - volunteer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /deliveries/{id}/start:
+    post:
+      operationId: startPickupJourney
+      summary: startPickupJourney
+      x-roles:
+      - volunteer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+  /deliveries/{id}/pickup:
+    post:
+      operationId: confirmPickup
+      summary: confirmPickup
+      x-roles:
+      - centre
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pickup'
+  /deliveries/{id}/location:
+    post:
+      operationId: updateLocation
+      summary: updateLocation
+      x-roles:
+      - volunteer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LocationUpdate'
+  /deliveries/{id}/complete:
+    post:
+      operationId: completeDelivery
+      summary: completeDelivery
+      x-roles:
+      - shelter
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Completion'
+  /deliveries/{id}/emergency:
+    post:
+      operationId: reportEmergency
+      summary: reportEmergency
+      x-roles:
+      - volunteer
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Emergency'
+  /deliveries/{id}/handover:
+    post:
+      operationId: confirmHandover
+      summary: confirmHandover
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Handover'
+  /deliveries/{id}/cancel:
+    post:
+      operationId: cancelDelivery
+      summary: cancelDelivery
+      x-roles:
+      - admin
+      - volunteer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Delivery'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+  /map:
+    get:
+      operationId: getMap
+      summary: getMap
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MapData'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /analytics:
+    get:
+      operationId: analytics
+      summary: analytics
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Analytics'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Dependency unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Coordinate:
+      type: object
+      additionalProperties: false
+      required:
+      - latitude
+      - longitude
+      properties:
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+    Population:
+      type: object
+      additionalProperties: false
+      required:
+      - children_0_7
+      - residents_8_59
+      - elderly_60_69
+      - elderly_70_79
+      - elderly_80_89
+      - elderly_90_plus
+      - total
+      properties:
+        children_0_7:
+          type: integer
+          minimum: 0
+        residents_8_59:
+          type: integer
+          minimum: 0
+        elderly_60_69:
+          type: integer
+          minimum: 0
+        elderly_70_79:
+          type: integer
+          minimum: 0
+        elderly_80_89:
+          type: integer
+          minimum: 0
+        elderly_90_plus:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+    CentreCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - contact_name
+      - contact_number
+      - address
+      - location
+      - initial_stock
+      properties:
+        name:
+          type: string
+        contact_name:
+          type: string
+        contact_number:
+          type: string
+        address:
+          type: string
+        location:
+          $ref: '#/components/schemas/Coordinate'
+        initial_stock:
+          type: integer
+          minimum: 0
+    Centre:
+      type: object
+      additionalProperties: false
+      required:
+      - centre_id
+      - name
+      - contact_name
+      - contact_number
+      - address
+      - location
+      - physical_stock
+      - available_blankets
+      - reserved_blankets
+      - status
+      properties:
+        centre_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        name:
+          type: string
+        contact_name:
+          type: string
+        contact_number:
+          type: string
+        address:
+          type: string
+        location:
+          $ref: '#/components/schemas/Coordinate'
+        physical_stock:
+          type: integer
+          minimum: 0
+        available_blankets:
+          type: integer
+          minimum: 0
+        reserved_blankets:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+    Weather:
+      type: object
+      additionalProperties: false
+      required:
+      - temperature_c
+      - apparent_temperature_c
+      - forecast_min_c
+      - observed_at
+      - source
+      - stale
+      properties:
+        temperature_c:
+          type: number
+        apparent_temperature_c:
+          type: number
+        forecast_min_c:
+          type: number
+        observed_at: &id001
+          type: string
+          format: date-time
+        source:
+          type: string
+          enum:
+          - live
+          - cached
+          - simulated
+          - unavailable
+        stale:
+          type: boolean
+    ShelterCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - contact_name
+      - contact_number
+      - address
+      - location
+      - population
+      - existing_blankets
+      - required_blankets
+      properties:
+        name:
+          type: string
+        contact_name:
+          type: string
+        contact_number:
+          type: string
+        address:
+          type: string
+        location:
+          $ref: '#/components/schemas/Coordinate'
+        population:
+          $ref: '#/components/schemas/Population'
+        existing_blankets:
+          type: integer
+          minimum: 0
+        required_blankets:
+          type: integer
+          minimum: 0
+    Priority:
+      type: object
+      additionalProperties: false
+      required:
+      - score
+      - level
+      - weather
+      - vulnerability
+      - shortage
+      - urgency
+      - waiting
+      - explanation
+      - algorithm_version
+      properties:
+        score:
+          type: number
+          minimum: 0
+          maximum: 100
+        level:
+          type: string
+          enum:
+          - high
+          - medium
+          - low
+        weather:
+          type: number
+          minimum: 0
+          maximum: 100
+        vulnerability:
+          type: number
+          minimum: 0
+          maximum: 100
+        shortage:
+          type: number
+          minimum: 0
+          maximum: 100
+        urgency:
+          type: number
+          minimum: 0
+          maximum: 100
+        waiting:
+          type: number
+          minimum: 0
+          maximum: 100
+        explanation:
+          type: string
+        algorithm_version:
+          type: string
+    Shelter:
+      type: object
+      additionalProperties: false
+      required:
+      - shelter_id
+      - name
+      - contact_name
+      - contact_number
+      - address
+      - location
+      - population
+      - existing_blankets
+      - required_blankets
+      - committed_blankets
+      - unallocated_demand
+      - weather
+      - priority
+      - status
+      properties:
+        shelter_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        name:
+          type: string
+        contact_name:
+          type: string
+        contact_number:
+          type: string
+        address:
+          type: string
+        location:
+          $ref: '#/components/schemas/Coordinate'
+        population:
+          $ref: '#/components/schemas/Population'
+        existing_blankets:
+          type: integer
+          minimum: 0
+        required_blankets:
+          type: integer
+          minimum: 0
+        committed_blankets:
+          type: integer
+          minimum: 0
+        unallocated_demand:
+          type: integer
+          minimum: 0
+        weather:
+          $ref: '#/components/schemas/Weather'
+        priority:
+          $ref: '#/components/schemas/Priority'
+        status:
+          type: string
+          enum:
+          - pending_verification
+          - active
+          - inactive
+    VolunteerApply:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - contact_number
+      - email
+      - address
+      - location
+      - vehicle_type
+      - capacity_blankets
+      - available
+      - verification_document_id
+      - license_document_id
+      properties:
+        name:
+          type: string
+        contact_number:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        location:
+          $ref: '#/components/schemas/Coordinate'
+        vehicle_type:
+          type: string
+          enum:
+          - bike
+          - car
+          - van
+          - truck
+          - none
+        capacity_blankets:
+          type: integer
+          minimum: 0
+        available:
+          type: boolean
+        verification_document_id:
+          type: string
+        license_document_id:
+          type: string
+    Volunteer:
+      type: object
+      additionalProperties: false
+      required:
+      - volunteer_id
+      - name
+      - contact_number
+      - location
+      - vehicle_type
+      - capacity_blankets
+      - status
+      - active_delivery_id
+      - verification_status
+      properties:
+        volunteer_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        name:
+          type: string
+        contact_number:
+          type: string
+        location:
+          $ref: '#/components/schemas/Coordinate'
+        vehicle_type:
+          type: string
+          enum:
+          - bike
+          - car
+          - van
+          - truck
+          - none
+        capacity_blankets:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum:
+          - available
+          - assigned
+          - unavailable
+        active_delivery_id:
+          type: string
+        verification_status:
+          type: string
+          enum:
+          - pending_verification
+          - approved
+          - rejected
+    Application:
+      type: object
+      additionalProperties: false
+      required:
+      - application_id
+      - status
+      properties:
+        application_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        status:
+          type: string
+          enum:
+          - pending_verification
+          - approved
+          - rejected
+    Approval:
+      type: object
+      additionalProperties: false
+      required:
+      - approved
+      - reason
+      properties:
+        approved:
+          type: boolean
+        reason:
+          type: string
+    Availability:
+      type: object
+      additionalProperties: false
+      required:
+      - available
+      - location
+      properties:
+        available:
+          type: boolean
+        location:
+          $ref: '#/components/schemas/Coordinate'
+    DonationCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - centre_id
+      - donor_name
+      - quantity
+      properties:
+        centre_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        donor_name:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+    Donation:
+      type: object
+      additionalProperties: false
+      required:
+      - donation_id
+      - centre_id
+      - donor_name
+      - quantity
+      - status
+      - created_at
+      properties:
+        donation_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        centre_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        donor_name:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum:
+          - pending
+          - verified
+          - rejected
+        created_at: *id001
+    DonationVerify:
+      type: object
+      additionalProperties: false
+      required:
+      - accepted_quantity
+      properties:
+        accepted_quantity:
+          type: integer
+          minimum: 0
+    RequestCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - shelter_id
+      - requested_quantity
+      - urgency
+      - reason
+      properties:
+        shelter_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        requested_quantity:
+          type: integer
+          minimum: 1
+        urgency:
+          type: string
+          enum:
+          - low
+          - medium
+          - high
+        reason:
+          type: string
+    ShelterRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - request_id
+      - shelter_id
+      - requested_quantity
+      - committed_quantity
+      - delivered_quantity
+      - remaining_quantity
+      - priority
+      - status
+      - created_at
+      properties:
+        request_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        shelter_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        requested_quantity:
+          type: integer
+          minimum: 1
+        committed_quantity:
+          type: integer
+          minimum: 0
+        delivered_quantity:
+          type: integer
+          minimum: 0
+        remaining_quantity:
+          type: integer
+          minimum: 0
+        priority:
+          $ref: '#/components/schemas/Priority'
+        status:
+          type: string
+          enum:
+          - pending_allocation
+          - partially_allocated
+          - allocated
+          - fulfilled
+          - cancelled
+        created_at: *id001
+    AllocationInput:
+      type: object
+      additionalProperties: false
+      required:
+      - request_id
+      properties:
+        request_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+    Route:
+      type: object
+      additionalProperties: false
+      required:
+      - distance_km
+      - duration_minutes
+      - geometry
+      - source
+      - calculated_at
+      properties:
+        distance_km:
+          type: number
+          minimum: 0
+        duration_minutes:
+          type: number
+          minimum: 0
+        geometry:
+          type: array
+          items:
+            $ref: '#/components/schemas/Coordinate'
+        source:
+          type: string
+          enum:
+          - amazon_location
+          - cached
+          - simulated
+        calculated_at: *id001
+    AllocationCandidate:
+      type: object
+      additionalProperties: false
+      required:
+      - centre_id
+      - volunteer_id
+      - shelter_id
+      - quantity
+      - route
+      properties:
+        centre_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        volunteer_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        shelter_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        quantity:
+          type: integer
+          minimum: 1
+        route:
+          $ref: '#/components/schemas/Route'
+    AllocationPlan:
+      type: object
+      additionalProperties: false
+      required:
+      - plan_id
+      - request_id
+      - candidates
+      - unallocated_quantity
+      - expires_at
+      properties:
+        plan_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        request_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/AllocationCandidate'
+        unallocated_quantity:
+          type: integer
+          minimum: 0
+        expires_at: *id001
+    AllocationApprove:
+      type: object
+      additionalProperties: false
+      required:
+      - plan_id
+      properties:
+        plan_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+    Delivery:
+      type: object
+      additionalProperties: false
+      required:
+      - delivery_id
+      - request_id
+      - centre_id
+      - shelter_id
+      - volunteer_id
+      - quantity
+      - received_quantity
+      - status
+      - route
+      - position
+      - tracking_mode
+      - reservation_expires_at
+      - updated_at
+      properties:
+        delivery_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        request_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        centre_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        shelter_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        volunteer_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        quantity:
+          type: integer
+          minimum: 1
+        received_quantity:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum:
+          - pending_acceptance
+          - reserved
+          - en_route_pickup
+          - in_transit
+          - handover_pending
+          - delivered
+          - cancelled
+          - expired
+        route:
+          $ref: '#/components/schemas/Route'
+        position:
+          $ref: '#/components/schemas/Coordinate'
+        tracking_mode:
+          type: string
+          enum:
+          - simulated
+          - gps
+        reservation_expires_at: *id001
+        updated_at: *id001
+    AllocationResult:
+      type: object
+      additionalProperties: false
+      required:
+      - deliveries
+      - unallocated_quantity
+      properties:
+        deliveries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delivery'
+        unallocated_quantity:
+          type: integer
+          minimum: 0
+    Pickup:
+      type: object
+      additionalProperties: false
+      required:
+      - quantity
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+    Completion:
+      type: object
+      additionalProperties: false
+      required:
+      - received_quantity
+      - confirmation_code
+      properties:
+        received_quantity:
+          type: integer
+          minimum: 0
+        confirmation_code:
+          type: string
+          minLength: 1
+    Emergency:
+      type: object
+      additionalProperties: false
+      required:
+      - reason
+      - position
+      - note
+      properties:
+        reason:
+          type: string
+          enum:
+          - vehicle_breakdown
+          - road_blockage
+          - unavailable
+          - other
+        position:
+          $ref: '#/components/schemas/Coordinate'
+        note:
+          type: string
+    Handover:
+      type: object
+      additionalProperties: false
+      required:
+      - backup_volunteer_id
+      - quantity
+      - confirmation_code
+      properties:
+        backup_volunteer_id:
+          type: string
+          minLength: 1
+          maxLength: 80
+        quantity:
+          type: integer
+          minimum: 1
+        confirmation_code:
+          type: string
+    LocationUpdate:
+      type: object
+      additionalProperties: false
+      required:
+      - position
+      - tracking_mode
+      properties:
+        position:
+          $ref: '#/components/schemas/Coordinate'
+        tracking_mode:
+          type: string
+          enum:
+          - simulated
+          - gps
+    Cancel:
+      type: object
+      additionalProperties: false
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+    Dashboard:
+      type: object
+      additionalProperties: false
+      required:
+      - centres
+      - shelters
+      - volunteers
+      - available_blankets
+      - reserved_blankets
+      - in_transit_blankets
+      - delivered_blankets
+      - pending_requests
+      - active_deliveries
+      - emergency_requests
+      - unmet_demand
+      - data_mode
+      properties:
+        centres:
+          type: integer
+          minimum: 0
+        shelters:
+          type: integer
+          minimum: 0
+        volunteers:
+          type: integer
+          minimum: 0
+        available_blankets:
+          type: integer
+          minimum: 0
+        reserved_blankets:
+          type: integer
+          minimum: 0
+        in_transit_blankets:
+          type: integer
+          minimum: 0
+        delivered_blankets:
+          type: integer
+          minimum: 0
+        pending_requests:
+          type: integer
+          minimum: 0
+        active_deliveries:
+          type: integer
+          minimum: 0
+        emergency_requests:
+          type: integer
+          minimum: 0
+        unmet_demand:
+          type: integer
+          minimum: 0
+        data_mode:
+          type: string
+          enum:
+          - synthetic
+          - operational
+    Analytics:
+      type: object
+      additionalProperties: false
+      required:
+      - demand_fulfilment_percent
+      - critical_fulfilment_percent
+      - blocked_conflicts
+      - confirmed_deliveries
+      - total_distance_km
+      - data_mode
+      properties:
+        demand_fulfilment_percent:
+          type: number
+          minimum: 0
+          maximum: 100
+        critical_fulfilment_percent:
+          type: number
+          minimum: 0
+          maximum: 100
+        blocked_conflicts:
+          type: integer
+          minimum: 0
+        confirmed_deliveries:
+          type: integer
+          minimum: 0
+        total_distance_km:
+          type: number
+          minimum: 0
+        data_mode:
+          type: string
+          enum:
+          - synthetic
+          - operational
+    MapData:
+      type: object
+      additionalProperties: false
+      required:
+      - centres
+      - shelters
+      - volunteers
+      - deliveries
+      properties:
+        centres:
+          type: array
+          items:
+            $ref: '#/components/schemas/Centre'
+        shelters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shelter'
+        volunteers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Volunteer'
+        deliveries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Delivery'
+    Health:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - contract_version
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+        contract_version:
+          type: string
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        request_id:
+          type: string
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,534 @@
+{
+  "Coordinate": {
+    "latitude": 28.7,
+    "longitude": 77.1
+  },
+  "Population": {
+    "children_0_7": 20,
+    "residents_8_59": 45,
+    "elderly_60_69": 15,
+    "elderly_70_79": 10,
+    "elderly_80_89": 8,
+    "elderly_90_plus": 2,
+    "total": 100
+  },
+  "CentreCreate": {
+    "name": "Demo Rohini Centre",
+    "contact_name": "Demo contact",
+    "contact_number": "DEMO-C001",
+    "address": "Rohini, Delhi (fictional facility)",
+    "location": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    },
+    "initial_stock": 150
+  },
+  "Centre": {
+    "centre_id": "C001",
+    "name": "Demo Rohini Centre",
+    "contact_name": "Demo contact",
+    "contact_number": "DEMO-C001",
+    "address": "Rohini, Delhi (fictional facility)",
+    "location": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    },
+    "physical_stock": 150,
+    "available_blankets": 120,
+    "reserved_blankets": 30,
+    "status": "active"
+  },
+  "Weather": {
+    "temperature_c": 7.0,
+    "apparent_temperature_c": 5.0,
+    "forecast_min_c": 4.0,
+    "observed_at": "2026-12-19T06:00:00Z",
+    "source": "simulated",
+    "stale": false
+  },
+  "ShelterCreate": {
+    "name": "Demo Shelter",
+    "contact_name": "Demo manager",
+    "contact_number": "DEMO-S001",
+    "address": "Delhi (fictional facility)",
+    "location": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    },
+    "population": {
+      "children_0_7": 20,
+      "residents_8_59": 45,
+      "elderly_60_69": 15,
+      "elderly_70_79": 10,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 2,
+      "total": 100
+    },
+    "existing_blankets": 20,
+    "required_blankets": 100
+  },
+  "Priority": {
+    "score": 82.5,
+    "level": "high",
+    "weather": 90,
+    "vulnerability": 80,
+    "shortage": 80,
+    "urgency": 100,
+    "waiting": 50,
+    "explanation": "Cold forecast, vulnerable residents and shortage",
+    "algorithm_version": "v1"
+  },
+  "Shelter": {
+    "shelter_id": "S001",
+    "name": "Demo Shelter",
+    "contact_name": "Demo manager",
+    "contact_number": "DEMO-S001",
+    "address": "Delhi (fictional facility)",
+    "location": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    },
+    "population": {
+      "children_0_7": 20,
+      "residents_8_59": 45,
+      "elderly_60_69": 15,
+      "elderly_70_79": 10,
+      "elderly_80_89": 8,
+      "elderly_90_plus": 2,
+      "total": 100
+    },
+    "existing_blankets": 20,
+    "required_blankets": 100,
+    "committed_blankets": 30,
+    "unallocated_demand": 50,
+    "weather": {
+      "temperature_c": 7.0,
+      "apparent_temperature_c": 5.0,
+      "forecast_min_c": 4.0,
+      "observed_at": "2026-12-19T06:00:00Z",
+      "source": "simulated",
+      "stale": false
+    },
+    "priority": {
+      "score": 82.5,
+      "level": "high",
+      "weather": 90,
+      "vulnerability": 80,
+      "shortage": 80,
+      "urgency": 100,
+      "waiting": 50,
+      "explanation": "Cold forecast, vulnerable residents and shortage",
+      "algorithm_version": "v1"
+    },
+    "status": "active"
+  },
+  "VolunteerApply": {
+    "name": "Demo Volunteer",
+    "contact_number": "DEMO-V001",
+    "email": "volunteer@example.invalid",
+    "address": "Delhi (fictional)",
+    "location": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    },
+    "vehicle_type": "car",
+    "capacity_blankets": 50,
+    "available": true,
+    "verification_document_id": "DEMO-DOC-1",
+    "license_document_id": "DEMO-LIC-1"
+  },
+  "Volunteer": {
+    "volunteer_id": "V001",
+    "name": "Demo Volunteer",
+    "contact_number": "DEMO-V001",
+    "location": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    },
+    "vehicle_type": "car",
+    "capacity_blankets": 50,
+    "status": "available",
+    "active_delivery_id": "",
+    "verification_status": "approved"
+  },
+  "Application": {
+    "application_id": "APP001",
+    "status": "pending_verification"
+  },
+  "Approval": {
+    "approved": true,
+    "reason": "Demo verification"
+  },
+  "Availability": {
+    "available": true,
+    "location": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    }
+  },
+  "DonationCreate": {
+    "centre_id": "C001",
+    "donor_name": "Demo Donor",
+    "quantity": 30
+  },
+  "Donation": {
+    "donation_id": "DON001",
+    "centre_id": "C001",
+    "donor_name": "Demo Donor",
+    "quantity": 30,
+    "status": "pending",
+    "created_at": "2026-12-19T06:00:00Z"
+  },
+  "DonationVerify": {
+    "accepted_quantity": 30
+  },
+  "RequestCreate": {
+    "shelter_id": "S001",
+    "requested_quantity": 80,
+    "urgency": "high",
+    "reason": "Cold forecast"
+  },
+  "ShelterRequest": {
+    "request_id": "REQ001",
+    "shelter_id": "S001",
+    "requested_quantity": 80,
+    "committed_quantity": 30,
+    "delivered_quantity": 0,
+    "remaining_quantity": 50,
+    "priority": {
+      "score": 82.5,
+      "level": "high",
+      "weather": 90,
+      "vulnerability": 80,
+      "shortage": 80,
+      "urgency": 100,
+      "waiting": 50,
+      "explanation": "Cold forecast, vulnerable residents and shortage",
+      "algorithm_version": "v1"
+    },
+    "status": "partially_allocated",
+    "created_at": "2026-12-19T06:00:00Z"
+  },
+  "AllocationInput": {
+    "request_id": "REQ001"
+  },
+  "Route": {
+    "distance_km": 8.2,
+    "duration_minutes": 25,
+    "geometry": [
+      {
+        "latitude": 28.7,
+        "longitude": 77.1
+      },
+      {
+        "latitude": 28.66,
+        "longitude": 77.17
+      }
+    ],
+    "source": "simulated",
+    "calculated_at": "2026-12-19T06:00:00Z"
+  },
+  "AllocationCandidate": {
+    "centre_id": "C001",
+    "volunteer_id": "V001",
+    "shelter_id": "S001",
+    "quantity": 30,
+    "route": {
+      "distance_km": 8.2,
+      "duration_minutes": 25,
+      "geometry": [
+        {
+          "latitude": 28.7,
+          "longitude": 77.1
+        },
+        {
+          "latitude": 28.66,
+          "longitude": 77.17
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-12-19T06:00:00Z"
+    }
+  },
+  "AllocationPlan": {
+    "plan_id": "PLAN001",
+    "request_id": "REQ001",
+    "candidates": [
+      {
+        "centre_id": "C001",
+        "volunteer_id": "V001",
+        "shelter_id": "S001",
+        "quantity": 30,
+        "route": {
+          "distance_km": 8.2,
+          "duration_minutes": 25,
+          "geometry": [
+            {
+              "latitude": 28.7,
+              "longitude": 77.1
+            },
+            {
+              "latitude": 28.66,
+              "longitude": 77.17
+            }
+          ],
+          "source": "simulated",
+          "calculated_at": "2026-12-19T06:00:00Z"
+        }
+      }
+    ],
+    "unallocated_quantity": 50,
+    "expires_at": "2026-12-19T06:00:00Z"
+  },
+  "AllocationApprove": {
+    "plan_id": "PLAN001"
+  },
+  "Delivery": {
+    "delivery_id": "DEL001",
+    "request_id": "REQ001",
+    "centre_id": "C001",
+    "shelter_id": "S001",
+    "volunteer_id": "V001",
+    "quantity": 30,
+    "received_quantity": 0,
+    "status": "reserved",
+    "route": {
+      "distance_km": 8.2,
+      "duration_minutes": 25,
+      "geometry": [
+        {
+          "latitude": 28.7,
+          "longitude": 77.1
+        },
+        {
+          "latitude": 28.66,
+          "longitude": 77.17
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-12-19T06:00:00Z"
+    },
+    "position": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-12-19T06:00:00Z",
+    "updated_at": "2026-12-19T06:00:00Z"
+  },
+  "AllocationResult": {
+    "deliveries": [
+      {
+        "delivery_id": "DEL001",
+        "request_id": "REQ001",
+        "centre_id": "C001",
+        "shelter_id": "S001",
+        "volunteer_id": "V001",
+        "quantity": 30,
+        "received_quantity": 0,
+        "status": "reserved",
+        "route": {
+          "distance_km": 8.2,
+          "duration_minutes": 25,
+          "geometry": [
+            {
+              "latitude": 28.7,
+              "longitude": 77.1
+            },
+            {
+              "latitude": 28.66,
+              "longitude": 77.17
+            }
+          ],
+          "source": "simulated",
+          "calculated_at": "2026-12-19T06:00:00Z"
+        },
+        "position": {
+          "latitude": 28.7,
+          "longitude": 77.1
+        },
+        "tracking_mode": "simulated",
+        "reservation_expires_at": "2026-12-19T06:00:00Z",
+        "updated_at": "2026-12-19T06:00:00Z"
+      }
+    ],
+    "unallocated_quantity": 50
+  },
+  "Pickup": {
+    "quantity": 30
+  },
+  "Completion": {
+    "received_quantity": 30,
+    "confirmation_code": "DEMO-CODE"
+  },
+  "Emergency": {
+    "reason": "vehicle_breakdown",
+    "position": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    },
+    "note": "Demo breakdown"
+  },
+  "Handover": {
+    "backup_volunteer_id": "V002",
+    "quantity": 30,
+    "confirmation_code": "DEMO-HANDOVER"
+  },
+  "LocationUpdate": {
+    "position": {
+      "latitude": 28.7,
+      "longitude": 77.1
+    },
+    "tracking_mode": "simulated"
+  },
+  "Cancel": {
+    "reason": "Demo cancellation"
+  },
+  "Dashboard": {
+    "centres": 20,
+    "shelters": 50,
+    "volunteers": 100,
+    "available_blankets": 4970,
+    "reserved_blankets": 30,
+    "in_transit_blankets": 0,
+    "delivered_blankets": 0,
+    "pending_requests": 1,
+    "active_deliveries": 1,
+    "emergency_requests": 0,
+    "unmet_demand": 50,
+    "data_mode": "synthetic"
+  },
+  "Analytics": {
+    "demand_fulfilment_percent": 0,
+    "critical_fulfilment_percent": 0,
+    "blocked_conflicts": 0,
+    "confirmed_deliveries": 0,
+    "total_distance_km": 0,
+    "data_mode": "synthetic"
+  },
+  "MapData": {
+    "centres": [
+      {
+        "centre_id": "C001",
+        "name": "Demo Rohini Centre",
+        "contact_name": "Demo contact",
+        "contact_number": "DEMO-C001",
+        "address": "Rohini, Delhi (fictional facility)",
+        "location": {
+          "latitude": 28.7,
+          "longitude": 77.1
+        },
+        "physical_stock": 150,
+        "available_blankets": 120,
+        "reserved_blankets": 30,
+        "status": "active"
+      }
+    ],
+    "shelters": [
+      {
+        "shelter_id": "S001",
+        "name": "Demo Shelter",
+        "contact_name": "Demo manager",
+        "contact_number": "DEMO-S001",
+        "address": "Delhi (fictional facility)",
+        "location": {
+          "latitude": 28.7,
+          "longitude": 77.1
+        },
+        "population": {
+          "children_0_7": 20,
+          "residents_8_59": 45,
+          "elderly_60_69": 15,
+          "elderly_70_79": 10,
+          "elderly_80_89": 8,
+          "elderly_90_plus": 2,
+          "total": 100
+        },
+        "existing_blankets": 20,
+        "required_blankets": 100,
+        "committed_blankets": 30,
+        "unallocated_demand": 50,
+        "weather": {
+          "temperature_c": 7.0,
+          "apparent_temperature_c": 5.0,
+          "forecast_min_c": 4.0,
+          "observed_at": "2026-12-19T06:00:00Z",
+          "source": "simulated",
+          "stale": false
+        },
+        "priority": {
+          "score": 82.5,
+          "level": "high",
+          "weather": 90,
+          "vulnerability": 80,
+          "shortage": 80,
+          "urgency": 100,
+          "waiting": 50,
+          "explanation": "Cold forecast, vulnerable residents and shortage",
+          "algorithm_version": "v1"
+        },
+        "status": "active"
+      }
+    ],
+    "volunteers": [
+      {
+        "volunteer_id": "V001",
+        "name": "Demo Volunteer",
+        "contact_number": "DEMO-V001",
+        "location": {
+          "latitude": 28.7,
+          "longitude": 77.1
+        },
+        "vehicle_type": "car",
+        "capacity_blankets": 50,
+        "status": "available",
+        "active_delivery_id": "",
+        "verification_status": "approved"
+      }
+    ],
+    "deliveries": [
+      {
+        "delivery_id": "DEL001",
+        "request_id": "REQ001",
+        "centre_id": "C001",
+        "shelter_id": "S001",
+        "volunteer_id": "V001",
+        "quantity": 30,
+        "received_quantity": 0,
+        "status": "reserved",
+        "route": {
+          "distance_km": 8.2,
+          "duration_minutes": 25,
+          "geometry": [
+            {
+              "latitude": 28.7,
+              "longitude": 77.1
+            },
+            {
+              "latitude": 28.66,
+              "longitude": 77.17
+            }
+          ],
+          "source": "simulated",
+          "calculated_at": "2026-12-19T06:00:00Z"
+        },
+        "position": {
+          "latitude": 28.7,
+          "longitude": 77.1
+        },
+        "tracking_mode": "simulated",
+        "reservation_expires_at": "2026-12-19T06:00:00Z",
+        "updated_at": "2026-12-19T06:00:00Z"
+      }
+    ]
+  },
+  "Health": {
+    "status": "ok",
+    "contract_version": "1.0.0"
+  },
+  "Error": {
+    "code": "CONFLICT",
+    "message": "Stock or assignment changed; refresh and retry",
+    "request_id": "trace-demo"
+  }
+}
