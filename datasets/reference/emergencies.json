@@ -1,0 +1,282 @@
+[
+  {
+    "scenario_id": "CASE001",
+    "delivery_id": "DEL001",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "vehicle_breakdown",
+      "position": {
+        "latitude": 28.73876,
+        "longitude": 77.08417
+      },
+      "note": "Simulated before_pickup exercise 1"
+    },
+    "backup_volunteer_id": null
+  },
+  {
+    "scenario_id": "CASE002",
+    "delivery_id": "DEL051",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "vehicle_breakdown",
+      "position": {
+        "latitude": 28.61281,
+        "longitude": 77.29836
+      },
+      "note": "Simulated after_pickup exercise 2"
+    },
+    "backup_volunteer_id": "V077"
+  },
+  {
+    "scenario_id": "CASE003",
+    "delivery_id": "DEL002",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "road_blockage",
+      "position": {
+        "latitude": 28.59763,
+        "longitude": 77.047
+      },
+      "note": "Simulated before_pickup exercise 3"
+    },
+    "backup_volunteer_id": "V078"
+  },
+  {
+    "scenario_id": "CASE004",
+    "delivery_id": "DEL052",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "road_blockage",
+      "position": {
+        "latitude": 28.67275,
+        "longitude": 77.28432
+      },
+      "note": "Simulated after_pickup exercise 4"
+    },
+    "backup_volunteer_id": "V079"
+  },
+  {
+    "scenario_id": "CASE005",
+    "delivery_id": "DEL003",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "unavailable",
+      "position": {
+        "latitude": 28.51848,
+        "longitude": 77.20292
+      },
+      "note": "Simulated before_pickup exercise 5"
+    },
+    "backup_volunteer_id": "V080"
+  },
+  {
+    "scenario_id": "CASE006",
+    "delivery_id": "DEL053",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "unavailable",
+      "position": {
+        "latitude": 28.52698,
+        "longitude": 77.15091
+      },
+      "note": "Simulated after_pickup exercise 6"
+    },
+    "backup_volunteer_id": null
+  },
+  {
+    "scenario_id": "CASE007",
+    "delivery_id": "DEL004",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "other",
+      "position": {
+        "latitude": 28.65548,
+        "longitude": 77.18572
+      },
+      "note": "Simulated before_pickup exercise 7"
+    },
+    "backup_volunteer_id": "V082"
+  },
+  {
+    "scenario_id": "CASE008",
+    "delivery_id": "DEL054",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "other",
+      "position": {
+        "latitude": 28.55089,
+        "longitude": 77.21019
+      },
+      "note": "Simulated after_pickup exercise 8"
+    },
+    "backup_volunteer_id": "V083"
+  },
+  {
+    "scenario_id": "CASE009",
+    "delivery_id": "DEL005",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "vehicle_breakdown",
+      "position": {
+        "latitude": 28.62469,
+        "longitude": 77.09248
+      },
+      "note": "Simulated before_pickup exercise 9"
+    },
+    "backup_volunteer_id": "V084"
+  },
+  {
+    "scenario_id": "CASE010",
+    "delivery_id": "DEL055",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "vehicle_breakdown",
+      "position": {
+        "latitude": 28.64633,
+        "longitude": 77.11791
+      },
+      "note": "Simulated after_pickup exercise 10"
+    },
+    "backup_volunteer_id": "V085"
+  },
+  {
+    "scenario_id": "CASE011",
+    "delivery_id": "DEL006",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "road_blockage",
+      "position": {
+        "latitude": 28.56948,
+        "longitude": 77.24267
+      },
+      "note": "Simulated before_pickup exercise 11"
+    },
+    "backup_volunteer_id": null
+  },
+  {
+    "scenario_id": "CASE012",
+    "delivery_id": "DEL056",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "road_blockage",
+      "position": {
+        "latitude": 28.85541,
+        "longitude": 77.09667
+      },
+      "note": "Simulated after_pickup exercise 12"
+    },
+    "backup_volunteer_id": "V087"
+  },
+  {
+    "scenario_id": "CASE013",
+    "delivery_id": "DEL007",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "unavailable",
+      "position": {
+        "latitude": 28.70253,
+        "longitude": 77.12997
+      },
+      "note": "Simulated before_pickup exercise 13"
+    },
+    "backup_volunteer_id": "V088"
+  },
+  {
+    "scenario_id": "CASE014",
+    "delivery_id": "DEL057",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "unavailable",
+      "position": {
+        "latitude": 28.67944,
+        "longitude": 77.22871
+      },
+      "note": "Simulated after_pickup exercise 14"
+    },
+    "backup_volunteer_id": "V089"
+  },
+  {
+    "scenario_id": "CASE015",
+    "delivery_id": "DEL008",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "other",
+      "position": {
+        "latitude": 28.61416,
+        "longitude": 77.29473
+      },
+      "note": "Simulated before_pickup exercise 15"
+    },
+    "backup_volunteer_id": "V090"
+  },
+  {
+    "scenario_id": "CASE016",
+    "delivery_id": "DEL058",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "other",
+      "position": {
+        "latitude": 28.54389,
+        "longitude": 77.25904
+      },
+      "note": "Simulated after_pickup exercise 16"
+    },
+    "backup_volunteer_id": null
+  },
+  {
+    "scenario_id": "CASE017",
+    "delivery_id": "DEL009",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "vehicle_breakdown",
+      "position": {
+        "latitude": 28.67366,
+        "longitude": 77.28697
+      },
+      "note": "Simulated before_pickup exercise 17"
+    },
+    "backup_volunteer_id": "V092"
+  },
+  {
+    "scenario_id": "CASE018",
+    "delivery_id": "DEL059",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "vehicle_breakdown",
+      "position": {
+        "latitude": 28.67051,
+        "longitude": 77.13696
+      },
+      "note": "Simulated after_pickup exercise 18"
+    },
+    "backup_volunteer_id": "V093"
+  },
+  {
+    "scenario_id": "CASE019",
+    "delivery_id": "DEL010",
+    "stage": "before_pickup",
+    "report": {
+      "reason": "road_blockage",
+      "position": {
+        "latitude": 28.53163,
+        "longitude": 77.15321
+      },
+      "note": "Simulated before_pickup exercise 19"
+    },
+    "backup_volunteer_id": "V094"
+  },
+  {
+    "scenario_id": "CASE020",
+    "delivery_id": "DEL060",
+    "stage": "after_pickup",
+    "report": {
+      "reason": "road_blockage",
+      "position": {
+        "latitude": 28.61922,
+        "longitude": 77.28315
+      },
+      "note": "Simulated after_pickup exercise 20"
+    },
+    "backup_volunteer_id": "V095"
+  }
+]

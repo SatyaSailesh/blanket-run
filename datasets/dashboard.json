@@ -1,0 +1,14 @@
+{
+  "centres": 20,
+  "shelters": 50,
+  "volunteers": 100,
+  "available_blankets": 5000,
+  "reserved_blankets": 0,
+  "in_transit_blankets": 0,
+  "delivered_blankets": 1000,
+  "pending_requests": 10,
+  "active_deliveries": 0,
+  "emergency_requests": 0,
+  "unmet_demand": 3460,
+  "data_mode": "synthetic"
+}

@@ -1,0 +1,302 @@
+[
+  {
+    "centre_id": "C001",
+    "name": "Demo Rohini Centre",
+    "contact_name": "Demo Manager C001",
+    "contact_number": "DEMO-C001",
+    "address": "Fictional site C001, Rohini, Delhi",
+    "location": {
+      "latitude": 28.73876,
+      "longitude": 77.08417
+    },
+    "physical_stock": 165,
+    "available_blankets": 165,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C002",
+    "name": "Demo Dwarka Centre",
+    "contact_name": "Demo Manager C002",
+    "contact_number": "DEMO-C002",
+    "address": "Fictional site C002, Dwarka, Delhi",
+    "location": {
+      "latitude": 28.59763,
+      "longitude": 77.047
+    },
+    "physical_stock": 335,
+    "available_blankets": 335,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C003",
+    "name": "Demo Saket Centre",
+    "contact_name": "Demo Manager C003",
+    "contact_number": "DEMO-C003",
+    "address": "Fictional site C003, Saket, Delhi",
+    "location": {
+      "latitude": 28.51848,
+      "longitude": 77.20292
+    },
+    "physical_stock": 196,
+    "available_blankets": 196,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C004",
+    "name": "Demo Karol Bagh Centre",
+    "contact_name": "Demo Manager C004",
+    "contact_number": "DEMO-C004",
+    "address": "Fictional site C004, Karol Bagh, Delhi",
+    "location": {
+      "latitude": 28.65548,
+      "longitude": 77.18572
+    },
+    "physical_stock": 304,
+    "available_blankets": 304,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C005",
+    "name": "Demo Janakpuri Centre",
+    "contact_name": "Demo Manager C005",
+    "contact_number": "DEMO-C005",
+    "address": "Fictional site C005, Janakpuri, Delhi",
+    "location": {
+      "latitude": 28.62469,
+      "longitude": 77.09248
+    },
+    "physical_stock": 164,
+    "available_blankets": 164,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C006",
+    "name": "Demo Lajpat Nagar Centre",
+    "contact_name": "Demo Manager C006",
+    "contact_number": "DEMO-C006",
+    "address": "Fictional site C006, Lajpat Nagar, Delhi",
+    "location": {
+      "latitude": 28.56948,
+      "longitude": 77.24267
+    },
+    "physical_stock": 336,
+    "available_blankets": 336,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C007",
+    "name": "Demo Pitampura Centre",
+    "contact_name": "Demo Manager C007",
+    "contact_number": "DEMO-C007",
+    "address": "Fictional site C007, Pitampura, Delhi",
+    "location": {
+      "latitude": 28.70253,
+      "longitude": 77.12997
+    },
+    "physical_stock": 150,
+    "available_blankets": 150,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C008",
+    "name": "Demo Mayur Vihar Centre",
+    "contact_name": "Demo Manager C008",
+    "contact_number": "DEMO-C008",
+    "address": "Fictional site C008, Mayur Vihar, Delhi",
+    "location": {
+      "latitude": 28.61416,
+      "longitude": 77.29473
+    },
+    "physical_stock": 350,
+    "available_blankets": 350,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C009",
+    "name": "Demo Shahdara Centre",
+    "contact_name": "Demo Manager C009",
+    "contact_number": "DEMO-C009",
+    "address": "Fictional site C009, Shahdara, Delhi",
+    "location": {
+      "latitude": 28.67366,
+      "longitude": 77.28697
+    },
+    "physical_stock": 173,
+    "available_blankets": 173,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C010",
+    "name": "Demo Vasant Kunj Centre",
+    "contact_name": "Demo Manager C010",
+    "contact_number": "DEMO-C010",
+    "address": "Fictional site C010, Vasant Kunj, Delhi",
+    "location": {
+      "latitude": 28.53163,
+      "longitude": 77.15321
+    },
+    "physical_stock": 327,
+    "available_blankets": 327,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C011",
+    "name": "Demo Hauz Khas Centre",
+    "contact_name": "Demo Manager C011",
+    "contact_number": "DEMO-C011",
+    "address": "Fictional site C011, Hauz Khas, Delhi",
+    "location": {
+      "latitude": 28.55057,
+      "longitude": 77.20738
+    },
+    "physical_stock": 175,
+    "available_blankets": 175,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C012",
+    "name": "Demo Rajouri Garden Centre",
+    "contact_name": "Demo Manager C012",
+    "contact_number": "DEMO-C012",
+    "address": "Fictional site C012, Rajouri Garden, Delhi",
+    "location": {
+      "latitude": 28.64904,
+      "longitude": 77.11708
+    },
+    "physical_stock": 325,
+    "available_blankets": 325,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C013",
+    "name": "Demo Narela Centre",
+    "contact_name": "Demo Manager C013",
+    "contact_number": "DEMO-C013",
+    "address": "Fictional site C013, Narela, Delhi",
+    "location": {
+      "latitude": 28.85118,
+      "longitude": 77.09556
+    },
+    "physical_stock": 200,
+    "available_blankets": 200,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C014",
+    "name": "Demo Civil Lines Centre",
+    "contact_name": "Demo Manager C014",
+    "contact_number": "DEMO-C014",
+    "address": "Fictional site C014, Civil Lines, Delhi",
+    "location": {
+      "latitude": 28.6758,
+      "longitude": 77.2215
+    },
+    "physical_stock": 300,
+    "available_blankets": 300,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C015",
+    "name": "Demo Kalkaji Centre",
+    "contact_name": "Demo Manager C015",
+    "contact_number": "DEMO-C015",
+    "address": "Fictional site C015, Kalkaji, Delhi",
+    "location": {
+      "latitude": 28.54183,
+      "longitude": 77.25896
+    },
+    "physical_stock": 171,
+    "available_blankets": 171,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C016",
+    "name": "Demo Punjabi Bagh Centre",
+    "contact_name": "Demo Manager C016",
+    "contact_number": "DEMO-C016",
+    "address": "Fictional site C016, Punjabi Bagh, Delhi",
+    "location": {
+      "latitude": 28.67232,
+      "longitude": 77.13709
+    },
+    "physical_stock": 329,
+    "available_blankets": 329,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C017",
+    "name": "Demo Patparganj Centre",
+    "contact_name": "Demo Manager C017",
+    "contact_number": "DEMO-C017",
+    "address": "Fictional site C017, Patparganj, Delhi",
+    "location": {
+      "latitude": 28.61956,
+      "longitude": 77.28854
+    },
+    "physical_stock": 220,
+    "available_blankets": 220,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C018",
+    "name": "Demo Okhla Centre",
+    "contact_name": "Demo Manager C018",
+    "contact_number": "DEMO-C018",
+    "address": "Fictional site C018, Okhla, Delhi",
+    "location": {
+      "latitude": 28.53995,
+      "longitude": 77.28794
+    },
+    "physical_stock": 280,
+    "available_blankets": 280,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C019",
+    "name": "Demo Model Town Centre",
+    "contact_name": "Demo Manager C019",
+    "contact_number": "DEMO-C019",
+    "address": "Fictional site C019, Model Town, Delhi",
+    "location": {
+      "latitude": 28.69896,
+      "longitude": 77.19266
+    },
+    "physical_stock": 153,
+    "available_blankets": 153,
+    "reserved_blankets": 0,
+    "status": "active"
+  },
+  {
+    "centre_id": "C020",
+    "name": "Demo Najafgarh Centre",
+    "contact_name": "Demo Manager C020",
+    "contact_number": "DEMO-C020",
+    "address": "Fictional site C020, Najafgarh, Delhi",
+    "location": {
+      "latitude": 28.61363,
+      "longitude": 76.98929
+    },
+    "physical_stock": 347,
+    "available_blankets": 347,
+    "reserved_blankets": 0,
+    "status": "active"
+  }
+]

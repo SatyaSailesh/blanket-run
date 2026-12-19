@@ -1,15 +1,29 @@
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, TypeVar, runtime_checkable
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from .config import FIXTURES
-from .contracts.blanket_run import Centre, Delivery, Shelter, ShelterRequest, Volunteer
+from .contracts.blanket_run import (
+    Application, Centre, ContractModel, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
+)
+from .security import Principal
+
+T = TypeVar("T", bound=ContractModel)
+
+
+class RuleViolation(Exception):
+    """A safe explanation of a rejected operation, suitable for the Error body."""
+
+    def __init__(self, status: int, message: str):
+        self.status = status
+        super().__init__(message)
 
 
 class Snapshot(BaseModel):
-    """The read-only inputs for the Phase 1 lists and dashboard."""
+    """One consistent read of public records and the donor ownership index."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -18,13 +32,34 @@ class Snapshot(BaseModel):
     volunteers: tuple[Volunteer, ...]
     requests: tuple[ShelterRequest, ...]
     deliveries: tuple[Delivery, ...]
+    donations: tuple[Donation, ...] = ()
+    applications: tuple[Application, ...] = ()
+    donor_subjects: dict[str, str] = Field(default_factory=dict)
 
 
 class Repository(Protocol):
     def snapshot(self) -> Snapshot: ...
 
 
+class Transaction(Protocol):
+    def get(self, model: type[T], identity: str) -> T: ...
+    def details(self, model: type[T], identity: str) -> dict: ...
+    def list(self, model: type[T]) -> list[T]: ...
+    def insert(self, record: T, details: dict | None = None) -> None: ...
+    def update(self, old: T, new: T, details: dict | None = None) -> None: ...
+
+
+@runtime_checkable
+class WritableRepository(Repository, Protocol):
+    def execute(
+        self, actor: Principal, operation: str, key: str, fingerprint: str,
+        result_model: type[T], change: Callable[[Transaction], T],
+    ) -> T: ...
+
+
 class LocalRepository:
+    """Read-only shared examples, kept for the Phase 1 integration checks."""
+
     def __init__(self, path: Path = FIXTURES):
         examples = json.loads(path.read_text(encoding="utf-8"))
         # Validate as JSON so the strict shared models parse ISO timestamps.

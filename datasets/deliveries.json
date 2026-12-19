@@ -1,0 +1,3302 @@
+[
+  {
+    "delivery_id": "DEL001",
+    "request_id": "REQ001",
+    "centre_id": "C001",
+    "shelter_id": "S001",
+    "volunteer_id": "V001",
+    "quantity": 9,
+    "received_quantity": 9,
+    "status": "delivered",
+    "route": {
+      "distance_km": 54.0,
+      "duration_minutes": 35.0,
+      "geometry": [
+        {
+          "latitude": 28.73876,
+          "longitude": 77.08417
+        },
+        {
+          "latitude": 28.61281,
+          "longitude": 77.29836
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:00:00Z"
+    },
+    "position": {
+      "latitude": 28.61281,
+      "longitude": 77.29836
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:00:00Z",
+    "updated_at": "2026-01-02T03:00:00Z"
+  },
+  {
+    "delivery_id": "DEL002",
+    "request_id": "REQ002",
+    "centre_id": "C002",
+    "shelter_id": "S002",
+    "volunteer_id": "V002",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 43.0,
+      "duration_minutes": 32.0,
+      "geometry": [
+        {
+          "latitude": 28.59763,
+          "longitude": 77.047
+        },
+        {
+          "latitude": 28.67275,
+          "longitude": 77.28432
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:05:00Z"
+    },
+    "position": {
+      "latitude": 28.67275,
+      "longitude": 77.28432
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:05:00Z",
+    "updated_at": "2026-01-02T03:05:00Z"
+  },
+  {
+    "delivery_id": "DEL003",
+    "request_id": "REQ003",
+    "centre_id": "C003",
+    "shelter_id": "S003",
+    "volunteer_id": "V003",
+    "quantity": 7,
+    "received_quantity": 7,
+    "status": "delivered",
+    "route": {
+      "distance_km": 22.0,
+      "duration_minutes": 51.0,
+      "geometry": [
+        {
+          "latitude": 28.51848,
+          "longitude": 77.20292
+        },
+        {
+          "latitude": 28.52698,
+          "longitude": 77.15091
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:10:00Z"
+    },
+    "position": {
+      "latitude": 28.52698,
+      "longitude": 77.15091
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:10:00Z",
+    "updated_at": "2026-01-02T03:10:00Z"
+  },
+  {
+    "delivery_id": "DEL004",
+    "request_id": "REQ004",
+    "centre_id": "C004",
+    "shelter_id": "S004",
+    "volunteer_id": "V004",
+    "quantity": 9,
+    "received_quantity": 9,
+    "status": "delivered",
+    "route": {
+      "distance_km": 11.0,
+      "duration_minutes": 72.0,
+      "geometry": [
+        {
+          "latitude": 28.65548,
+          "longitude": 77.18572
+        },
+        {
+          "latitude": 28.55089,
+          "longitude": 77.21019
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:15:00Z"
+    },
+    "position": {
+      "latitude": 28.55089,
+      "longitude": 77.21019
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:15:00Z",
+    "updated_at": "2026-01-02T03:15:00Z"
+  },
+  {
+    "delivery_id": "DEL005",
+    "request_id": "REQ005",
+    "centre_id": "C005",
+    "shelter_id": "S005",
+    "volunteer_id": "V005",
+    "quantity": 13,
+    "received_quantity": 13,
+    "status": "delivered",
+    "route": {
+      "distance_km": 22.0,
+      "duration_minutes": 65.0,
+      "geometry": [
+        {
+          "latitude": 28.62469,
+          "longitude": 77.09248
+        },
+        {
+          "latitude": 28.64633,
+          "longitude": 77.11791
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:20:00Z"
+    },
+    "position": {
+      "latitude": 28.64633,
+      "longitude": 77.11791
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:20:00Z",
+    "updated_at": "2026-01-02T03:20:00Z"
+  },
+  {
+    "delivery_id": "DEL006",
+    "request_id": "REQ006",
+    "centre_id": "C006",
+    "shelter_id": "S006",
+    "volunteer_id": "V006",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 53.0,
+      "duration_minutes": 80.0,
+      "geometry": [
+        {
+          "latitude": 28.56948,
+          "longitude": 77.24267
+        },
+        {
+          "latitude": 28.85541,
+          "longitude": 77.09667
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:25:00Z"
+    },
+    "position": {
+      "latitude": 28.85541,
+      "longitude": 77.09667
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:25:00Z",
+    "updated_at": "2026-01-02T03:25:00Z"
+  },
+  {
+    "delivery_id": "DEL007",
+    "request_id": "REQ007",
+    "centre_id": "C007",
+    "shelter_id": "S007",
+    "volunteer_id": "V007",
+    "quantity": 5,
+    "received_quantity": 5,
+    "status": "delivered",
+    "route": {
+      "distance_km": 24.0,
+      "duration_minutes": 53.0,
+      "geometry": [
+        {
+          "latitude": 28.70253,
+          "longitude": 77.12997
+        },
+        {
+          "latitude": 28.67944,
+          "longitude": 77.22871
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:30:00Z"
+    },
+    "position": {
+      "latitude": 28.67944,
+      "longitude": 77.22871
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:30:00Z",
+    "updated_at": "2026-01-02T03:30:00Z"
+  },
+  {
+    "delivery_id": "DEL008",
+    "request_id": "REQ008",
+    "centre_id": "C008",
+    "shelter_id": "S008",
+    "volunteer_id": "V008",
+    "quantity": 7,
+    "received_quantity": 7,
+    "status": "delivered",
+    "route": {
+      "distance_km": 21.0,
+      "duration_minutes": 32.0,
+      "geometry": [
+        {
+          "latitude": 28.61416,
+          "longitude": 77.29473
+        },
+        {
+          "latitude": 28.54389,
+          "longitude": 77.25904
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:35:00Z"
+    },
+    "position": {
+      "latitude": 28.54389,
+      "longitude": 77.25904
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:35:00Z",
+    "updated_at": "2026-01-02T03:35:00Z"
+  },
+  {
+    "delivery_id": "DEL009",
+    "request_id": "REQ009",
+    "centre_id": "C009",
+    "shelter_id": "S009",
+    "volunteer_id": "V009",
+    "quantity": 7,
+    "received_quantity": 7,
+    "status": "delivered",
+    "route": {
+      "distance_km": 55.0,
+      "duration_minutes": 45.0,
+      "geometry": [
+        {
+          "latitude": 28.67366,
+          "longitude": 77.28697
+        },
+        {
+          "latitude": 28.67051,
+          "longitude": 77.13696
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:40:00Z"
+    },
+    "position": {
+      "latitude": 28.67051,
+      "longitude": 77.13696
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:40:00Z",
+    "updated_at": "2026-01-02T03:40:00Z"
+  },
+  {
+    "delivery_id": "DEL010",
+    "request_id": "REQ010",
+    "centre_id": "C010",
+    "shelter_id": "S010",
+    "volunteer_id": "V010",
+    "quantity": 15,
+    "received_quantity": 15,
+    "status": "delivered",
+    "route": {
+      "distance_km": 9.0,
+      "duration_minutes": 43.0,
+      "geometry": [
+        {
+          "latitude": 28.53163,
+          "longitude": 77.15321
+        },
+        {
+          "latitude": 28.61922,
+          "longitude": 77.28315
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:45:00Z"
+    },
+    "position": {
+      "latitude": 28.61922,
+      "longitude": 77.28315
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:45:00Z",
+    "updated_at": "2026-01-02T03:45:00Z"
+  },
+  {
+    "delivery_id": "DEL011",
+    "request_id": "REQ011",
+    "centre_id": "C011",
+    "shelter_id": "S011",
+    "volunteer_id": "V011",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 49.0,
+      "duration_minutes": 72.0,
+      "geometry": [
+        {
+          "latitude": 28.55057,
+          "longitude": 77.20738
+        },
+        {
+          "latitude": 28.53709,
+          "longitude": 77.28148
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:50:00Z"
+    },
+    "position": {
+      "latitude": 28.53709,
+      "longitude": 77.28148
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:50:00Z",
+    "updated_at": "2026-01-02T03:50:00Z"
+  },
+  {
+    "delivery_id": "DEL012",
+    "request_id": "REQ012",
+    "centre_id": "C012",
+    "shelter_id": "S012",
+    "volunteer_id": "V012",
+    "quantity": 5,
+    "received_quantity": 5,
+    "status": "delivered",
+    "route": {
+      "distance_km": 38.0,
+      "duration_minutes": 56.0,
+      "geometry": [
+        {
+          "latitude": 28.64904,
+          "longitude": 77.11708
+        },
+        {
+          "latitude": 28.70415,
+          "longitude": 77.18954
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T00:55:00Z"
+    },
+    "position": {
+      "latitude": 28.70415,
+      "longitude": 77.18954
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T02:55:00Z",
+    "updated_at": "2026-01-02T03:55:00Z"
+  },
+  {
+    "delivery_id": "DEL013",
+    "request_id": "REQ013",
+    "centre_id": "C013",
+    "shelter_id": "S013",
+    "volunteer_id": "V013",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 48.0,
+      "duration_minutes": 36.0,
+      "geometry": [
+        {
+          "latitude": 28.85118,
+          "longitude": 77.09556
+        },
+        {
+          "latitude": 28.6083,
+          "longitude": 76.98082
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:00:00Z"
+    },
+    "position": {
+      "latitude": 28.6083,
+      "longitude": 76.98082
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:00:00Z",
+    "updated_at": "2026-01-02T04:00:00Z"
+  },
+  {
+    "delivery_id": "DEL014",
+    "request_id": "REQ014",
+    "centre_id": "C014",
+    "shelter_id": "S014",
+    "volunteer_id": "V014",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 14.0,
+      "duration_minutes": 79.0,
+      "geometry": [
+        {
+          "latitude": 28.6758,
+          "longitude": 77.2215
+        },
+        {
+          "latitude": 28.73317,
+          "longitude": 77.07848
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:05:00Z"
+    },
+    "position": {
+      "latitude": 28.73317,
+      "longitude": 77.07848
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:05:00Z",
+    "updated_at": "2026-01-02T04:05:00Z"
+  },
+  {
+    "delivery_id": "DEL015",
+    "request_id": "REQ015",
+    "centre_id": "C015",
+    "shelter_id": "S015",
+    "volunteer_id": "V015",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 48.0,
+      "duration_minutes": 60.0,
+      "geometry": [
+        {
+          "latitude": 28.54183,
+          "longitude": 77.25896
+        },
+        {
+          "latitude": 28.59491,
+          "longitude": 77.05104
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:10:00Z"
+    },
+    "position": {
+      "latitude": 28.59491,
+      "longitude": 77.05104
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:10:00Z",
+    "updated_at": "2026-01-02T04:10:00Z"
+  },
+  {
+    "delivery_id": "DEL016",
+    "request_id": "REQ016",
+    "centre_id": "C016",
+    "shelter_id": "S016",
+    "volunteer_id": "V016",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 33.0,
+      "duration_minutes": 53.0,
+      "geometry": [
+        {
+          "latitude": 28.67232,
+          "longitude": 77.13709
+        },
+        {
+          "latitude": 28.52676,
+          "longitude": 77.20056
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:15:00Z"
+    },
+    "position": {
+      "latitude": 28.52676,
+      "longitude": 77.20056
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:15:00Z",
+    "updated_at": "2026-01-02T04:15:00Z"
+  },
+  {
+    "delivery_id": "DEL017",
+    "request_id": "REQ017",
+    "centre_id": "C017",
+    "shelter_id": "S017",
+    "volunteer_id": "V017",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 25.0,
+      "duration_minutes": 42.0,
+      "geometry": [
+        {
+          "latitude": 28.61956,
+          "longitude": 77.28854
+        },
+        {
+          "latitude": 28.65006,
+          "longitude": 77.19318
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:20:00Z"
+    },
+    "position": {
+      "latitude": 28.65006,
+      "longitude": 77.19318
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:20:00Z",
+    "updated_at": "2026-01-02T04:20:00Z"
+  },
+  {
+    "delivery_id": "DEL018",
+    "request_id": "REQ018",
+    "centre_id": "C018",
+    "shelter_id": "S018",
+    "volunteer_id": "V018",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 42.0,
+      "duration_minutes": 60.0,
+      "geometry": [
+        {
+          "latitude": 28.53995,
+          "longitude": 77.28794
+        },
+        {
+          "latitude": 28.62496,
+          "longitude": 77.08613
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:25:00Z"
+    },
+    "position": {
+      "latitude": 28.62496,
+      "longitude": 77.08613
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:25:00Z",
+    "updated_at": "2026-01-02T04:25:00Z"
+  },
+  {
+    "delivery_id": "DEL019",
+    "request_id": "REQ019",
+    "centre_id": "C019",
+    "shelter_id": "S019",
+    "volunteer_id": "V019",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 36.0,
+      "duration_minutes": 66.0,
+      "geometry": [
+        {
+          "latitude": 28.69896,
+          "longitude": 77.19266
+        },
+        {
+          "latitude": 28.56277,
+          "longitude": 77.24766
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:30:00Z"
+    },
+    "position": {
+      "latitude": 28.56277,
+      "longitude": 77.24766
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:30:00Z",
+    "updated_at": "2026-01-02T04:30:00Z"
+  },
+  {
+    "delivery_id": "DEL020",
+    "request_id": "REQ020",
+    "centre_id": "C020",
+    "shelter_id": "S020",
+    "volunteer_id": "V020",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 55.0,
+      "duration_minutes": 83.0,
+      "geometry": [
+        {
+          "latitude": 28.61363,
+          "longitude": 76.98929
+        },
+        {
+          "latitude": 28.69542,
+          "longitude": 77.13291
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:35:00Z"
+    },
+    "position": {
+      "latitude": 28.69542,
+      "longitude": 77.13291
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:35:00Z",
+    "updated_at": "2026-01-02T04:35:00Z"
+  },
+  {
+    "delivery_id": "DEL021",
+    "request_id": "REQ021",
+    "centre_id": "C001",
+    "shelter_id": "S021",
+    "volunteer_id": "V021",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 13.0,
+      "duration_minutes": 51.0,
+      "geometry": [
+        {
+          "latitude": 28.73876,
+          "longitude": 77.08417
+        },
+        {
+          "latitude": 28.60389,
+          "longitude": 77.29063
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:40:00Z"
+    },
+    "position": {
+      "latitude": 28.60389,
+      "longitude": 77.29063
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:40:00Z",
+    "updated_at": "2026-01-02T04:40:00Z"
+  },
+  {
+    "delivery_id": "DEL022",
+    "request_id": "REQ022",
+    "centre_id": "C002",
+    "shelter_id": "S022",
+    "volunteer_id": "V022",
+    "quantity": 11,
+    "received_quantity": 11,
+    "status": "delivered",
+    "route": {
+      "distance_km": 29.0,
+      "duration_minutes": 34.0,
+      "geometry": [
+        {
+          "latitude": 28.59763,
+          "longitude": 77.047
+        },
+        {
+          "latitude": 28.67058,
+          "longitude": 77.28599
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:45:00Z"
+    },
+    "position": {
+      "latitude": 28.67058,
+      "longitude": 77.28599
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:45:00Z",
+    "updated_at": "2026-01-02T04:45:00Z"
+  },
+  {
+    "delivery_id": "DEL023",
+    "request_id": "REQ023",
+    "centre_id": "C003",
+    "shelter_id": "S023",
+    "volunteer_id": "V023",
+    "quantity": 13,
+    "received_quantity": 13,
+    "status": "delivered",
+    "route": {
+      "distance_km": 9.0,
+      "duration_minutes": 76.0,
+      "geometry": [
+        {
+          "latitude": 28.51848,
+          "longitude": 77.20292
+        },
+        {
+          "latitude": 28.5275,
+          "longitude": 77.15166
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:50:00Z"
+    },
+    "position": {
+      "latitude": 28.5275,
+      "longitude": 77.15166
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:50:00Z",
+    "updated_at": "2026-01-02T04:50:00Z"
+  },
+  {
+    "delivery_id": "DEL024",
+    "request_id": "REQ024",
+    "centre_id": "C004",
+    "shelter_id": "S024",
+    "volunteer_id": "V024",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 30.0,
+      "duration_minutes": 47.0,
+      "geometry": [
+        {
+          "latitude": 28.65548,
+          "longitude": 77.18572
+        },
+        {
+          "latitude": 28.54565,
+          "longitude": 77.21126
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T01:55:00Z"
+    },
+    "position": {
+      "latitude": 28.54565,
+      "longitude": 77.21126
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T03:55:00Z",
+    "updated_at": "2026-01-02T04:55:00Z"
+  },
+  {
+    "delivery_id": "DEL025",
+    "request_id": "REQ025",
+    "centre_id": "C005",
+    "shelter_id": "S025",
+    "volunteer_id": "V025",
+    "quantity": 7,
+    "received_quantity": 7,
+    "status": "delivered",
+    "route": {
+      "distance_km": 28.0,
+      "duration_minutes": 28.0,
+      "geometry": [
+        {
+          "latitude": 28.62469,
+          "longitude": 77.09248
+        },
+        {
+          "latitude": 28.64833,
+          "longitude": 77.1237
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:00:00Z"
+    },
+    "position": {
+      "latitude": 28.64833,
+      "longitude": 77.1237
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:00:00Z",
+    "updated_at": "2026-01-02T05:00:00Z"
+  },
+  {
+    "delivery_id": "DEL026",
+    "request_id": "REQ026",
+    "centre_id": "C006",
+    "shelter_id": "S026",
+    "volunteer_id": "V026",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 49.0,
+      "duration_minutes": 67.0,
+      "geometry": [
+        {
+          "latitude": 28.56948,
+          "longitude": 77.24267
+        },
+        {
+          "latitude": 28.8548,
+          "longitude": 77.09275
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:05:00Z"
+    },
+    "position": {
+      "latitude": 28.8548,
+      "longitude": 77.09275
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:05:00Z",
+    "updated_at": "2026-01-02T05:05:00Z"
+  },
+  {
+    "delivery_id": "DEL027",
+    "request_id": "REQ027",
+    "centre_id": "C007",
+    "shelter_id": "S027",
+    "volunteer_id": "V027",
+    "quantity": 9,
+    "received_quantity": 9,
+    "status": "delivered",
+    "route": {
+      "distance_km": 53.0,
+      "duration_minutes": 42.0,
+      "geometry": [
+        {
+          "latitude": 28.70253,
+          "longitude": 77.12997
+        },
+        {
+          "latitude": 28.67403,
+          "longitude": 77.22486
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:10:00Z"
+    },
+    "position": {
+      "latitude": 28.67403,
+      "longitude": 77.22486
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:10:00Z",
+    "updated_at": "2026-01-02T05:10:00Z"
+  },
+  {
+    "delivery_id": "DEL028",
+    "request_id": "REQ028",
+    "centre_id": "C008",
+    "shelter_id": "S028",
+    "volunteer_id": "V028",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 33.0,
+      "duration_minutes": 53.0,
+      "geometry": [
+        {
+          "latitude": 28.61416,
+          "longitude": 77.29473
+        },
+        {
+          "latitude": 28.54453,
+          "longitude": 77.26374
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:15:00Z"
+    },
+    "position": {
+      "latitude": 28.54453,
+      "longitude": 77.26374
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:15:00Z",
+    "updated_at": "2026-01-02T05:15:00Z"
+  },
+  {
+    "delivery_id": "DEL029",
+    "request_id": "REQ029",
+    "centre_id": "C009",
+    "shelter_id": "S029",
+    "volunteer_id": "V029",
+    "quantity": 15,
+    "received_quantity": 15,
+    "status": "delivered",
+    "route": {
+      "distance_km": 10.0,
+      "duration_minutes": 52.0,
+      "geometry": [
+        {
+          "latitude": 28.67366,
+          "longitude": 77.28697
+        },
+        {
+          "latitude": 28.67086,
+          "longitude": 77.13503
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:20:00Z"
+    },
+    "position": {
+      "latitude": 28.67086,
+      "longitude": 77.13503
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:20:00Z",
+    "updated_at": "2026-01-02T05:20:00Z"
+  },
+  {
+    "delivery_id": "DEL030",
+    "request_id": "REQ030",
+    "centre_id": "C010",
+    "shelter_id": "S030",
+    "volunteer_id": "V030",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 47.0,
+      "duration_minutes": 35.0,
+      "geometry": [
+        {
+          "latitude": 28.53163,
+          "longitude": 77.15321
+        },
+        {
+          "latitude": 28.6248,
+          "longitude": 77.28337
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:25:00Z"
+    },
+    "position": {
+      "latitude": 28.6248,
+      "longitude": 77.28337
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:25:00Z",
+    "updated_at": "2026-01-02T05:25:00Z"
+  },
+  {
+    "delivery_id": "DEL031",
+    "request_id": "REQ031",
+    "centre_id": "C011",
+    "shelter_id": "S031",
+    "volunteer_id": "V031",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 16.0,
+      "duration_minutes": 78.0,
+      "geometry": [
+        {
+          "latitude": 28.55057,
+          "longitude": 77.20738
+        },
+        {
+          "latitude": 28.53457,
+          "longitude": 77.28305
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:30:00Z"
+    },
+    "position": {
+      "latitude": 28.53457,
+      "longitude": 77.28305
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:30:00Z",
+    "updated_at": "2026-01-02T05:30:00Z"
+  },
+  {
+    "delivery_id": "DEL032",
+    "request_id": "REQ032",
+    "centre_id": "C012",
+    "shelter_id": "S032",
+    "volunteer_id": "V032",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 14.0,
+      "duration_minutes": 59.0,
+      "geometry": [
+        {
+          "latitude": 28.64904,
+          "longitude": 77.11708
+        },
+        {
+          "latitude": 28.70112,
+          "longitude": 77.19043
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:35:00Z"
+    },
+    "position": {
+      "latitude": 28.70112,
+      "longitude": 77.19043
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:35:00Z",
+    "updated_at": "2026-01-02T05:35:00Z"
+  },
+  {
+    "delivery_id": "DEL033",
+    "request_id": "REQ033",
+    "centre_id": "C013",
+    "shelter_id": "S033",
+    "volunteer_id": "V033",
+    "quantity": 9,
+    "received_quantity": 9,
+    "status": "delivered",
+    "route": {
+      "distance_km": 14.0,
+      "duration_minutes": 42.0,
+      "geometry": [
+        {
+          "latitude": 28.85118,
+          "longitude": 77.09556
+        },
+        {
+          "latitude": 28.60543,
+          "longitude": 76.98486
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:40:00Z"
+    },
+    "position": {
+      "latitude": 28.60543,
+      "longitude": 76.98486
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:40:00Z",
+    "updated_at": "2026-01-02T05:40:00Z"
+  },
+  {
+    "delivery_id": "DEL034",
+    "request_id": "REQ034",
+    "centre_id": "C014",
+    "shelter_id": "S034",
+    "volunteer_id": "V034",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 15.0,
+      "duration_minutes": 42.0,
+      "geometry": [
+        {
+          "latitude": 28.6758,
+          "longitude": 77.2215
+        },
+        {
+          "latitude": 28.73463,
+          "longitude": 77.0823
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:45:00Z"
+    },
+    "position": {
+      "latitude": 28.73463,
+      "longitude": 77.0823
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:45:00Z",
+    "updated_at": "2026-01-02T05:45:00Z"
+  },
+  {
+    "delivery_id": "DEL035",
+    "request_id": "REQ035",
+    "centre_id": "C015",
+    "shelter_id": "S035",
+    "volunteer_id": "V035",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 21.0,
+      "duration_minutes": 31.0,
+      "geometry": [
+        {
+          "latitude": 28.54183,
+          "longitude": 77.25896
+        },
+        {
+          "latitude": 28.5961,
+          "longitude": 77.05025
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:50:00Z"
+    },
+    "position": {
+      "latitude": 28.5961,
+      "longitude": 77.05025
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:50:00Z",
+    "updated_at": "2026-01-02T05:50:00Z"
+  },
+  {
+    "delivery_id": "DEL036",
+    "request_id": "REQ036",
+    "centre_id": "C016",
+    "shelter_id": "S036",
+    "volunteer_id": "V036",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 54.0,
+      "duration_minutes": 50.0,
+      "geometry": [
+        {
+          "latitude": 28.67232,
+          "longitude": 77.13709
+        },
+        {
+          "latitude": 28.5206,
+          "longitude": 77.20155
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T02:55:00Z"
+    },
+    "position": {
+      "latitude": 28.5206,
+      "longitude": 77.20155
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T04:55:00Z",
+    "updated_at": "2026-01-02T05:55:00Z"
+  },
+  {
+    "delivery_id": "DEL037",
+    "request_id": "REQ037",
+    "centre_id": "C017",
+    "shelter_id": "S037",
+    "volunteer_id": "V037",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 35.0,
+      "duration_minutes": 37.0,
+      "geometry": [
+        {
+          "latitude": 28.61956,
+          "longitude": 77.28854
+        },
+        {
+          "latitude": 28.65502,
+          "longitude": 77.18785
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:00:00Z"
+    },
+    "position": {
+      "latitude": 28.65502,
+      "longitude": 77.18785
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:00:00Z",
+    "updated_at": "2026-01-02T06:00:00Z"
+  },
+  {
+    "delivery_id": "DEL038",
+    "request_id": "REQ038",
+    "centre_id": "C018",
+    "shelter_id": "S038",
+    "volunteer_id": "V038",
+    "quantity": 13,
+    "received_quantity": 13,
+    "status": "delivered",
+    "route": {
+      "distance_km": 48.0,
+      "duration_minutes": 49.0,
+      "geometry": [
+        {
+          "latitude": 28.53995,
+          "longitude": 77.28794
+        },
+        {
+          "latitude": 28.62024,
+          "longitude": 77.09043
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:05:00Z"
+    },
+    "position": {
+      "latitude": 28.62024,
+      "longitude": 77.09043
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:05:00Z",
+    "updated_at": "2026-01-02T06:05:00Z"
+  },
+  {
+    "delivery_id": "DEL039",
+    "request_id": "REQ039",
+    "centre_id": "C019",
+    "shelter_id": "S039",
+    "volunteer_id": "V039",
+    "quantity": 5,
+    "received_quantity": 5,
+    "status": "delivered",
+    "route": {
+      "distance_km": 11.0,
+      "duration_minutes": 58.0,
+      "geometry": [
+        {
+          "latitude": 28.69896,
+          "longitude": 77.19266
+        },
+        {
+          "latitude": 28.56362,
+          "longitude": 77.24459
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:10:00Z"
+    },
+    "position": {
+      "latitude": 28.56362,
+      "longitude": 77.24459
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:10:00Z",
+    "updated_at": "2026-01-02T06:10:00Z"
+  },
+  {
+    "delivery_id": "DEL040",
+    "request_id": "REQ040",
+    "centre_id": "C020",
+    "shelter_id": "S040",
+    "volunteer_id": "V040",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 14.0,
+      "duration_minutes": 70.0,
+      "geometry": [
+        {
+          "latitude": 28.61363,
+          "longitude": 76.98929
+        },
+        {
+          "latitude": 28.69503,
+          "longitude": 77.13032
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:15:00Z"
+    },
+    "position": {
+      "latitude": 28.69503,
+      "longitude": 77.13032
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:15:00Z",
+    "updated_at": "2026-01-02T06:15:00Z"
+  },
+  {
+    "delivery_id": "DEL041",
+    "request_id": "REQ041",
+    "centre_id": "C001",
+    "shelter_id": "S041",
+    "volunteer_id": "V041",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 46.0,
+      "duration_minutes": 89.0,
+      "geometry": [
+        {
+          "latitude": 28.73876,
+          "longitude": 77.08417
+        },
+        {
+          "latitude": 28.60688,
+          "longitude": 77.30022
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:20:00Z"
+    },
+    "position": {
+      "latitude": 28.60688,
+      "longitude": 77.30022
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:20:00Z",
+    "updated_at": "2026-01-02T06:20:00Z"
+  },
+  {
+    "delivery_id": "DEL042",
+    "request_id": "REQ042",
+    "centre_id": "C002",
+    "shelter_id": "S042",
+    "volunteer_id": "V042",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 36.0,
+      "duration_minutes": 65.0,
+      "geometry": [
+        {
+          "latitude": 28.59763,
+          "longitude": 77.047
+        },
+        {
+          "latitude": 28.66991,
+          "longitude": 77.28409
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:25:00Z"
+    },
+    "position": {
+      "latitude": 28.66991,
+      "longitude": 77.28409
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:25:00Z",
+    "updated_at": "2026-01-02T06:25:00Z"
+  },
+  {
+    "delivery_id": "DEL043",
+    "request_id": "REQ043",
+    "centre_id": "C003",
+    "shelter_id": "S043",
+    "volunteer_id": "V043",
+    "quantity": 7,
+    "received_quantity": 7,
+    "status": "delivered",
+    "route": {
+      "distance_km": 15.0,
+      "duration_minutes": 71.0,
+      "geometry": [
+        {
+          "latitude": 28.51848,
+          "longitude": 77.20292
+        },
+        {
+          "latitude": 28.52879,
+          "longitude": 77.14963
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:30:00Z"
+    },
+    "position": {
+      "latitude": 28.52879,
+      "longitude": 77.14963
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:30:00Z",
+    "updated_at": "2026-01-02T06:30:00Z"
+  },
+  {
+    "delivery_id": "DEL044",
+    "request_id": "REQ044",
+    "centre_id": "C004",
+    "shelter_id": "S044",
+    "volunteer_id": "V044",
+    "quantity": 13,
+    "received_quantity": 13,
+    "status": "delivered",
+    "route": {
+      "distance_km": 45.0,
+      "duration_minutes": 20.0,
+      "geometry": [
+        {
+          "latitude": 28.65548,
+          "longitude": 77.18572
+        },
+        {
+          "latitude": 28.5471,
+          "longitude": 77.21092
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:35:00Z"
+    },
+    "position": {
+      "latitude": 28.5471,
+      "longitude": 77.21092
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:35:00Z",
+    "updated_at": "2026-01-02T06:35:00Z"
+  },
+  {
+    "delivery_id": "DEL045",
+    "request_id": "REQ045",
+    "centre_id": "C005",
+    "shelter_id": "S045",
+    "volunteer_id": "V045",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 5.0,
+      "duration_minutes": 42.0,
+      "geometry": [
+        {
+          "latitude": 28.62469,
+          "longitude": 77.09248
+        },
+        {
+          "latitude": 28.64987,
+          "longitude": 77.12249
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:40:00Z"
+    },
+    "position": {
+      "latitude": 28.64987,
+      "longitude": 77.12249
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:40:00Z",
+    "updated_at": "2026-01-02T06:40:00Z"
+  },
+  {
+    "delivery_id": "DEL046",
+    "request_id": "REQ046",
+    "centre_id": "C006",
+    "shelter_id": "S046",
+    "volunteer_id": "V046",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 53.0,
+      "duration_minutes": 35.0,
+      "geometry": [
+        {
+          "latitude": 28.56948,
+          "longitude": 77.24267
+        },
+        {
+          "latitude": 28.85779,
+          "longitude": 77.09371
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:45:00Z"
+    },
+    "position": {
+      "latitude": 28.85779,
+      "longitude": 77.09371
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:45:00Z",
+    "updated_at": "2026-01-02T06:45:00Z"
+  },
+  {
+    "delivery_id": "DEL047",
+    "request_id": "REQ047",
+    "centre_id": "C007",
+    "shelter_id": "S047",
+    "volunteer_id": "V047",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 24.0,
+      "duration_minutes": 32.0,
+      "geometry": [
+        {
+          "latitude": 28.70253,
+          "longitude": 77.12997
+        },
+        {
+          "latitude": 28.67664,
+          "longitude": 77.22512
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:50:00Z"
+    },
+    "position": {
+      "latitude": 28.67664,
+      "longitude": 77.22512
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:50:00Z",
+    "updated_at": "2026-01-02T06:50:00Z"
+  },
+  {
+    "delivery_id": "DEL048",
+    "request_id": "REQ048",
+    "centre_id": "C008",
+    "shelter_id": "S048",
+    "volunteer_id": "V048",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 9.0,
+      "duration_minutes": 77.0,
+      "geometry": [
+        {
+          "latitude": 28.61416,
+          "longitude": 77.29473
+        },
+        {
+          "latitude": 28.54352,
+          "longitude": 77.25881
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T03:55:00Z"
+    },
+    "position": {
+      "latitude": 28.54352,
+      "longitude": 77.25881
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T05:55:00Z",
+    "updated_at": "2026-01-02T06:55:00Z"
+  },
+  {
+    "delivery_id": "DEL049",
+    "request_id": "REQ049",
+    "centre_id": "C009",
+    "shelter_id": "S049",
+    "volunteer_id": "V049",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 8.0,
+      "duration_minutes": 64.0,
+      "geometry": [
+        {
+          "latitude": 28.67366,
+          "longitude": 77.28697
+        },
+        {
+          "latitude": 28.66409,
+          "longitude": 77.13583
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T04:00:00Z"
+    },
+    "position": {
+      "latitude": 28.66409,
+      "longitude": 77.13583
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T06:00:00Z",
+    "updated_at": "2026-01-02T07:00:00Z"
+  },
+  {
+    "delivery_id": "DEL050",
+    "request_id": "REQ050",
+    "centre_id": "C010",
+    "shelter_id": "S050",
+    "volunteer_id": "V050",
+    "quantity": 11,
+    "received_quantity": 11,
+    "status": "delivered",
+    "route": {
+      "distance_km": 42.0,
+      "duration_minutes": 34.0,
+      "geometry": [
+        {
+          "latitude": 28.53163,
+          "longitude": 77.15321
+        },
+        {
+          "latitude": 28.61476,
+          "longitude": 77.294
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-02T04:05:00Z"
+    },
+    "position": {
+      "latitude": 28.61476,
+      "longitude": 77.294
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-02T06:05:00Z",
+    "updated_at": "2026-01-02T07:05:00Z"
+  },
+  {
+    "delivery_id": "DEL051",
+    "request_id": "REQ051",
+    "centre_id": "C011",
+    "shelter_id": "S001",
+    "volunteer_id": "V051",
+    "quantity": 11,
+    "received_quantity": 11,
+    "status": "delivered",
+    "route": {
+      "distance_km": 15.0,
+      "duration_minutes": 81.0,
+      "geometry": [
+        {
+          "latitude": 28.55057,
+          "longitude": 77.20738
+        },
+        {
+          "latitude": 28.61281,
+          "longitude": 77.29836
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:00:00Z"
+    },
+    "position": {
+      "latitude": 28.61281,
+      "longitude": 77.29836
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:00:00Z",
+    "updated_at": "2026-01-03T03:00:00Z"
+  },
+  {
+    "delivery_id": "DEL052",
+    "request_id": "REQ052",
+    "centre_id": "C012",
+    "shelter_id": "S002",
+    "volunteer_id": "V052",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 32.0,
+      "duration_minutes": 85.0,
+      "geometry": [
+        {
+          "latitude": 28.64904,
+          "longitude": 77.11708
+        },
+        {
+          "latitude": 28.67275,
+          "longitude": 77.28432
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:05:00Z"
+    },
+    "position": {
+      "latitude": 28.67275,
+      "longitude": 77.28432
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:05:00Z",
+    "updated_at": "2026-01-03T03:05:00Z"
+  },
+  {
+    "delivery_id": "DEL053",
+    "request_id": "REQ053",
+    "centre_id": "C013",
+    "shelter_id": "S003",
+    "volunteer_id": "V053",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 27.0,
+      "duration_minutes": 48.0,
+      "geometry": [
+        {
+          "latitude": 28.85118,
+          "longitude": 77.09556
+        },
+        {
+          "latitude": 28.52698,
+          "longitude": 77.15091
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:10:00Z"
+    },
+    "position": {
+      "latitude": 28.52698,
+      "longitude": 77.15091
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:10:00Z",
+    "updated_at": "2026-01-03T03:10:00Z"
+  },
+  {
+    "delivery_id": "DEL054",
+    "request_id": "REQ054",
+    "centre_id": "C014",
+    "shelter_id": "S004",
+    "volunteer_id": "V054",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 44.0,
+      "duration_minutes": 50.0,
+      "geometry": [
+        {
+          "latitude": 28.6758,
+          "longitude": 77.2215
+        },
+        {
+          "latitude": 28.55089,
+          "longitude": 77.21019
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:15:00Z"
+    },
+    "position": {
+      "latitude": 28.55089,
+      "longitude": 77.21019
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:15:00Z",
+    "updated_at": "2026-01-03T03:15:00Z"
+  },
+  {
+    "delivery_id": "DEL055",
+    "request_id": "REQ055",
+    "centre_id": "C015",
+    "shelter_id": "S005",
+    "volunteer_id": "V055",
+    "quantity": 9,
+    "received_quantity": 9,
+    "status": "delivered",
+    "route": {
+      "distance_km": 29.0,
+      "duration_minutes": 40.0,
+      "geometry": [
+        {
+          "latitude": 28.54183,
+          "longitude": 77.25896
+        },
+        {
+          "latitude": 28.64633,
+          "longitude": 77.11791
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:20:00Z"
+    },
+    "position": {
+      "latitude": 28.64633,
+      "longitude": 77.11791
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:20:00Z",
+    "updated_at": "2026-01-03T03:20:00Z"
+  },
+  {
+    "delivery_id": "DEL056",
+    "request_id": "REQ056",
+    "centre_id": "C016",
+    "shelter_id": "S006",
+    "volunteer_id": "V056",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 46.0,
+      "duration_minutes": 61.0,
+      "geometry": [
+        {
+          "latitude": 28.67232,
+          "longitude": 77.13709
+        },
+        {
+          "latitude": 28.85541,
+          "longitude": 77.09667
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:25:00Z"
+    },
+    "position": {
+      "latitude": 28.85541,
+      "longitude": 77.09667
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:25:00Z",
+    "updated_at": "2026-01-03T03:25:00Z"
+  },
+  {
+    "delivery_id": "DEL057",
+    "request_id": "REQ057",
+    "centre_id": "C017",
+    "shelter_id": "S007",
+    "volunteer_id": "V057",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 35.0,
+      "duration_minutes": 60.0,
+      "geometry": [
+        {
+          "latitude": 28.61956,
+          "longitude": 77.28854
+        },
+        {
+          "latitude": 28.67944,
+          "longitude": 77.22871
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:30:00Z"
+    },
+    "position": {
+      "latitude": 28.67944,
+      "longitude": 77.22871
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:30:00Z",
+    "updated_at": "2026-01-03T03:30:00Z"
+  },
+  {
+    "delivery_id": "DEL058",
+    "request_id": "REQ058",
+    "centre_id": "C018",
+    "shelter_id": "S008",
+    "volunteer_id": "V058",
+    "quantity": 9,
+    "received_quantity": 9,
+    "status": "delivered",
+    "route": {
+      "distance_km": 21.0,
+      "duration_minutes": 82.0,
+      "geometry": [
+        {
+          "latitude": 28.53995,
+          "longitude": 77.28794
+        },
+        {
+          "latitude": 28.54389,
+          "longitude": 77.25904
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:35:00Z"
+    },
+    "position": {
+      "latitude": 28.54389,
+      "longitude": 77.25904
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:35:00Z",
+    "updated_at": "2026-01-03T03:35:00Z"
+  },
+  {
+    "delivery_id": "DEL059",
+    "request_id": "REQ059",
+    "centre_id": "C019",
+    "shelter_id": "S009",
+    "volunteer_id": "V059",
+    "quantity": 15,
+    "received_quantity": 15,
+    "status": "delivered",
+    "route": {
+      "distance_km": 37.0,
+      "duration_minutes": 30.0,
+      "geometry": [
+        {
+          "latitude": 28.69896,
+          "longitude": 77.19266
+        },
+        {
+          "latitude": 28.67051,
+          "longitude": 77.13696
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:40:00Z"
+    },
+    "position": {
+      "latitude": 28.67051,
+      "longitude": 77.13696
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:40:00Z",
+    "updated_at": "2026-01-03T03:40:00Z"
+  },
+  {
+    "delivery_id": "DEL060",
+    "request_id": "REQ060",
+    "centre_id": "C020",
+    "shelter_id": "S010",
+    "volunteer_id": "V060",
+    "quantity": 13,
+    "received_quantity": 13,
+    "status": "delivered",
+    "route": {
+      "distance_km": 7.0,
+      "duration_minutes": 60.0,
+      "geometry": [
+        {
+          "latitude": 28.61363,
+          "longitude": 76.98929
+        },
+        {
+          "latitude": 28.61922,
+          "longitude": 77.28315
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:45:00Z"
+    },
+    "position": {
+      "latitude": 28.61922,
+      "longitude": 77.28315
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:45:00Z",
+    "updated_at": "2026-01-03T03:45:00Z"
+  },
+  {
+    "delivery_id": "DEL061",
+    "request_id": "REQ061",
+    "centre_id": "C001",
+    "shelter_id": "S011",
+    "volunteer_id": "V061",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 37.0,
+      "duration_minutes": 89.0,
+      "geometry": [
+        {
+          "latitude": 28.73876,
+          "longitude": 77.08417
+        },
+        {
+          "latitude": 28.53709,
+          "longitude": 77.28148
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:50:00Z"
+    },
+    "position": {
+      "latitude": 28.53709,
+      "longitude": 77.28148
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:50:00Z",
+    "updated_at": "2026-01-03T03:50:00Z"
+  },
+  {
+    "delivery_id": "DEL062",
+    "request_id": "REQ062",
+    "centre_id": "C002",
+    "shelter_id": "S012",
+    "volunteer_id": "V062",
+    "quantity": 13,
+    "received_quantity": 13,
+    "status": "delivered",
+    "route": {
+      "distance_km": 16.0,
+      "duration_minutes": 63.0,
+      "geometry": [
+        {
+          "latitude": 28.59763,
+          "longitude": 77.047
+        },
+        {
+          "latitude": 28.70415,
+          "longitude": 77.18954
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T00:55:00Z"
+    },
+    "position": {
+      "latitude": 28.70415,
+      "longitude": 77.18954
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T02:55:00Z",
+    "updated_at": "2026-01-03T03:55:00Z"
+  },
+  {
+    "delivery_id": "DEL063",
+    "request_id": "REQ063",
+    "centre_id": "C003",
+    "shelter_id": "S013",
+    "volunteer_id": "V063",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 10.0,
+      "duration_minutes": 52.0,
+      "geometry": [
+        {
+          "latitude": 28.51848,
+          "longitude": 77.20292
+        },
+        {
+          "latitude": 28.6083,
+          "longitude": 76.98082
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:00:00Z"
+    },
+    "position": {
+      "latitude": 28.6083,
+      "longitude": 76.98082
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:00:00Z",
+    "updated_at": "2026-01-03T04:00:00Z"
+  },
+  {
+    "delivery_id": "DEL064",
+    "request_id": "REQ064",
+    "centre_id": "C004",
+    "shelter_id": "S014",
+    "volunteer_id": "V064",
+    "quantity": 5,
+    "received_quantity": 5,
+    "status": "delivered",
+    "route": {
+      "distance_km": 52.0,
+      "duration_minutes": 87.0,
+      "geometry": [
+        {
+          "latitude": 28.65548,
+          "longitude": 77.18572
+        },
+        {
+          "latitude": 28.73317,
+          "longitude": 77.07848
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:05:00Z"
+    },
+    "position": {
+      "latitude": 28.73317,
+      "longitude": 77.07848
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:05:00Z",
+    "updated_at": "2026-01-03T04:05:00Z"
+  },
+  {
+    "delivery_id": "DEL065",
+    "request_id": "REQ065",
+    "centre_id": "C005",
+    "shelter_id": "S015",
+    "volunteer_id": "V065",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 36.0,
+      "duration_minutes": 38.0,
+      "geometry": [
+        {
+          "latitude": 28.62469,
+          "longitude": 77.09248
+        },
+        {
+          "latitude": 28.59491,
+          "longitude": 77.05104
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:10:00Z"
+    },
+    "position": {
+      "latitude": 28.59491,
+      "longitude": 77.05104
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:10:00Z",
+    "updated_at": "2026-01-03T04:10:00Z"
+  },
+  {
+    "delivery_id": "DEL066",
+    "request_id": "REQ066",
+    "centre_id": "C006",
+    "shelter_id": "S016",
+    "volunteer_id": "V066",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 38.0,
+      "duration_minutes": 61.0,
+      "geometry": [
+        {
+          "latitude": 28.56948,
+          "longitude": 77.24267
+        },
+        {
+          "latitude": 28.52676,
+          "longitude": 77.20056
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:15:00Z"
+    },
+    "position": {
+      "latitude": 28.52676,
+      "longitude": 77.20056
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:15:00Z",
+    "updated_at": "2026-01-03T04:15:00Z"
+  },
+  {
+    "delivery_id": "DEL067",
+    "request_id": "REQ067",
+    "centre_id": "C007",
+    "shelter_id": "S017",
+    "volunteer_id": "V067",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 32.0,
+      "duration_minutes": 58.0,
+      "geometry": [
+        {
+          "latitude": 28.70253,
+          "longitude": 77.12997
+        },
+        {
+          "latitude": 28.65006,
+          "longitude": 77.19318
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:20:00Z"
+    },
+    "position": {
+      "latitude": 28.65006,
+      "longitude": 77.19318
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:20:00Z",
+    "updated_at": "2026-01-03T04:20:00Z"
+  },
+  {
+    "delivery_id": "DEL068",
+    "request_id": "REQ068",
+    "centre_id": "C008",
+    "shelter_id": "S018",
+    "volunteer_id": "V068",
+    "quantity": 13,
+    "received_quantity": 13,
+    "status": "delivered",
+    "route": {
+      "distance_km": 46.0,
+      "duration_minutes": 84.0,
+      "geometry": [
+        {
+          "latitude": 28.61416,
+          "longitude": 77.29473
+        },
+        {
+          "latitude": 28.62496,
+          "longitude": 77.08613
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:25:00Z"
+    },
+    "position": {
+      "latitude": 28.62496,
+      "longitude": 77.08613
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:25:00Z",
+    "updated_at": "2026-01-03T04:25:00Z"
+  },
+  {
+    "delivery_id": "DEL069",
+    "request_id": "REQ069",
+    "centre_id": "C009",
+    "shelter_id": "S019",
+    "volunteer_id": "V069",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 5.0,
+      "duration_minutes": 48.0,
+      "geometry": [
+        {
+          "latitude": 28.67366,
+          "longitude": 77.28697
+        },
+        {
+          "latitude": 28.56277,
+          "longitude": 77.24766
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:30:00Z"
+    },
+    "position": {
+      "latitude": 28.56277,
+      "longitude": 77.24766
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:30:00Z",
+    "updated_at": "2026-01-03T04:30:00Z"
+  },
+  {
+    "delivery_id": "DEL070",
+    "request_id": "REQ070",
+    "centre_id": "C010",
+    "shelter_id": "S020",
+    "volunteer_id": "V070",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 22.0,
+      "duration_minutes": 70.0,
+      "geometry": [
+        {
+          "latitude": 28.53163,
+          "longitude": 77.15321
+        },
+        {
+          "latitude": 28.69542,
+          "longitude": 77.13291
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:35:00Z"
+    },
+    "position": {
+      "latitude": 28.69542,
+      "longitude": 77.13291
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:35:00Z",
+    "updated_at": "2026-01-03T04:35:00Z"
+  },
+  {
+    "delivery_id": "DEL071",
+    "request_id": "REQ071",
+    "centre_id": "C011",
+    "shelter_id": "S021",
+    "volunteer_id": "V071",
+    "quantity": 11,
+    "received_quantity": 11,
+    "status": "delivered",
+    "route": {
+      "distance_km": 41.0,
+      "duration_minutes": 77.0,
+      "geometry": [
+        {
+          "latitude": 28.55057,
+          "longitude": 77.20738
+        },
+        {
+          "latitude": 28.60389,
+          "longitude": 77.29063
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:40:00Z"
+    },
+    "position": {
+      "latitude": 28.60389,
+      "longitude": 77.29063
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:40:00Z",
+    "updated_at": "2026-01-03T04:40:00Z"
+  },
+  {
+    "delivery_id": "DEL072",
+    "request_id": "REQ072",
+    "centre_id": "C012",
+    "shelter_id": "S022",
+    "volunteer_id": "V072",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 12.0,
+      "duration_minutes": 48.0,
+      "geometry": [
+        {
+          "latitude": 28.64904,
+          "longitude": 77.11708
+        },
+        {
+          "latitude": 28.67058,
+          "longitude": 77.28599
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:45:00Z"
+    },
+    "position": {
+      "latitude": 28.67058,
+      "longitude": 77.28599
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:45:00Z",
+    "updated_at": "2026-01-03T04:45:00Z"
+  },
+  {
+    "delivery_id": "DEL073",
+    "request_id": "REQ073",
+    "centre_id": "C013",
+    "shelter_id": "S023",
+    "volunteer_id": "V073",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 18.0,
+      "duration_minutes": 58.0,
+      "geometry": [
+        {
+          "latitude": 28.85118,
+          "longitude": 77.09556
+        },
+        {
+          "latitude": 28.5275,
+          "longitude": 77.15166
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:50:00Z"
+    },
+    "position": {
+      "latitude": 28.5275,
+      "longitude": 77.15166
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:50:00Z",
+    "updated_at": "2026-01-03T04:50:00Z"
+  },
+  {
+    "delivery_id": "DEL074",
+    "request_id": "REQ074",
+    "centre_id": "C014",
+    "shelter_id": "S024",
+    "volunteer_id": "V074",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 49.0,
+      "duration_minutes": 60.0,
+      "geometry": [
+        {
+          "latitude": 28.6758,
+          "longitude": 77.2215
+        },
+        {
+          "latitude": 28.54565,
+          "longitude": 77.21126
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T01:55:00Z"
+    },
+    "position": {
+      "latitude": 28.54565,
+      "longitude": 77.21126
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T03:55:00Z",
+    "updated_at": "2026-01-03T04:55:00Z"
+  },
+  {
+    "delivery_id": "DEL075",
+    "request_id": "REQ075",
+    "centre_id": "C015",
+    "shelter_id": "S025",
+    "volunteer_id": "V075",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 27.0,
+      "duration_minutes": 60.0,
+      "geometry": [
+        {
+          "latitude": 28.54183,
+          "longitude": 77.25896
+        },
+        {
+          "latitude": 28.64833,
+          "longitude": 77.1237
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:00:00Z"
+    },
+    "position": {
+      "latitude": 28.64833,
+      "longitude": 77.1237
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:00:00Z",
+    "updated_at": "2026-01-03T05:00:00Z"
+  },
+  {
+    "delivery_id": "DEL076",
+    "request_id": "REQ076",
+    "centre_id": "C016",
+    "shelter_id": "S026",
+    "volunteer_id": "V076",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 40.0,
+      "duration_minutes": 78.0,
+      "geometry": [
+        {
+          "latitude": 28.67232,
+          "longitude": 77.13709
+        },
+        {
+          "latitude": 28.8548,
+          "longitude": 77.09275
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:05:00Z"
+    },
+    "position": {
+      "latitude": 28.8548,
+      "longitude": 77.09275
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:05:00Z",
+    "updated_at": "2026-01-03T05:05:00Z"
+  },
+  {
+    "delivery_id": "DEL077",
+    "request_id": "REQ077",
+    "centre_id": "C017",
+    "shelter_id": "S027",
+    "volunteer_id": "V077",
+    "quantity": 7,
+    "received_quantity": 7,
+    "status": "delivered",
+    "route": {
+      "distance_km": 6.0,
+      "duration_minutes": 46.0,
+      "geometry": [
+        {
+          "latitude": 28.61956,
+          "longitude": 77.28854
+        },
+        {
+          "latitude": 28.67403,
+          "longitude": 77.22486
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:10:00Z"
+    },
+    "position": {
+      "latitude": 28.67403,
+      "longitude": 77.22486
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:10:00Z",
+    "updated_at": "2026-01-03T05:10:00Z"
+  },
+  {
+    "delivery_id": "DEL078",
+    "request_id": "REQ078",
+    "centre_id": "C018",
+    "shelter_id": "S028",
+    "volunteer_id": "V078",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 20.0,
+      "duration_minutes": 49.0,
+      "geometry": [
+        {
+          "latitude": 28.53995,
+          "longitude": 77.28794
+        },
+        {
+          "latitude": 28.54453,
+          "longitude": 77.26374
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:15:00Z"
+    },
+    "position": {
+      "latitude": 28.54453,
+      "longitude": 77.26374
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:15:00Z",
+    "updated_at": "2026-01-03T05:15:00Z"
+  },
+  {
+    "delivery_id": "DEL079",
+    "request_id": "REQ079",
+    "centre_id": "C019",
+    "shelter_id": "S029",
+    "volunteer_id": "V079",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 22.0,
+      "duration_minutes": 63.0,
+      "geometry": [
+        {
+          "latitude": 28.69896,
+          "longitude": 77.19266
+        },
+        {
+          "latitude": 28.67086,
+          "longitude": 77.13503
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:20:00Z"
+    },
+    "position": {
+      "latitude": 28.67086,
+      "longitude": 77.13503
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:20:00Z",
+    "updated_at": "2026-01-03T05:20:00Z"
+  },
+  {
+    "delivery_id": "DEL080",
+    "request_id": "REQ080",
+    "centre_id": "C020",
+    "shelter_id": "S030",
+    "volunteer_id": "V080",
+    "quantity": 15,
+    "received_quantity": 15,
+    "status": "delivered",
+    "route": {
+      "distance_km": 43.0,
+      "duration_minutes": 90.0,
+      "geometry": [
+        {
+          "latitude": 28.61363,
+          "longitude": 76.98929
+        },
+        {
+          "latitude": 28.6248,
+          "longitude": 77.28337
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:25:00Z"
+    },
+    "position": {
+      "latitude": 28.6248,
+      "longitude": 77.28337
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:25:00Z",
+    "updated_at": "2026-01-03T05:25:00Z"
+  },
+  {
+    "delivery_id": "DEL081",
+    "request_id": "REQ081",
+    "centre_id": "C001",
+    "shelter_id": "S031",
+    "volunteer_id": "V081",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 52.0,
+      "duration_minutes": 66.0,
+      "geometry": [
+        {
+          "latitude": 28.73876,
+          "longitude": 77.08417
+        },
+        {
+          "latitude": 28.53457,
+          "longitude": 77.28305
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:30:00Z"
+    },
+    "position": {
+      "latitude": 28.53457,
+      "longitude": 77.28305
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:30:00Z",
+    "updated_at": "2026-01-03T05:30:00Z"
+  },
+  {
+    "delivery_id": "DEL082",
+    "request_id": "REQ082",
+    "centre_id": "C002",
+    "shelter_id": "S032",
+    "volunteer_id": "V082",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 13.0,
+      "duration_minutes": 85.0,
+      "geometry": [
+        {
+          "latitude": 28.59763,
+          "longitude": 77.047
+        },
+        {
+          "latitude": 28.70112,
+          "longitude": 77.19043
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:35:00Z"
+    },
+    "position": {
+      "latitude": 28.70112,
+      "longitude": 77.19043
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:35:00Z",
+    "updated_at": "2026-01-03T05:35:00Z"
+  },
+  {
+    "delivery_id": "DEL083",
+    "request_id": "REQ083",
+    "centre_id": "C003",
+    "shelter_id": "S033",
+    "volunteer_id": "V083",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 41.0,
+      "duration_minutes": 66.0,
+      "geometry": [
+        {
+          "latitude": 28.51848,
+          "longitude": 77.20292
+        },
+        {
+          "latitude": 28.60543,
+          "longitude": 76.98486
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:40:00Z"
+    },
+    "position": {
+      "latitude": 28.60543,
+      "longitude": 76.98486
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:40:00Z",
+    "updated_at": "2026-01-03T05:40:00Z"
+  },
+  {
+    "delivery_id": "DEL084",
+    "request_id": "REQ084",
+    "centre_id": "C004",
+    "shelter_id": "S034",
+    "volunteer_id": "V084",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 41.0,
+      "duration_minutes": 80.0,
+      "geometry": [
+        {
+          "latitude": 28.65548,
+          "longitude": 77.18572
+        },
+        {
+          "latitude": 28.73463,
+          "longitude": 77.0823
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:45:00Z"
+    },
+    "position": {
+      "latitude": 28.73463,
+      "longitude": 77.0823
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:45:00Z",
+    "updated_at": "2026-01-03T05:45:00Z"
+  },
+  {
+    "delivery_id": "DEL085",
+    "request_id": "REQ085",
+    "centre_id": "C005",
+    "shelter_id": "S035",
+    "volunteer_id": "V085",
+    "quantity": 7,
+    "received_quantity": 7,
+    "status": "delivered",
+    "route": {
+      "distance_km": 6.0,
+      "duration_minutes": 40.0,
+      "geometry": [
+        {
+          "latitude": 28.62469,
+          "longitude": 77.09248
+        },
+        {
+          "latitude": 28.5961,
+          "longitude": 77.05025
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:50:00Z"
+    },
+    "position": {
+      "latitude": 28.5961,
+      "longitude": 77.05025
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:50:00Z",
+    "updated_at": "2026-01-03T05:50:00Z"
+  },
+  {
+    "delivery_id": "DEL086",
+    "request_id": "REQ086",
+    "centre_id": "C006",
+    "shelter_id": "S036",
+    "volunteer_id": "V086",
+    "quantity": 14,
+    "received_quantity": 14,
+    "status": "delivered",
+    "route": {
+      "distance_km": 6.0,
+      "duration_minutes": 64.0,
+      "geometry": [
+        {
+          "latitude": 28.56948,
+          "longitude": 77.24267
+        },
+        {
+          "latitude": 28.5206,
+          "longitude": 77.20155
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T02:55:00Z"
+    },
+    "position": {
+      "latitude": 28.5206,
+      "longitude": 77.20155
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T04:55:00Z",
+    "updated_at": "2026-01-03T05:55:00Z"
+  },
+  {
+    "delivery_id": "DEL087",
+    "request_id": "REQ087",
+    "centre_id": "C007",
+    "shelter_id": "S037",
+    "volunteer_id": "V087",
+    "quantity": 10,
+    "received_quantity": 10,
+    "status": "delivered",
+    "route": {
+      "distance_km": 21.0,
+      "duration_minutes": 21.0,
+      "geometry": [
+        {
+          "latitude": 28.70253,
+          "longitude": 77.12997
+        },
+        {
+          "latitude": 28.65502,
+          "longitude": 77.18785
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:00:00Z"
+    },
+    "position": {
+      "latitude": 28.65502,
+      "longitude": 77.18785
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:00:00Z",
+    "updated_at": "2026-01-03T06:00:00Z"
+  },
+  {
+    "delivery_id": "DEL088",
+    "request_id": "REQ088",
+    "centre_id": "C008",
+    "shelter_id": "S038",
+    "volunteer_id": "V088",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 21.0,
+      "duration_minutes": 36.0,
+      "geometry": [
+        {
+          "latitude": 28.61416,
+          "longitude": 77.29473
+        },
+        {
+          "latitude": 28.62024,
+          "longitude": 77.09043
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:05:00Z"
+    },
+    "position": {
+      "latitude": 28.62024,
+      "longitude": 77.09043
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:05:00Z",
+    "updated_at": "2026-01-03T06:05:00Z"
+  },
+  {
+    "delivery_id": "DEL089",
+    "request_id": "REQ089",
+    "centre_id": "C009",
+    "shelter_id": "S039",
+    "volunteer_id": "V089",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 33.0,
+      "duration_minutes": 83.0,
+      "geometry": [
+        {
+          "latitude": 28.67366,
+          "longitude": 77.28697
+        },
+        {
+          "latitude": 28.56362,
+          "longitude": 77.24459
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:10:00Z"
+    },
+    "position": {
+      "latitude": 28.56362,
+      "longitude": 77.24459
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:10:00Z",
+    "updated_at": "2026-01-03T06:10:00Z"
+  },
+  {
+    "delivery_id": "DEL090",
+    "request_id": "REQ090",
+    "centre_id": "C010",
+    "shelter_id": "S040",
+    "volunteer_id": "V090",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 42.0,
+      "duration_minutes": 87.0,
+      "geometry": [
+        {
+          "latitude": 28.53163,
+          "longitude": 77.15321
+        },
+        {
+          "latitude": 28.69503,
+          "longitude": 77.13032
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:15:00Z"
+    },
+    "position": {
+      "latitude": 28.69503,
+      "longitude": 77.13032
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:15:00Z",
+    "updated_at": "2026-01-03T06:15:00Z"
+  },
+  {
+    "delivery_id": "DEL091",
+    "request_id": "REQ091",
+    "centre_id": "C011",
+    "shelter_id": "S041",
+    "volunteer_id": "V091",
+    "quantity": 13,
+    "received_quantity": 13,
+    "status": "delivered",
+    "route": {
+      "distance_km": 39.0,
+      "duration_minutes": 80.0,
+      "geometry": [
+        {
+          "latitude": 28.55057,
+          "longitude": 77.20738
+        },
+        {
+          "latitude": 28.60688,
+          "longitude": 77.30022
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:20:00Z"
+    },
+    "position": {
+      "latitude": 28.60688,
+      "longitude": 77.30022
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:20:00Z",
+    "updated_at": "2026-01-03T06:20:00Z"
+  },
+  {
+    "delivery_id": "DEL092",
+    "request_id": "REQ092",
+    "centre_id": "C012",
+    "shelter_id": "S042",
+    "volunteer_id": "V092",
+    "quantity": 11,
+    "received_quantity": 11,
+    "status": "delivered",
+    "route": {
+      "distance_km": 22.0,
+      "duration_minutes": 66.0,
+      "geometry": [
+        {
+          "latitude": 28.64904,
+          "longitude": 77.11708
+        },
+        {
+          "latitude": 28.66991,
+          "longitude": 77.28409
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:25:00Z"
+    },
+    "position": {
+      "latitude": 28.66991,
+      "longitude": 77.28409
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:25:00Z",
+    "updated_at": "2026-01-03T06:25:00Z"
+  },
+  {
+    "delivery_id": "DEL093",
+    "request_id": "REQ093",
+    "centre_id": "C013",
+    "shelter_id": "S043",
+    "volunteer_id": "V093",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 23.0,
+      "duration_minutes": 47.0,
+      "geometry": [
+        {
+          "latitude": 28.85118,
+          "longitude": 77.09556
+        },
+        {
+          "latitude": 28.52879,
+          "longitude": 77.14963
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:30:00Z"
+    },
+    "position": {
+      "latitude": 28.52879,
+      "longitude": 77.14963
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:30:00Z",
+    "updated_at": "2026-01-03T06:30:00Z"
+  },
+  {
+    "delivery_id": "DEL094",
+    "request_id": "REQ094",
+    "centre_id": "C014",
+    "shelter_id": "S044",
+    "volunteer_id": "V094",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 24.0,
+      "duration_minutes": 84.0,
+      "geometry": [
+        {
+          "latitude": 28.6758,
+          "longitude": 77.2215
+        },
+        {
+          "latitude": 28.5471,
+          "longitude": 77.21092
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:35:00Z"
+    },
+    "position": {
+      "latitude": 28.5471,
+      "longitude": 77.21092
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:35:00Z",
+    "updated_at": "2026-01-03T06:35:00Z"
+  },
+  {
+    "delivery_id": "DEL095",
+    "request_id": "REQ095",
+    "centre_id": "C015",
+    "shelter_id": "S045",
+    "volunteer_id": "V095",
+    "quantity": 8,
+    "received_quantity": 8,
+    "status": "delivered",
+    "route": {
+      "distance_km": 26.0,
+      "duration_minutes": 85.0,
+      "geometry": [
+        {
+          "latitude": 28.54183,
+          "longitude": 77.25896
+        },
+        {
+          "latitude": 28.64987,
+          "longitude": 77.12249
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:40:00Z"
+    },
+    "position": {
+      "latitude": 28.64987,
+      "longitude": 77.12249
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:40:00Z",
+    "updated_at": "2026-01-03T06:40:00Z"
+  },
+  {
+    "delivery_id": "DEL096",
+    "request_id": "REQ096",
+    "centre_id": "C016",
+    "shelter_id": "S046",
+    "volunteer_id": "V096",
+    "quantity": 7,
+    "received_quantity": 7,
+    "status": "delivered",
+    "route": {
+      "distance_km": 53.0,
+      "duration_minutes": 52.0,
+      "geometry": [
+        {
+          "latitude": 28.67232,
+          "longitude": 77.13709
+        },
+        {
+          "latitude": 28.85779,
+          "longitude": 77.09371
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:45:00Z"
+    },
+    "position": {
+      "latitude": 28.85779,
+      "longitude": 77.09371
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:45:00Z",
+    "updated_at": "2026-01-03T06:45:00Z"
+  },
+  {
+    "delivery_id": "DEL097",
+    "request_id": "REQ097",
+    "centre_id": "C017",
+    "shelter_id": "S047",
+    "volunteer_id": "V097",
+    "quantity": 12,
+    "received_quantity": 12,
+    "status": "delivered",
+    "route": {
+      "distance_km": 36.0,
+      "duration_minutes": 75.0,
+      "geometry": [
+        {
+          "latitude": 28.61956,
+          "longitude": 77.28854
+        },
+        {
+          "latitude": 28.67664,
+          "longitude": 77.22512
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:50:00Z"
+    },
+    "position": {
+      "latitude": 28.67664,
+      "longitude": 77.22512
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:50:00Z",
+    "updated_at": "2026-01-03T06:50:00Z"
+  },
+  {
+    "delivery_id": "DEL098",
+    "request_id": "REQ098",
+    "centre_id": "C018",
+    "shelter_id": "S048",
+    "volunteer_id": "V098",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 37.0,
+      "duration_minutes": 90.0,
+      "geometry": [
+        {
+          "latitude": 28.53995,
+          "longitude": 77.28794
+        },
+        {
+          "latitude": 28.54352,
+          "longitude": 77.25881
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T03:55:00Z"
+    },
+    "position": {
+      "latitude": 28.54352,
+      "longitude": 77.25881
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T05:55:00Z",
+    "updated_at": "2026-01-03T06:55:00Z"
+  },
+  {
+    "delivery_id": "DEL099",
+    "request_id": "REQ099",
+    "centre_id": "C019",
+    "shelter_id": "S049",
+    "volunteer_id": "V099",
+    "quantity": 6,
+    "received_quantity": 6,
+    "status": "delivered",
+    "route": {
+      "distance_km": 26.0,
+      "duration_minutes": 75.0,
+      "geometry": [
+        {
+          "latitude": 28.69896,
+          "longitude": 77.19266
+        },
+        {
+          "latitude": 28.66409,
+          "longitude": 77.13583
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T04:00:00Z"
+    },
+    "position": {
+      "latitude": 28.66409,
+      "longitude": 77.13583
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T06:00:00Z",
+    "updated_at": "2026-01-03T07:00:00Z"
+  },
+  {
+    "delivery_id": "DEL100",
+    "request_id": "REQ100",
+    "centre_id": "C020",
+    "shelter_id": "S050",
+    "volunteer_id": "V100",
+    "quantity": 11,
+    "received_quantity": 11,
+    "status": "delivered",
+    "route": {
+      "distance_km": 36.0,
+      "duration_minutes": 31.0,
+      "geometry": [
+        {
+          "latitude": 28.61363,
+          "longitude": 76.98929
+        },
+        {
+          "latitude": 28.61476,
+          "longitude": 77.294
+        }
+      ],
+      "source": "simulated",
+      "calculated_at": "2026-01-03T04:05:00Z"
+    },
+    "position": {
+      "latitude": 28.61476,
+      "longitude": 77.294
+    },
+    "tracking_mode": "simulated",
+    "reservation_expires_at": "2026-01-03T06:05:00Z",
+    "updated_at": "2026-01-03T07:05:00Z"
+  }
+]

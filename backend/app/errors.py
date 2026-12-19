@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException
 from starlette.responses import Response
 
 from .contracts.blanket_run import Error
+from .repositories import RuleViolation
 
 ERRORS = {
     400: ("INVALID_REQUEST", "Invalid request"),
@@ -29,9 +30,11 @@ ERROR_RESPONSES = {
 }
 
 
-def error_response(status: int, headers: dict[str, str] | None = None) -> JSONResponse:
+def error_response(
+    status: int, headers: dict[str, str] | None = None, *, detail: str | None = None,
+) -> JSONResponse:
     code, message = ERRORS.get(status, ("HTTP_ERROR", "Request failed"))
-    body = Error(code=code, message=message, request_id=str(uuid4()))
+    body = Error(code=code, message=detail or message, request_id=str(uuid4()))
     return JSONResponse(body.model_dump(), status_code=status, headers=headers)
 
 
@@ -46,6 +49,10 @@ class ApiCORS(CORSMiddleware):
 
 
 def register_errors(app: FastAPI) -> None:
+    @app.exception_handler(RuleViolation)
+    async def rule_error(request: Request, exc: RuleViolation) -> JSONResponse:
+        return error_response(exc.status, detail=str(exc))
+
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
         return error_response(exc.status_code, exc.headers)

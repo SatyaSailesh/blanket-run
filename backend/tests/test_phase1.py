@@ -16,7 +16,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from backend.app.config import FIXTURES, Settings
 from backend.app.contracts.blanket_run import Error
 from backend.app.dependencies import read_snapshot
-from backend.app.main import create_app
+from backend.app.factory import create_app
 from backend.app.repositories import LocalRepository
 from backend.app.security import AUDIENCE, ISSUER
 
@@ -29,7 +29,7 @@ ORIGIN = "http://localhost:5173"
 class PhaseOneTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.key = secrets.token_urlsafe(32)
-        self.app = create_app(Settings(local_jwt_secret=self.key))
+        self.app = create_app(Settings(local_jwt_secret=self.key), repository=LocalRepository())
         self.client = httpx.AsyncClient(
             transport=httpx.ASGITransport(app=self.app, raise_app_exceptions=False),
             base_url="http://localhost:8000/api/v1/",
@@ -125,7 +125,7 @@ class PhaseOneTests(unittest.IsolatedAsyncioTestCase):
     async def test_development_auth_is_disabled_outside_development_or_without_key(self):
         for settings in (Settings(app_env="production", local_jwt_secret=self.key), Settings()):
             client = httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=create_app(settings)),
+                transport=httpx.ASGITransport(app=create_app(settings, repository=LocalRepository())),
                 base_url="http://localhost:8000/api/v1/",
             )
             async with client:
