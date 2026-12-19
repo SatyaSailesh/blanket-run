@@ -9,18 +9,12 @@ from pathlib import Path
 from uuid import uuid4
 
 from .contracts.blanket_run import (
-    Application, Centre, ContractModel, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
+    Application, Centre, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
 )
 from .repositories import RuleViolation, Snapshot, T, Transaction
-from .rules import contact_key
+from .records import IDS, Reservation, contact, summary
 from .security import Principal
-from .seed_data import EmergencyCase, NeedRecord, Seed
-
-IDS = {
-    Centre: "centre_id", Shelter: "shelter_id", Volunteer: "volunteer_id",
-    Application: "application_id", Donation: "donation_id", ShelterRequest: "request_id",
-    Delivery: "delivery_id", NeedRecord: "need_id", EmergencyCase: "scenario_id",
-}
+from .seed_data import Seed
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS metadata (name TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -38,25 +32,6 @@ CREATE TABLE IF NOT EXISTS idempotency (
     PRIMARY KEY(subject, operation, key)
 );
 """
-
-
-def _contact(record: ContractModel, details: dict) -> str | None:
-    if isinstance(record, (Centre, Shelter, Volunteer)):
-        return contact_key(record.contact_number)
-    if isinstance(record, Application) and record.status == "pending_verification":
-        return contact_key(details["profile"]["contact_number"])
-    return None
-
-
-def _summary(record: ContractModel) -> dict:
-    # No addresses, document references, contacts, or coordinates in audit history.
-    fields = {
-        "status", "physical_stock", "available_blankets", "reserved_blankets",
-        "existing_blankets", "required_blankets", "committed_blankets", "unallocated_demand",
-        "quantity", "requested_quantity", "remaining_quantity", "capacity_blankets",
-        "centre_id", "shelter_id", "volunteer_id",
-    }
-    return record.model_dump(include=fields)
 
 
 class SQLiteTransaction:
@@ -91,9 +66,9 @@ class SQLiteTransaction:
         details = details or {}
         self.db.execute(
             "INSERT INTO records(kind,id,payload,private,contact) VALUES(?,?,?,?,?)",
-            (kind, identity, record.model_dump_json(), json.dumps(details), _contact(record, details)),
+            (kind, identity, record.model_dump_json(), json.dumps(details), contact(record, details)),
         )
-        self.changes.append({"kind": kind, "id": identity, "before": None, "after": _summary(record)})
+        self.changes.append({"kind": kind, "id": identity, "before": None, "after": summary(record)})
 
     def update(self, old: T, new: T, details: dict | None = None) -> None:
         kind = type(old).__name__
@@ -102,11 +77,22 @@ class SQLiteTransaction:
             details = self.details(type(old), identity)
         self.db.execute(
             "UPDATE records SET payload=?,private=?,contact=? WHERE kind=? AND id=?",
-            (new.model_dump_json(), json.dumps(details), _contact(new, details), kind, identity),
+            (new.model_dump_json(), json.dumps(details), contact(new, details), kind, identity),
         )
         self.changes.append({
-            "kind": kind, "id": identity, "before": _summary(old), "after": _summary(new),
+            "kind": kind, "id": identity, "before": summary(old), "after": summary(new),
         })
+
+    def replay(self, scope, fingerprint: str, model: type[T]) -> T | None:
+        row = self.db.execute(
+            "SELECT fingerprint,response FROM idempotency WHERE subject=? AND operation=? AND key=?",
+            scope,
+        ).fetchone()
+        if not row:
+            return None
+        if row["fingerprint"] != fingerprint:
+            raise RuleViolation(409, "Idempotency key was used for a different request")
+        return model.model_validate_json(row["response"])
 
     def audit(self, actor: Principal, operation: str) -> str:
         event_id = uuid4().hex
@@ -166,12 +152,28 @@ class SQLiteRepository:
             owners = tx.db.execute(
                 "SELECT id, json_extract(private,'$.owner') FROM records WHERE kind='Donation'"
             )
+            urgencies = tx.db.execute(
+                "SELECT id, json_extract(private,'$.urgency') FROM records WHERE kind='ShelterRequest'"
+            )
             return Snapshot(
+                urgencies={rid: urgency or "medium" for rid, urgency in urgencies},
                 centres=tx.list(Centre), shelters=tx.list(Shelter), volunteers=tx.list(Volunteer),
                 requests=tx.list(ShelterRequest), deliveries=tx.list(Delivery),
                 donations=tx.list(Donation), applications=tx.list(Application),
                 donor_subjects={identity: subject for identity, subject in owners},
             )
+
+    def read(self, model: type[T], identity: str) -> tuple[T, dict]:
+        with self._transaction() as tx:
+            return tx.get(model, identity), tx.details(model, identity)
+
+    def due(self, now: datetime) -> list[Reservation]:
+        with self._transaction() as tx:
+            return [r for r in tx.list(Reservation) if r.status == "active" and r.expires_at <= now]
+
+    def replay(self, actor, operation, key, fingerprint, model):
+        with self._transaction() as tx:
+            return tx.replay((actor.sub, operation, key), fingerprint, model)
 
     def execute(
         self, actor: Principal, operation: str, key: str, fingerprint: str,
@@ -179,14 +181,9 @@ class SQLiteRepository:
     ) -> T:
         with self._transaction(write=True) as tx:
             scope = (actor.sub, operation, key)
-            replay = tx.db.execute(
-                "SELECT fingerprint,response FROM idempotency WHERE subject=? AND operation=? AND key=?",
-                scope,
-            ).fetchone()
-            if replay:
-                if replay["fingerprint"] != fingerprint:
-                    raise RuleViolation(409, "Idempotency key was used for a different request")
-                return result_model.model_validate_json(replay["response"])
+            replay = tx.replay(scope, fingerprint, result_model)
+            if replay is not None:
+                return replay
 
             result = change(tx)
             event_id = tx.audit(actor, operation)

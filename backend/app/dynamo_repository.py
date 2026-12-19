@@ -1,0 +1,285 @@
+"""Boto3 low-level DynamoDB adapter for pre-existing, versioned tables.
+
+The caller injects the client. No configuration lookup, table creation, or network
+traffic occurs on import. Reads used to decide mutations are guarded at commit.
+"""
+
+import hashlib
+import json
+from datetime import datetime, timezone
+from decimal import Decimal
+from time import sleep
+from uuid import uuid4
+
+from boto3.dynamodb.types import TypeDeserializer, TypeSerializer
+from botocore.exceptions import BotoCoreError, ClientError
+
+from .contracts.blanket_run import (
+    AllocationPlan, Application, Centre, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
+)
+from .records import IDS, Reservation, contact, summary
+from .repositories import RuleViolation, Snapshot
+
+TABLES = {
+    Centre: "Centres", Shelter: "Shelters", Volunteer: "Volunteers",
+    Application: "Applications", Donation: "Donations", ShelterRequest: "Requests",
+    AllocationPlan: "Plans", Reservation: "Reservations", Delivery: "Deliveries",
+}
+KEYS = {TABLES[model]: IDS[model] for model in TABLES}
+KEYS.update(AuditEvents="event_id", Idempotency="key", UniqueContacts="key")
+
+_encode = TypeSerializer().serialize
+_decode = TypeDeserializer().deserialize
+
+
+def _item(values):
+    return {key: _encode(value) for key, value in values.items()}
+
+
+def _encode_record(record, details, version):
+    values = json.loads(record.model_dump_json(), parse_float=Decimal)
+    return _item(dict(values, version=version, private=json.dumps(details)))
+
+
+def _decode_record(model, item):
+    def number(value):
+        return int(value) if value == value.to_integral_value() else float(value)
+
+    values = {field: _decode(item[field]) for field in model.model_fields}
+    record = model.model_validate_json(json.dumps(values, default=number))
+    return record, json.loads(item["private"]["S"]), int(item["version"]["N"])
+
+
+def _scope_key(actor, operation, key):
+    return hashlib.sha256(json.dumps([actor.sub, operation, key]).encode()).hexdigest()
+
+
+class DynamoTransaction:
+    def __init__(self, repository):
+        self.repo = repository
+        self.reads = {}
+        self.writes = {}
+        self.contacts = {}
+        self.changes = []
+
+    def _load(self, model, identity):
+        key = model, identity
+        if key not in self.reads:
+            item = self.repo.lookup(TABLES[model], identity)
+            if not item:
+                raise RuleViolation(404, f"{model.__name__} not found")
+            self.reads[key] = _decode_record(model, item)
+        return self.reads[key]
+
+    def get(self, model, identity):
+        return self._load(model, identity)[0]
+
+    def details(self, model, identity):
+        return self._load(model, identity)[1].copy()
+
+    def list(self, model):
+        return [record for record, _, _ in self.repo.scan(model)]
+
+    def insert(self, record, details=None):
+        self._stage(None, record, details or {})
+
+    def update(self, old, new, details=None):
+        model = type(old)
+        identity = getattr(old, IDS[model])
+        current, private, _ = self._load(model, identity)
+        if current != old or getattr(new, IDS[model]) != identity:
+            raise RuleViolation(409, "Stale record")
+        self._stage(old, new, private if details is None else details)
+
+    def _stage(self, old, new, details):
+        model = type(new)
+        identity = getattr(new, IDS[model])
+        key = model, identity
+        if key in self.writes:
+            raise ValueError("Only one write per item is allowed")
+        previous = contact(old, self.reads[key][1]) if old else None
+        current = contact(new, details)
+        if previous != current:
+            # Application approval moves a single contact to its new owner.
+            if previous:
+                self.contacts[previous] = [identity, None]
+            if current:
+                self.contacts.setdefault(current, [None, None])[1] = identity
+        self.writes[key] = new, details
+        self.changes.append({
+            "kind": model.__name__, "id": identity, "before": summary(old) if old else None,
+            "after": summary(new),
+        })
+
+    def actions(self):
+        for (model, identity), (record, details) in self.writes.items():
+            key = model, identity
+            table = self.repo.table(TABLES[model])
+            if key not in self.reads:
+                yield self.repo.create(TABLES[model], _encode_record(record, details, 1))
+                continue
+            old, _, version = self.reads[key]
+            item = _encode_record(record, details, version + 1)
+            pk = {IDS[model]: item.pop(IDS[model])}
+            names = {"#version": "version"}
+            values = {":expected": _encode(version)}
+            predicates = ["#version = :expected"]
+            assignments = []
+            for i, (field, value) in enumerate(item.items()):
+                names[f"#f{i}"] = field
+                values[f":v{i}"] = value
+                assignments.append(f"#f{i} = :v{i}")
+            # Version covers every field. Also bind eligibility and counters to
+            # the exact values that passed the domain checks in this transaction.
+            guards = {
+                Centre: ("status", "available_blankets", "reserved_blankets", "physical_stock"),
+                Shelter: ("status", "unallocated_demand", "committed_blankets",
+                          "required_blankets", "existing_blankets"),
+                ShelterRequest: ("status", "remaining_quantity", "committed_quantity"),
+                Volunteer: ("status", "verification_status", "active_delivery_id", "capacity_blankets"),
+                Delivery: ("status", "volunteer_id"), Reservation: ("status",),
+            }
+            for i, field in enumerate(guards.get(model, ())):
+                names[f"#g{i}"] = field
+                values[f":g{i}"] = _encode(getattr(old, field))
+                predicates.append(f"#g{i} = :g{i}")
+            yield {"Update": {
+                "TableName": table, "Key": pk, "UpdateExpression": "SET " + ", ".join(assignments),
+                "ConditionExpression": " AND ".join(predicates),
+                "ExpressionAttributeNames": names, "ExpressionAttributeValues": values,
+            }}
+        for (model, identity), (_, _, version) in self.reads.items():
+            if (model, identity) not in self.writes:
+                yield {"ConditionCheck": {
+                    "TableName": self.repo.table(TABLES[model]), "Key": _item({IDS[model]: identity}),
+                    "ConditionExpression": "#v = :expected", "ExpressionAttributeNames": {"#v": "version"},
+                    "ExpressionAttributeValues": {":expected": _encode(version)},
+                }}
+        for contact_id, (old, new) in self.contacts.items():
+            if not old:
+                yield self.repo.create("UniqueContacts", _item({"key": contact_id, "owner": new}))
+            else:
+                condition = {
+                    "TableName": self.repo.table("UniqueContacts"),
+                    "ConditionExpression": "#owner = :old",
+                    "ExpressionAttributeNames": {"#owner": "owner"},
+                    "ExpressionAttributeValues": {":old": _encode(old)},
+                }
+                if new:
+                    yield {"Put": dict(condition, Item=_item({"key": contact_id, "owner": new}))}
+                else:
+                    yield {"Delete": dict(condition, Key=_item({"key": contact_id}))}
+
+
+class DynamoRepository:
+    def __init__(self, client, prefix: str):
+        if not prefix:
+            raise ValueError("An environment-specific table prefix is required")
+        self.client = client
+        self.prefix = prefix
+
+    def table(self, name):
+        return f"{self.prefix}-{name}"
+
+    def create(self, name, item):
+        return {"Put": {
+            "TableName": self.table(name), "Item": item,
+            "ConditionExpression": "attribute_not_exists(#pk)",
+            "ExpressionAttributeNames": {"#pk": KEYS[name]},
+        }}
+
+    def lookup(self, name, identity):
+        try:
+            return self.client.get_item(
+                TableName=self.table(name), Key=_item({KEYS[name]: identity}), ConsistentRead=True,
+            ).get("Item")
+        except (ClientError, BotoCoreError) as exc:
+            raise RuleViolation(503, "Storage read unavailable") from exc
+
+    def scan(self, model):
+        params = {"TableName": self.table(TABLES[model]), "ConsistentRead": True}
+        rows = []
+        try:
+            while True:
+                page = self.client.scan(**params)
+                rows.extend(_decode_record(model, item) for item in page["Items"])
+                if not page.get("LastEvaluatedKey"):
+                    return sorted(rows, key=lambda row: getattr(row[0], IDS[model]))
+                params["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+        except (ClientError, BotoCoreError) as exc:
+            raise RuleViolation(503, "Storage scan unavailable") from exc
+
+    def snapshot(self):
+        # Scans are advisory. Every reservation rereads its four authoritative
+        # items and conditionally commits the versions used in the checks.
+        tx = DynamoTransaction(self)
+        donations = self.scan(Donation)
+        requests = self.scan(ShelterRequest)
+        return Snapshot(
+            centres=tx.list(Centre), shelters=tx.list(Shelter), volunteers=tx.list(Volunteer),
+            deliveries=tx.list(Delivery), applications=tx.list(Application),
+            requests=[r for r, _, _ in requests], donations=[d for d, _, _ in donations],
+            donor_subjects={d.donation_id: p["owner"] for d, p, _ in donations},
+            urgencies={r.request_id: p["urgency"] for r, p, _ in requests},
+        )
+
+    def read(self, model, identity):
+        tx = DynamoTransaction(self)
+        return tx.get(model, identity), tx.details(model, identity)
+
+    def due(self, now):
+        return [r for r, _, _ in self.scan(Reservation) if r.status == "active" and r.expires_at <= now]
+
+    def replay(self, actor, operation, key, fingerprint, model):
+        item = self.lookup("Idempotency", _scope_key(actor, operation, key))
+        if item is None:
+            return None
+        if item["fingerprint"]["S"] != fingerprint:
+            raise RuleViolation(409, "Idempotency key was used for a different request")
+        return model.model_validate_json(item["response"]["S"])
+
+    def execute(self, actor, operation, key, fingerprint, result_model, change):
+        scope = actor, operation, key, fingerprint, result_model
+        for attempt in range(3):
+            previous = self.replay(*scope)
+            if previous is not None:
+                return previous
+            tx = DynamoTransaction(self)
+            try:
+                result = change(tx)
+            except RuleViolation:
+                # An overlapping same-key writer can commit between our reads.
+                replay = self.replay(*scope)
+                if replay is not None:
+                    return replay
+                raise
+            event = uuid4().hex
+            actions = list(tx.actions())
+            actions.append(self.create("AuditEvents", _item({
+                "event_id": event, "actor": actor.sub, "role": actor.role, "scope": actor.entity_id,
+                "operation": operation, "occurred_at": datetime.now(timezone.utc).isoformat(),
+                "changes": json.dumps(tx.changes),
+            })))
+            actions.append(self.create("Idempotency", _item({
+                "key": _scope_key(actor, operation, key), "fingerprint": fingerprint,
+                "response": result.model_dump_json(), "event_id": event,
+            })))
+            try:
+                self.client.transact_write_items(TransactItems=actions, ClientRequestToken=event)
+                return result
+            except ClientError as exc:
+                code = exc.response["Error"]["Code"]
+                reasons = {r.get("Code") for r in exc.response.get("CancellationReasons", [])}
+                if code not in {"TransactionCanceledException", "TransactionConflictException"} or (
+                    reasons - {"ConditionalCheckFailed", "TransactionConflict", "None", None}
+                ):
+                    raise RuleViolation(503, "Storage transaction unavailable") from exc
+                if attempt == 2:
+                    replay = self.replay(*scope)
+                    if replay is not None:
+                        return replay
+                    raise RuleViolation(409, "Concurrent change. Refresh or retry.") from exc
+                sleep(.01 * (2 ** attempt))
+            except BotoCoreError as exc:
+                # Ambiguous outcome. The same caller key can safely recover it.
+                raise RuleViolation(503, "Storage unavailable. Retry with the same key.") from exc

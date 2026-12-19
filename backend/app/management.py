@@ -15,6 +15,7 @@ from .contracts.blanket_run import (
 )
 from .dependencies import Data, User
 from .errors import ERROR_RESPONSES
+from .priority import assess
 from .repositories import T, WritableRepository
 from .security import Principal, Role
 from .services import Services
@@ -43,11 +44,13 @@ class Mutation:
     key: str
     path_params: dict
 
-    def run(self, body: ContractModel, model: type[T], change: Callable[[Services], T]) -> T:
+    def fingerprint(self, body: ContractModel) -> str:
         payload = [self.actor.role, self.actor.entity_id, self.path_params, body.model_dump(mode="json")]
-        fingerprint = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+        return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+    def run(self, body: ContractModel, model: type[T], change: Callable[[Services], T]) -> T:
         return self.repository.execute(
-            self.actor, self.operation, self.key, fingerprint, model,
+            self.actor, self.operation, self.key, self.fingerprint(body), model,
             lambda tx: change(Services(tx, self.actor)),
         )
 
@@ -120,10 +123,19 @@ def verify_donation(identity: Identity, body: DonationVerify, write: Write) -> D
 
 
 @router.get("/requests", operation_id="listRequests", **access("admin", "shelter"))
-def list_requests(user: User, data: Data) -> list[ShelterRequest]:
-    return [r for r in data.requests if user.role == "admin" or r.shelter_id == user.entity_id]
+def list_requests(user: User, data: Data, request: Request) -> list[ShelterRequest]:
+    engine = request.app.state.allocator
+    rows = [r for r in data.requests if user.role == "admin" or r.shelter_id == user.entity_id]
+    priorities = assess(data.shelters, rows, data.urgencies, engine.clock(), engine.settings.priority)
+    return [
+        r.model_copy(update={"priority": priorities[r.request_id]}) if r.request_id in priorities else r
+        for r in rows
+    ]
 
 
 @router.post("/requests", operation_id="createRequest", **access("admin", "shelter"))
-def create_request(body: RequestCreate, write: Write) -> ShelterRequest:
-    return write.run(body, ShelterRequest, lambda service: service.create_request(body))
+def create_request(body: RequestCreate, write: Write, request: Request) -> ShelterRequest:
+    engine = request.app.state.allocator
+    return write.run(body, ShelterRequest, lambda service: service.create_request(
+        body, engine.settings.priority, engine.clock(),
+    ))

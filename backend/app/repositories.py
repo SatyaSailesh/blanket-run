@@ -1,5 +1,6 @@
 import json
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Protocol, TypeVar, runtime_checkable
 
@@ -10,6 +11,7 @@ from .contracts.blanket_run import (
     Application, Centre, ContractModel, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
 )
 from .security import Principal
+from .records import Reservation
 
 T = TypeVar("T", bound=ContractModel)
 
@@ -23,7 +25,7 @@ class RuleViolation(Exception):
 
 
 class Snapshot(BaseModel):
-    """One consistent read of public records and the donor ownership index."""
+    """Advisory records for listings and planning. Check fresh rows at commit."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -35,6 +37,7 @@ class Snapshot(BaseModel):
     donations: tuple[Donation, ...] = ()
     applications: tuple[Application, ...] = ()
     donor_subjects: dict[str, str] = Field(default_factory=dict)
+    urgencies: dict[str, str] = Field(default_factory=dict)
 
 
 class Repository(Protocol):
@@ -51,6 +54,12 @@ class Transaction(Protocol):
 
 @runtime_checkable
 class WritableRepository(Repository, Protocol):
+    def read(self, model: type[T], identity: str) -> tuple[T, dict]: ...
+    def due(self, now: datetime) -> list[Reservation]: ...
+    def replay(
+        self, actor: Principal, operation: str, key: str, fingerprint: str, model: type[T],
+    ) -> T | None: ...
+
     def execute(
         self, actor: Principal, operation: str, key: str, fingerprint: str,
         result_model: type[T], change: Callable[[Transaction], T],

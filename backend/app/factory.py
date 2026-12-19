@@ -1,12 +1,18 @@
+from collections.abc import Callable
+from datetime import datetime, timezone
+
 from fastapi import FastAPI
 
 from backend.scripts.generate_dataset import generate
 
+from .allocation import Allocator
 from .api import VERSION, router
+from .dispatch_api import router as dispatch_router
 from .config import Settings
 from .errors import ApiCORS, register_errors
 from .management import router as management_router
 from .repositories import LocalRepository, Repository, WritableRepository
+from .routing import JourneyCache, RoutingProvider, SimulatedRouting
 from .security import IdentityProvider, LocalIdentityProvider
 from .sqlite_repository import SQLiteRepository
 
@@ -16,6 +22,8 @@ def create_app(
     *,
     repository: Repository | None = None,
     identity_provider: IdentityProvider | None = None,
+    routing_provider: RoutingProvider | None = None,
+    clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
 ) -> FastAPI:
     settings = settings or Settings.load()
     app = FastAPI(
@@ -47,5 +55,11 @@ def create_app(
     register_errors(app)
     app.include_router(router)
     if isinstance(repository, WritableRepository):
+        if routing_provider is None:
+            if settings.routing_mode != "simulated":
+                raise ValueError("Inject an authorized Amazon Location provider explicitly")
+            routing_provider = SimulatedRouting()
+        app.state.allocator = Allocator(settings, JourneyCache(routing_provider), clock)
         app.include_router(management_router)
+        app.include_router(dispatch_router)
     return app

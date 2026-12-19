@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from .contracts.blanket_run import Centre, Dashboard, Health, Shelter, Volunteer
 from .dashboard import build_dashboard
 from .dependencies import Data, User, require_admin
 from .errors import ERROR_RESPONSES
+from .priority import rank
 
 VERSION = "1.0.0"
 router = APIRouter(prefix="/api/v1", responses=ERROR_RESPONSES)
@@ -34,13 +35,19 @@ def list_centres(user: User, data: Data) -> list[Centre]:
 
 
 @router.get("/shelters", operation_id="listShelters", openapi_extra=AUTHENTICATED)
-def list_shelters(user: User, data: Data) -> list[Shelter]:
+def list_shelters(user: User, data: Data, request: Request) -> list[Shelter]:
     """Admins see all shelters. Shelter accounts see their own record."""
-    return [
+    rows = [
         shelter
         for shelter in data.shelters
         if user.role == "admin" or (user.role == "shelter" and user.entity_id == shelter.shelter_id)
     ]
+    engine = getattr(request.app.state, "allocator", None)
+    if engine is None:
+        return rows
+    ranked = rank(rows, data.requests, data.urgencies, engine.clock(), engine.settings.priority)
+    scored = {s.shelter_id: s for s in ranked}
+    return [scored.get(s.shelter_id, s) for s in rows]
 
 
 @router.get(

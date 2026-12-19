@@ -5,6 +5,8 @@ from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
 
+from .priority import PriorityPolicy
+
 BACKEND = Path(__file__).resolve().parents[1]
 FIXTURES = BACKEND.parent / "docs" / "mock-data" / "responses.json"
 
@@ -16,8 +18,16 @@ class Settings:
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
     local_jwt_secret: str = field(default="", repr=False)
     database_path: Path = BACKEND / ".local" / "blanket-run.sqlite3"
+    priority: PriorityPolicy = field(default_factory=PriorityPolicy)
+    plan_seconds: int = 300
+    reservation_seconds: int = 900
+    routing_mode: str = "simulated"
 
     def __post_init__(self) -> None:
+        if self.plan_seconds <= 0 or self.reservation_seconds <= 0:
+            raise ValueError("Plan and reservation lifetimes must be positive")
+        if self.routing_mode not in {"simulated", "amazon_location"}:
+            raise ValueError("Unsupported ROUTING_MODE")
         if self.data_mode != "synthetic":
             raise ValueError("The local backend supports only DATA_MODE=synthetic")
         for origin in self.cors_origins:
@@ -41,4 +51,8 @@ class Settings:
             cors_origins=tuple(origin.strip() for origin in origins.split(",")),
             local_jwt_secret=env.get("LOCAL_JWT_SECRET") or "",
             database_path=BACKEND / (env.get("LOCAL_DB_PATH") or ".local/blanket-run.sqlite3"),
+            priority=PriorityPolicy.model_validate_json(env.get("PRIORITY_POLICY") or "{}"),
+            plan_seconds=int(env.get("PLAN_SECONDS", "300")),
+            reservation_seconds=int(env.get("RESERVATION_SECONDS", "900")),
+            routing_mode=env.get("ROUTING_MODE", "simulated"),
         )
