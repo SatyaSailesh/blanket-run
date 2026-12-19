@@ -34,6 +34,7 @@ OPERATIONS = {
     "createCentre", "createShelter", "applyVolunteer", "reviewApplication",
     "listApplications", "updateAvailability", "createDonation", "verifyDonation",
     "listDonations", "createRequest", "listRequests",
+    "listPriorities", "planAllocation", "approveAllocation", "listDeliveries", "getDelivery",
 }
 
 
@@ -123,7 +124,7 @@ class PhaseTwoTests(unittest.IsolatedAsyncioTestCase):
     async def test_all_operations_match_openapi_and_post_replays(self):
         document = (await self.client.get("http://localhost/openapi.json")).json()
         seen = set()
-        application_id = donation_id = None
+        application_id = donation_id = plan_id = delivery_id = None
         for url, methods in document["paths"].items():
             path = url.removeprefix("/api/v1")
             for method, actual in methods.items():
@@ -152,22 +153,30 @@ class PhaseTwoTests(unittest.IsolatedAsyncioTestCase):
                         body["contact_number"] += "-NEW"
                     if op == "createRequest":
                         body["requested_quantity"] = 10
+                    if op == "planAllocation":
+                        body["request_id"] = "OPEN-S005"
+                    if op == "approveAllocation":
+                        body["plan_id"] = plan_id
                     payload = await self.post(target, body, key="each-operation")
                     self.assertEqual(await self.post(target, body, key="each-operation"), payload)
                     if op == "applyVolunteer":
                         application_id = payload["application_id"]
                     if op == "createDonation":
                         donation_id = payload["donation_id"]
+                    if op == "planAllocation":
+                        plan_id = payload["plan_id"]
+                    if op == "approveAllocation":
+                        delivery_id = payload["deliveries"][0]["delivery_id"]
                 else:
-                    payload = await self.get(path)
+                    payload = await self.get(path.replace("{id}", delivery_id or ""))
                 schema = expected["responses"]["200"]["content"]["application/json"]["schema"]
                 Draft202012Validator(
                     dict(schema, components=API["components"]), format_checker=FormatChecker(),
                 ).validate(payload)
         self.assertEqual(seen, OPERATIONS)
         events = self.rows("SELECT operation, actor, changes FROM audit WHERE operation != 'initialize'")
-        self.assertEqual(len(events), 8)
-        self.assertEqual(self.rows("SELECT count(*) FROM idempotency JOIN audit USING(event_id)"), [(8,)])
+        self.assertEqual(len(events), 11)  # ten POSTs and the atomic reservation child
+        self.assertEqual(self.rows("SELECT count(*) FROM idempotency JOIN audit USING(event_id)"), [(11,)])
         for _, actor, changes in events:
             self.assertEqual(actor, "demo-admin-local")
             self.assertTrue(json.loads(changes))
