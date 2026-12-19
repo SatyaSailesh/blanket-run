@@ -11,7 +11,7 @@ import httpx
 from .config import WeatherPolicy
 from .contracts.blanket_run import Coordinate, Shelter, Weather
 from .records import WeatherEntry
-from .repositories import RuleViolation, Transaction, WritableRepository
+from .repositories import read_view, RuleViolation, Transaction, WritableRepository
 from .rules import unavailable_weather
 from .security import Principal
 
@@ -129,7 +129,7 @@ def refresh_weather(repo: WritableRepository, provider: WeatherProvider, now: da
                     policy: WeatherPolicy, run_id: str) -> dict:
     counts = Counter()
     alerts = []
-    for shelter in repo.snapshot().shelters:
+    for shelter in read_view(repo, "refreshWeather").shelters:
         if shelter.status != "active":
             continue
         reading = _refresh_one(repo, provider, shelter, now, policy, run_id)

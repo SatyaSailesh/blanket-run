@@ -22,15 +22,16 @@ class Issued(ContractModel):
 
 def issue_demo_code(repo: WritableRepository, actor: Principal, delivery_id: str,
                     now: datetime, *, backup_id: str = "") -> str:
-    """For a trusted local operator only. Show the secret once, after commit."""
-    if actor.role != "admin":
-        raise RuleViolation(403, "Only a local administrator can issue a demo code")
+    """Private local recipient only. The API and scheduled jobs never call this."""
     purpose = "handover" if backup_id else "receipt"
     token = secrets.token_urlsafe(16)
     expires = now + VALID_FOR
 
     def issue(tx: Transaction) -> Issued:
         task = tx.get(Delivery, delivery_id)
+        recipient = ("volunteer", task.volunteer_id) if backup_id else ("shelter", task.shelter_id)
+        if (actor.role, actor.entity_id) != recipient:
+            raise RuleViolation(403, "Only the designated recipient can access a demo code")
         expected = "handover_pending" if backup_id else "in_transit"
         if task.status != expected or tx.details(Delivery, delivery_id).get("custodian") != task.volunteer_id:
             raise RuleViolation(409, "A code cannot be issued at this stage")

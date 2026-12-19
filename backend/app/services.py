@@ -79,14 +79,8 @@ class Services:
         if not all(re.fullmatch(r"DEMO-[A-Za-z0-9_-]+", ref) for ref in documents):
             raise RuleViolation(422, "Use fictional DEMO- document references only")
         volunteer_id = self.user.entity_id if self.user.role == "volunteer" else _id("V")
-        if self.user.role == "volunteer":
-            if any(v.volunteer_id == volunteer_id for v in self.tx.list(Volunteer)):
-                raise RuleViolation(409, "Volunteer already registered")
-            for pending in self.tx.list(Application):
-                if pending.status == "pending_verification":
-                    details = self.tx.details(Application, pending.application_id)
-                    if details["volunteer_id"] == volunteer_id:
-                        raise RuleViolation(409, "Application already pending")
+        if self.user.role == "volunteer" and self.tx.volunteer_registered_or_pending(volunteer_id):
+            raise RuleViolation(409, "Volunteer registered or application already pending")
         application = Application(application_id=_id("APP"), status="pending_verification")
         self.tx.insert(application, {
             "owner": self.user.sub, "volunteer_id": volunteer_id, "profile": body.model_dump(),

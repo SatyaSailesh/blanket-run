@@ -19,11 +19,14 @@ from backend.app.repositories import RuleViolation
 from backend.tests.reservation_cases import ReservationCases
 from backend.tests.lifecycle_cases import LifecycleCases, SHELTER
 from backend.tests.weather_cases import WeatherCases
+from backend.tests.integration_flow import DonationToReceipt
 from backend.app.contracts.blanket_run import Completion
 from backend.app.records import VerificationCode
+from backend.scripts.generate_dataset import generate
+from backend.scripts.import_seed import import_or_verify
 
 
-class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, unittest.TestCase):
+class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, DonationToReceipt, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         jar = Path(os.environ.get(
@@ -93,6 +96,37 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, un
         for name, expected in (("Reservations", 0), ("AuditEvents", 2), ("Idempotency", 2)):
             self.assertEqual(self.client.scan(TableName=self.repo.table(name))["Count"], expected)
         self.assertEqual(self.approve(plan, "rollback").deliveries[0].quantity, 30)
+
+    def test_import_interrupt_resume_reconcile_and_refuse_drift(self):
+        seed = generate()
+        original = self.client.transact_write_items
+        calls = 0
+
+        def stop(**kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 3:
+                raise TimeoutError()
+            return original(**kwargs)
+
+        with patch.object(self.client, "transact_write_items", side_effect=stop):
+            with self.assertRaises(TimeoutError):
+                import_or_verify(self.repo, seed, apply=True)
+        with self.assertRaises(ValueError):
+            import_or_verify(self.repo, seed)
+        result = import_or_verify(self.repo, seed, apply=True)
+        self.assertEqual(result["transactions_written"], 14)
+        self.assertEqual(result["rows"], 1270)
+        self.assertEqual(import_or_verify(self.repo, seed, apply=True)["transactions_written"], 0)
+        self.assertTrue(import_or_verify(self.repo, seed)["reconciled"])
+        data = self.repo.snapshot()
+        self.assertEqual(sum(c.available_blankets for c in data.centres), 5000)
+        self.assertEqual(sum(d.received_quantity for d in data.deliveries), 1000)
+        self.client.update_item(TableName=self.repo.table("Centres"), Key={"centre_id": {"S": "C001"}},
+                                UpdateExpression="SET physical_stock = :n",
+                                ExpressionAttributeValues={":n": {"N": "0"}})
+        with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
+            import_or_verify(self.repo, seed, apply=True)
 
     def test_rejected_completion_restores_code_and_custody(self):
         self.prepare()

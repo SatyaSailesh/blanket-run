@@ -170,3 +170,15 @@ class Seed(ContractModel):
             "delivered_blankets": sum(d.received_quantity for d in self.deliveries),
             "available_blankets": sum(c.available_blankets for c in self.centres),
         }
+
+    def storage_rows(self):
+        """One shared mapping from validated seed to public records and private metadata."""
+        for group in (self.centres, self.shelters, self.deliveries, self.needs, self.emergencies):
+            for row in group:
+                yield row, {}
+        for v in self.volunteers:
+            yield v, {"profile": self.profiles[v.volunteer_id].model_dump(mode="json")}
+        for d in self.donations:
+            yield d, {"owner": f"demo-donor-{d.donation_id}", "accepted_quantity": d.quantity}
+        for r in self.requests:
+            yield r, {"urgency": "medium", "reason": "Synthetic winter relief"}

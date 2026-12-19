@@ -6,7 +6,7 @@ from math import cos, radians
 from .contracts.blanket_run import Centre, Coordinate, Delivery, Route, Shelter, Volunteer
 from .matching import eligible, journey_inputs
 from .repositories import RuleViolation, Snapshot
-from .routing import RoutingProvider, distance
+from .routing import RouteBudgetExhausted, RoutingProvider, distance
 
 
 def progress(route: Route, position: Coordinate) -> float:
@@ -62,7 +62,12 @@ def find_backup(data: Snapshot, delivery: Delivery, routes: RoutingProvider,
     for index, v in enumerate(volunteers):
         if index >= 10 and best:
             break
-        route = routes.route(v, stop, shelter)
+        try:
+            route = routes.route(v, stop, shelter)
+        except RouteBudgetExhausted:
+            if not best:
+                raise
+            break
         if route is None:
             continue
         if not best or (route.duration_minutes, v.volunteer_id) < (best.route.duration_minutes, best.volunteer_id):

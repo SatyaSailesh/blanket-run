@@ -60,6 +60,13 @@ class SQLiteTransaction:
         )
         return [model.model_validate_json(row["payload"]) for row in rows]
 
+    def volunteer_registered_or_pending(self, volunteer_id: str) -> bool:
+        return self.db.execute("""
+            SELECT 1 FROM records WHERE (kind='Volunteer' AND id=?)
+            OR (kind='Application' AND json_extract(payload,'$.status')='pending_verification'
+                AND json_extract(private,'$.volunteer_id')=?) LIMIT 1
+        """, (volunteer_id, volunteer_id)).fetchone() is not None
+
     def insert(self, record: T, details: dict | None = None) -> None:
         kind = type(record).__name__
         identity = getattr(record, IDS[type(record)])
@@ -135,15 +142,8 @@ class SQLiteRepository:
             if tx.db.execute("SELECT 1 FROM metadata WHERE name='seed'").fetchone():
                 return False
             seed = seed_factory()
-            for record in [*seed.centres, *seed.shelters, *seed.deliveries,
-                           *seed.needs, *seed.emergencies]:
-                tx.insert(record)
-            for v in seed.volunteers:
-                tx.insert(v, {"profile": seed.profiles[v.volunteer_id].model_dump()})
-            for d in seed.donations:
-                tx.insert(d, {"owner": f"demo-donor-{d.donation_id}", "accepted_quantity": d.quantity})
-            for r in seed.requests:
-                tx.insert(r, {"urgency": "medium", "reason": "Synthetic winter relief"})
+            for record, private in seed.storage_rows():
+                tx.insert(record, private)
             tx.audit(Principal(sub="synthetic-seed", role="admin"), "initialize")
             tx.db.execute("INSERT INTO metadata VALUES('seed',?)", (json.dumps(seed.summary()),))
             return True

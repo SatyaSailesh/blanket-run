@@ -10,7 +10,7 @@ from .contracts.blanket_run import (
 from .management import Mutation
 from .records import Reservation
 from .recovery import Backup, find_backup, progress, validate_backup
-from .repositories import RuleViolation, Transaction
+from .repositories import read_view, RuleViolation, Transaction
 from .reservations import release_stock
 from .routing import RoutingProvider
 from .rules import demand
@@ -190,7 +190,7 @@ def execute_delivery(write: Mutation, identity: str, body: ContractModel | None,
             meeting = planned_for.position if handover else (
                 body.position if planned_for.status == "in_transit" else None
             )
-            data = repo.snapshot()
+            data = read_view(repo, "recovery")
             try:
                 backup = find_backup(data, planned_for, routes, meeting,
                                      body.backup_volunteer_id if handover else None)

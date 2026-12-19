@@ -85,14 +85,14 @@ class LifecycleAPI(unittest.IsolatedAsyncioTestCase):
         pending = await self.call(self.base + "emergency", DRIVER, REPORT.model_dump())
         self.assertEqual(pending["status"], "handover_pending")
         self.assertEqual((await self.call("dashboard"))["emergency_requests"], 1)
-        code = issue_demo_code(self.repo, ACTOR, self.identity, self.now, backup_id="V1")
+        code = issue_demo_code(self.repo, DRIVER, self.identity, self.now, backup_id="V1")
         body = {"backup_volunteer_id": "V1", "quantity": 30, "confirmation_code": code}
         task = await self.call(self.base + "handover", ACTOR, body, key="handover")
         self.assertEqual(await self.call(self.base + "handover", ACTOR, body, key="handover"), task)
         self.assertEqual(task["volunteer_id"], "V1")
         await self.call(self.base[:-1], DRIVER, status=403)
         self.assertEqual(await self.call(self.base[:-1], actor("volunteer", "V1")), task)
-        code = issue_demo_code(self.repo, ACTOR, self.identity, self.now)
+        code = issue_demo_code(self.repo, SHELTER, self.identity, self.now)
         self.assertNotIn(code, str(await self.call("map")))
         self.assertNotIn(code, str(await self.call("deliveries", SHELTER)))
         receipt = {"received_quantity": 30, "confirmation_code": code}

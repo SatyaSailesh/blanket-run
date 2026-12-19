@@ -91,5 +91,5 @@ def summary(record: ContractModel) -> dict:
 def audit_details(details: dict) -> dict:
     return {k: details[k] for k in (
         "custodian", "reservation_id", "emergency_reason", "suggested_backup",
-        "progress_percent", "cancellation_reason", "forecast_alert",
+        "progress_percent", "forecast_alert",
     ) if k in details}

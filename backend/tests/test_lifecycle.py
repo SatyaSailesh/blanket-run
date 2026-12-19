@@ -10,9 +10,10 @@ from backend.app.records import VerificationCode
 from backend.app.sqlite_repository import SQLiteRepository
 from backend.tests.lifecycle_cases import DRIVER, LifecycleCases, SHELTER
 from backend.tests.reservation_cases import ReservationCases
+from backend.tests.integration_flow import DonationToReceipt
 
 
-class SQLiteLifecycle(LifecycleCases, unittest.TestCase):
+class SQLiteLifecycle(LifecycleCases, DonationToReceipt, unittest.TestCase):
     load = ReservationCases.load
     plan = ReservationCases.plan
     approve = ReservationCases.approve

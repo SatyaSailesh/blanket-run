@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from .repositories import Repository, Snapshot
+from .repositories import read_view, Repository, Snapshot
 from .security import IdentityProvider, Principal
 from .weather import as_of
 
@@ -33,7 +33,7 @@ def require_admin(user: User) -> None:
 def read_snapshot(request: Request) -> Snapshot:
     repository: Repository = request.app.state.repository
     try:
-        data = repository.snapshot()
+        data = read_view(repository, request.scope["route"].operation_id)
         engine = getattr(request.app.state, "allocator", None)
         if engine is None:
             return data

@@ -1,13 +1,13 @@
-"""Print one local development code to the trusted operator, never to an API client."""
+"""Show one demo code privately to its authenticated recipient."""
 
 import argparse
+import getpass
 import sys
 from datetime import datetime, timezone
 
 from backend.app.config import Settings
-from backend.app.contracts.blanket_run import Delivery
 from backend.app.repositories import RuleViolation
-from backend.app.security import Principal
+from backend.app.security import LocalIdentityProvider
 from backend.app.sqlite_repository import SQLiteRepository
 from backend.app.verification import issue_demo_code
 
@@ -20,14 +20,17 @@ def main():
     settings = Settings.load()
     if settings.app_env != "development" or not settings.database_path.is_file():
         raise SystemExit("Requires an initialized local development database.")
+    if not all(stream.isatty() for stream in (sys.stdin, sys.stdout, sys.stderr)):
+        raise SystemExit("Use a private interactive terminal without redirection.")
+    actor = LocalIdentityProvider.from_settings(settings).authenticate(
+        getpass.getpass("Recipient development JWT (hidden): ").strip()
+    )
+    if actor is None:
+        raise SystemExit("Recipient authentication failed.")
     repository = SQLiteRepository(settings.database_path)
     try:
-        task, private = repository.read(Delivery, args.delivery_id)
-        if task.status == "handover_pending" and not args.backup_id:
-            suggestion = private.get("suggested_backup") or "none"
-            raise SystemExit(f"Check the physical handover and supply --backup-id. Suggested backup: {suggestion}")
-        token = issue_demo_code(repository, Principal(role="admin", sub="local-demo-operator"),
-                                task.delivery_id, datetime.now(timezone.utc), backup_id=args.backup_id or "")
+        token = issue_demo_code(repository, actor, args.delivery_id,
+                                datetime.now(timezone.utc), backup_id=args.backup_id or "")
     except RuleViolation as exc:
         raise SystemExit(str(exc)) from exc
     print("Development only. Valid for five minutes. Do not share or log.", file=sys.stderr)

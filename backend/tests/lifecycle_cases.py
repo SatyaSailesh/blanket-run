@@ -58,7 +58,8 @@ class LifecycleCases:
         return self.act("confirmPickup", CENTRE, Pickup(quantity=30), "pickup")
 
     def issue(self, backup=""):
-        return issue_demo_code(self.repo, ACTOR, self.identity, self.now, backup_id=backup)
+        return issue_demo_code(self.repo, DRIVER if backup else SHELTER, self.identity, self.now,
+                               backup_id=backup)
 
     def conservation(self, expected):
         data = self.repo.snapshot()

@@ -1,4 +1,10 @@
-# Blanket Run backend · Phase 4
+# Blanket Run backend · Phase 5A
+
+The [integration review and measured benchmark](READINESS.md) summarize the
+local results and limitations. The [AWS deployment runbook](DEPLOYMENT.md)
+covers the offline plan, packaging, import, required permissions, validation
+and cleanup. The [three proposed extensions](CONTRACT_PROPOSALS.md) await
+team approval. All 31 existing v1 operations retain their original schemas.
 
 FastAPI serves the frozen v1 API using **synthetic** data and local SQLite.
 Run the commands in PowerShell from the repository root with Python 3.12.
@@ -300,9 +306,13 @@ facility checkpoints use `simulated`. Position updates never confirm receipt.
 
 ### Development verification codes
 
-Use a trusted local terminal on the same initialized development database.
-Replace the example IDs with those from the API. Each command displays a
-fresh code once. Keep it out of logs, URLs, source files and screenshots.
+Use a private interactive terminal on the same initialized development
+database. Redirected input and output are rejected. Replace the example IDs
+with those from the API. At the hidden prompt, enter only the local JWT for
+the designated recipient. For handover that is the current physical
+custodian. For receipt it is the destination shelter. An administrator cannot
+retrieve the code. Each command displays a fresh code once. Keep tokens and
+codes out of terminal recordings, logs, URLs, source files and screenshots.
 
 ```powershell
 $python = ".\backend\.venv\Scripts\python.exe"
@@ -310,8 +320,8 @@ $python = ".\backend\.venv\Scripts\python.exe"
 & $python -m backend.scripts.issue_demo_code DEL-example
 ```
 
-Run the first command only while a handover is pending. Omit `--backup-id`
-in that state to see the stored suggestion without issuing a code. Pass the
+Run the first command only while a handover is pending. The administrator
+must select an available backup with sufficient capacity. Pass the
 selected `backup_volunteer_id`, `quantity` and `confirmation_code` to
 `handover` as admin. Run the second command while in transit to generate a
 separate receipt code for `complete`. A normal journey needs only the receipt.
@@ -323,7 +333,9 @@ Each wrong attempt commits once per key. Correcting the code requires a new
 key. Successful verification, custody or receipt changes, audit and replay
 commit together. No codes are exposed by list or detail APIs.
 
-There is no public issuance operation. The proposed coordinated extension is
+There is no deployed private delivery channel or public issuance operation.
+Local development credentials demonstrate the workflow on trusted machines.
+The proposed coordinated extension is
 `POST /api/v1/deliveries/{id}/verification-codes` with scoped authorization,
 purpose, optional backup ID, idempotency and out-of-band code delivery.
 Only expiry metadata should return to the client. The proposal and any public
@@ -357,12 +369,10 @@ On failure, older forecasts remain visibly `cached` and `stale` within the
 maximum age. Missing or over-age forecasts become `unavailable` and use the
 neutral priority factor. The API also checks age on read if a job was missed.
 
-For future EventBridge invocation, construct
-`ScheduledJobs(repository, OpenMeteo(client), settings.weather)` from
-[app/jobs.py](app/jobs.py) and bind `expiry(event, context)` and
-`weather(event, context)` separately. Pass a stable event `id` on weather
-retries. Each shelter refresh has a durable replay result. Expiry keys use
-reservation IDs. Deployment wrappers, schedules and alerts remain external.
+The [Lambda entry points](app/aws_runtime.py) expose `expiry_handler` and
+`weather_handler` separately. Pass a stable event `id` on weather retries.
+Each shelter refresh has a durable replay result. Expiry keys use reservation
+IDs. The [runbook](DEPLOYMENT.md) covers schedule inputs and alerting.
 
 ## Impact definitions
 
@@ -379,7 +389,10 @@ reservation IDs. Deployment wrappers, schedules and alerts remain external.
 
 ## DynamoDB and AWS integration boundary
 
-The default development server uses SQLite. The [DynamoDB adapter](app/dynamo_repository.py)
+The default development server uses SQLite. Production Lambda uses a signed
+Cognito access token and an approved Users binding. It rejects local
+authentication settings and accepts only synthetic table prefixes.
+The [DynamoDB adapter](app/dynamo_repository.py)
 accepts an injected low-level Boto3 client and an environment-specific prefix.
 `KEYS` lists the required string partition keys for existing `{prefix}-{table}`
 tables. Domain items use native fields, a monotonic `version` and a `private`
@@ -416,6 +429,10 @@ Phase 4 exercises the full HTTP lifecycle, recovery, code expiry and retries,
 concurrent claim, completion and pickup versus expiry, analytics, rollback
 and mocked weather responses. The emulator repeats the core lifecycle and
 weather cases with actual conditional transactions against DynamoDB Local.
+Phase 5A adds signed access-token tests with ephemeral keys, a mocked Lambda
+proxy, checks for all wire schemas and methods, the policy benchmark, and
+an empty-store HTTP workflow starting at a donation. DynamoDB Local also
+checks interrupted import, safe resumption and reconciliation.
 Run the separate emulator suite with Java on PATH and the unpacked
 [DynamoDB Local distribution](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html)
 under `backend/.local/dynamodb-local/` or set `DYNAMODB_LOCAL_JAR` to the JAR path.

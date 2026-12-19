@@ -1,4 +1,5 @@
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -10,6 +11,10 @@ from .priority import PriorityPolicy
 
 BACKEND = Path(__file__).resolve().parents[1]
 FIXTURES = BACKEND.parent / "docs" / "mock-data" / "responses.json"
+
+
+def synthetic_prefix(value: str) -> bool:
+    return len(value) <= 61 and re.fullmatch(r"[a-z][a-z0-9-]+-synthetic", value) is not None
 
 
 class WeatherPolicy(BaseModel):
@@ -50,18 +55,21 @@ class Settings:
             raise ValueError("The local backend supports only DATA_MODE=synthetic")
         for origin in self.cors_origins:
             url = urlsplit(origin)
+            # Accessing port also rejects malformed and out-of-range values.
+            port = url.port
             if (
                 url.scheme not in {"http", "https"}
                 or not url.hostname
                 or url.username is not None
                 or "*" in origin
+                or port == 0 or any(c.isspace() for c in origin) or "\\" in origin
                 or origin != f"{url.scheme}://{url.netloc}"
             ):
                 raise ValueError("CORS_ORIGINS must contain exact HTTP(S) origins")
 
     @classmethod
-    def load(cls, env_file: Path = BACKEND / ".env") -> "Settings":
-        env = {**dotenv_values(env_file), **os.environ}
+    def load(cls, env_file: Path | None = BACKEND / ".env") -> "Settings":
+        env = {**(dotenv_values(env_file) if env_file else {}), **os.environ}
         origins = env.get("CORS_ORIGINS", "http://localhost:5173") or ""
         return cls(
             app_env=env.get("APP_ENV", "development"),

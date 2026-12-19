@@ -3,7 +3,7 @@
 from .contracts.blanket_run import AllocationCandidate, Centre, Shelter, ShelterRequest, Volunteer
 from .priority import OPEN
 from .repositories import RuleViolation, Snapshot
-from .routing import RoutingProvider, distance
+from .routing import RouteBudgetExhausted, RoutingProvider, distance
 from .rules import demand
 
 
@@ -53,7 +53,12 @@ def _choose(centres, volunteers, shelter, stock, limit, routes):
                 qty = min(limit, stock[c.centre_id], v.capacity_blankets)
                 if best and qty < -best[0]:
                     continue
-                route = routes.route(v, c, shelter)
+                try:
+                    route = routes.route(v, c, shelter)
+                except RouteBudgetExhausted:
+                    if best is None:
+                        raise
+                    return _candidate(best, shelter)
                 if route is not None:
                     choice = (-qty, route.duration_minutes / qty, *pair, route, c, v)
                     if not best or choice[:4] < best[:4]:
@@ -62,6 +67,10 @@ def _choose(centres, volunteers, shelter, stock, limit, routes):
             break
     if not best:
         return None
+    return _candidate(best, shelter)
+
+
+def _candidate(best, shelter):
     negative, _, cid, vid, route, centre, volunteer = best
     candidate = AllocationCandidate(
         centre_id=cid, shelter_id=shelter.shelter_id, volunteer_id=vid,
@@ -70,7 +79,8 @@ def _choose(centres, volunteers, shelter, stock, limit, routes):
     return candidate, journey_inputs(volunteer, centre, shelter)
 
 
-def propose(data: Snapshot, request_id: str, routes: RoutingProvider, budget: int | None = None):
+def propose(data: Snapshot, request_id: str, routes: RoutingProvider, budget: int | None = None,
+            *, choose=_choose):
     request = next((r for r in data.requests if r.request_id == request_id), None)
     if request is None:
         raise RuleViolation(404, "Request not found")
@@ -88,7 +98,13 @@ def propose(data: Snapshot, request_id: str, routes: RoutingProvider, budget: in
     stock = {c.centre_id: c.available_blankets for c in centres}
     tasks = []
     while left and centres and volunteers:
-        choice = _choose(centres, volunteers, shelter, stock, left, routes)
+        try:
+            choice = choose(centres, volunteers, shelter, stock, left, routes)
+        except RouteBudgetExhausted:
+            # Retain verified journeys in a partial preview. Never invent the next leg.
+            if not tasks:
+                raise
+            break
         if not choice:
             break
         tasks.append(choice)
