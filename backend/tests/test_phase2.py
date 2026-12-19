@@ -29,12 +29,17 @@ CENTRE = ("centre", "C001")
 SHELTER = ("shelter", "S001")
 DONOR = ("donor", "D1")
 VOLUNTEER = ("volunteer", "V001")
+LIFECYCLE = {
+    "claimDelivery", "startPickupJourney", "confirmPickup", "updateLocation",
+    "completeDelivery", "reportEmergency", "confirmHandover", "cancelDelivery",
+}
 OPERATIONS = {
     "health", "dashboard", "listCentres", "listShelters", "listVolunteers",
     "createCentre", "createShelter", "applyVolunteer", "reviewApplication",
     "listApplications", "updateAvailability", "createDonation", "verifyDonation",
     "listDonations", "createRequest", "listRequests",
     "listPriorities", "planAllocation", "approveAllocation", "listDeliveries", "getDelivery",
+    "getMap", "analytics", *LIFECYCLE,
 }
 
 
@@ -144,7 +149,11 @@ class PhaseTwoTests(unittest.IsolatedAsyncioTestCase):
                     for param in params:
                         param["schema"].pop("title", None)
                     self.assertEqual(params, expected["parameters"])
-                    self.assertEqual(actual["requestBody"], expected["requestBody"])
+                    self.assertEqual(actual.get("requestBody"), expected.get("requestBody"))
+                    if op in LIFECYCLE:
+                        # These require a sequence of actors, codes and states.
+                        # The HTTP workflow in test_lifecycle_api exercises their responses.
+                        continue
                     ids = {"reviewApplication": application_id, "verifyDonation": donation_id,
                            "updateAvailability": "V001"}
                     target = path.replace("{id}", ids.get(op) or "")
@@ -195,12 +204,14 @@ class PhaseTwoTests(unittest.IsolatedAsyncioTestCase):
                 for actor in [None, *denied]:
                     status = 403 if actor else 401
                     if method == "post":
-                        await self.post(url, example(op), actor, status)
+                        await self.post(url, example(op) if "requestBody" in operation else None, actor, status)
                     else:
                         await self.get(url, actor, status)
                 if method == "post":
                     for key in (None, "", "   ", "x" * 129):
-                        response = await self.client.post(url, json=example(op), headers=self.headers(ADMIN, key))
+                        permitted = next(a for a in actors if a[0] in roles or "authenticated" in roles)
+                        body = example(op) if "requestBody" in operation else None
+                        response = await self.client.post(url, json=body, headers=self.headers(permitted, key))
                         self.check(response, 422)
         self.assertEqual(self.rows("SELECT count(*) FROM idempotency"), [(0,)])
 

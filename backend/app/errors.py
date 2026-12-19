@@ -1,6 +1,9 @@
 from uuid import uuid4
 
+import logging
+
 from fastapi import FastAPI, Request
+from starlette.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -51,6 +54,14 @@ class ApiCORS(CORSMiddleware):
 def register_errors(app: FastAPI) -> None:
     @app.exception_handler(RuleViolation)
     async def rule_error(request: Request, exc: RuleViolation) -> JSONResponse:
+        actor = getattr(request.state, "mutation_actor", None)
+        if exc.status == 409 and actor:
+            # This is a rejected HTTP attempt, outside the rolled-back transaction.
+            try:
+                await run_in_threadpool(request.app.state.repository.record_conflict,
+                                        actor, request.scope["route"].operation_id)
+            except RuleViolation:
+                logging.getLogger(__name__).warning("Could not record rejected operation")
         return error_response(exc.status, detail=str(exc))
 
     @app.exception_handler(HTTPException)

@@ -12,7 +12,7 @@ from .contracts.blanket_run import (
     Application, Centre, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
 )
 from .repositories import RuleViolation, Snapshot, T, Transaction
-from .records import IDS, Reservation, contact, summary
+from .records import IDS, Reservation, audit_details, contact, summary
 from .security import Principal
 from .seed_data import Seed
 
@@ -80,7 +80,8 @@ class SQLiteTransaction:
             (new.model_dump_json(), json.dumps(details), contact(new, details), kind, identity),
         )
         self.changes.append({
-            "kind": kind, "id": identity, "before": summary(old), "after": summary(new),
+            "kind": kind, "id": identity, "before": summary(old),
+            "after": summary(new) | audit_details(details),
         })
 
     def replay(self, scope, fingerprint: str, model: type[T]) -> T | None:
@@ -166,6 +167,15 @@ class SQLiteRepository:
     def read(self, model: type[T], identity: str) -> tuple[T, dict]:
         with self._transaction() as tx:
             return tx.get(model, identity), tx.details(model, identity)
+
+    def record_conflict(self, actor: Principal, operation: str) -> None:
+        with self._transaction(write=True) as tx:
+            tx.changes.append({"rejected_operation": operation})
+            tx.audit(actor, "blockedConflict")
+
+    def count_conflicts(self) -> int:
+        with self._transaction() as tx:
+            return tx.db.execute("SELECT count(*) FROM audit WHERE operation='blockedConflict'").fetchone()[0]
 
     def due(self, now: datetime) -> list[Reservation]:
         with self._transaction() as tx:

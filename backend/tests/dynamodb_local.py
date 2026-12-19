@@ -17,9 +17,13 @@ from backend.app.config import BACKEND
 from backend.app.dynamo_repository import DynamoRepository, KEYS
 from backend.app.repositories import RuleViolation
 from backend.tests.reservation_cases import ReservationCases
+from backend.tests.lifecycle_cases import LifecycleCases, SHELTER
+from backend.tests.weather_cases import WeatherCases
+from backend.app.contracts.blanket_run import Completion
+from backend.app.records import VerificationCode
 
 
-class LocalDynamoReservations(ReservationCases, unittest.TestCase):
+class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         jar = Path(os.environ.get(
@@ -89,3 +93,25 @@ class LocalDynamoReservations(ReservationCases, unittest.TestCase):
         for name, expected in (("Reservations", 0), ("AuditEvents", 2), ("Idempotency", 2)):
             self.assertEqual(self.client.scan(TableName=self.repo.table(name))["Count"], expected)
         self.assertEqual(self.approve(plan, "rollback").deliveries[0].quantity, 30)
+
+    def test_rejected_completion_restores_code_and_custody(self):
+        self.prepare()
+        self.collect()
+        body = Completion(received_quantity=30, confirmation_code=self.issue())
+        original = self.client.transact_write_items
+
+        def reject(**kwargs):
+            for item in kwargs["TransactItems"]:
+                action = item.get("Update", {})
+                if action.get("TableName") == self.repo.table("Deliveries"):
+                    action["ExpressionAttributeValues"][":expected"] = {"N": "9999"}
+            return original(**kwargs)
+
+        with patch.object(self.client, "transact_write_items", side_effect=reject):
+            self.reject(409, "completeDelivery", SHELTER, body, "retry")
+        self.assertFalse(self.repo.read(VerificationCode, self.identity)[0].used)
+        self.conservation((70, 0, 30, 0))
+        self.act("completeDelivery", SHELTER, body, "retry")
+        self.conservation((70, 0, 0, 30))
+        self.repo.record_conflict(SHELTER, "completeDelivery")
+        self.assertEqual(self.repo.count_conflicts(), 1)

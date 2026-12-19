@@ -9,6 +9,7 @@ from .allocation import Allocator
 from .api import VERSION, router
 from .dispatch_api import router as dispatch_router
 from .config import Settings
+from .delivery_api import router as delivery_router
 from .errors import ApiCORS, register_errors
 from .management import router as management_router
 from .repositories import LocalRepository, Repository, WritableRepository
@@ -62,4 +63,5 @@ def create_app(
         app.state.allocator = Allocator(settings, JourneyCache(routing_provider), clock)
         app.include_router(management_router)
         app.include_router(dispatch_router)
+        app.include_router(delivery_router)
     return app

@@ -1,4 +1,4 @@
-# Blanket Run backend · Phase 3
+# Blanket Run backend · Phase 4
 
 FastAPI serves the frozen v1 API using **synthetic** data and local SQLite.
 Run the commands in PowerShell from the repository root with Python 3.12.
@@ -91,6 +91,8 @@ Keep tokens local and never put the signing key in frontend configuration.
 | `/priorities` | Admins see ranked shelters with open demand. Shelter accounts see their own eligible row |
 | `/deliveries` | Admins see all tasks. Centres, volunteers and shelters see their own tasks |
 | `/deliveries/{id}` | Same scope as the delivery list. An unrelated account gets 403 |
+| `/map` | Admin sees facilities, volunteers and active deliveries with positions and routes |
+| `/analytics` | Admin sees impact calculated from requests, confirmed deliveries and conflicts |
 
 | POST path | Access and effect |
 | --- | --- |
@@ -242,8 +244,138 @@ the same `LOCAL_DB_PATH` regularly to release due pre-pickup reservations.
 No background timer runs inside FastAPI. Until the sweep runs, expired holds
 still occupy resources. The job atomically restores availability and both demand
 counters, frees the assigned volunteer and expires the delivery. It skips tasks
-already in transit. Claim, pickup, handover and receipt workflows remain outside
-Phase 3.
+already in transit. An expired deadline blocks claim, start and pickup even
+before the sweep runs.
+
+## Delivery lifecycle
+
+The writable app implements all 31 operations in the frozen v1 contract.
+Use the delivery ID from the approval response above. Each action below is a
+POST under `/api/v1/deliveries/{id}/`. Send a separate `Idempotency-Key` and
+the bearer token for the indicated account. Claim and start have no body.
+
+| Action | Actor and required state | Result |
+| --- | --- | --- |
+| `claim` | Assigned volunteer, `pending_acceptance` | `reserved` |
+| `start` | Assigned volunteer, `reserved` | `en_route_pickup` |
+| `pickup` | Origin centre or admin, `en_route_pickup`, exact `quantity` | `in_transit` with volunteer custody |
+| `location` | Assigned volunteer, `en_route_pickup` or `in_transit` | Updates `position` and `tracking_mode` without changing state |
+| `emergency` | Assigned volunteer or admin before pickup | Transfers the same hold to a backup as `pending_acceptance`, or cancels and releases it |
+| `emergency` | Assigned volunteer or admin in transit | `handover_pending` with original custodian |
+| `handover` | Admin, `handover_pending`, backup ID, exact quantity and valid code | `in_transit` with verified new custodian |
+| `complete` | Destination shelter or admin, `in_transit`, exact `received_quantity` and valid code | `delivered` |
+| `cancel` | Assigned volunteer or admin before pickup, nonblank `reason` | `cancelled` and hold released |
+
+At pickup an authorized centre verifies the entire reserved load. For 30
+blankets from 100, approval leaves 70 available and 30 reserved. Pickup moves
+30 from physical and reserved stock into transit. Available stays at 70.
+Receipt adds 30 to existing shelter stock, reduces incoming commitments by 30,
+records the request's delivered quantity and frees the volunteer. A partial
+receipt returns 409 and requires reconciliation. A confirmed task, cancelled
+task or expired task is terminal. A retry with the original key and payload
+returns its original response.
+
+Use `vehicle_breakdown`, `road_blockage`, `unavailable` or `other` for
+`emergency.reason`, together with `position` and `note`. Cancellation uses
+the separate `cancel` operation. A backup must be approved, free, able to carry
+the whole load and reachable. The search ranks journey times via the centre
+before pickup or the reported meeting point afterwards. Pre-pickup transfer
+keeps the original reservation ID and deadline. With no feasible replacement,
+the pending quantity can be planned again through `/allocations`. A displaced
+volunteer remains unavailable until they explicitly return to service.
+
+After pickup, cancellation returns 409. An emergency keeps the full quantity
+in transit even after the original deadline. The dashboard counts pending
+handovers. Without a reachable backup, an administrator must arrange recovery.
+The administrator checks physical transfer, the exact load and the intended
+backup before confirming. The backend rechecks the route and eligibility.
+There is no automatic return to centre inventory or unverified rerouting.
+
+Poll the scoped delivery endpoint to follow position, route geometry and
+timestamps. The saved progress estimate projects the reported position onto
+the route. The frozen API has no percentage field. A client can declare `gps`
+when submitting a consented device update. The server cannot attest the
+device. Demo positions, emergency coordinates without a source field and
+facility checkpoints use `simulated`. Position updates never confirm receipt.
+
+### Development verification codes
+
+Use a trusted local terminal on the same initialized development database.
+Replace the example IDs with those from the API. Each command displays a
+fresh code once. Keep it out of logs, URLs, source files and screenshots.
+
+```powershell
+$python = ".\backend\.venv\Scripts\python.exe"
+& $python -m backend.scripts.issue_demo_code DEL-example --backup-id V002
+& $python -m backend.scripts.issue_demo_code DEL-example
+```
+
+Run the first command only while a handover is pending. Omit `--backup-id`
+in that state to see the stored suggestion without issuing a code. Pass the
+selected `backup_volunteer_id`, `quantity` and `confirmation_code` to
+`handover` as admin. Run the second command while in transit to generate a
+separate receipt code for `complete`. A normal journey needs only the receipt.
+
+Codes are random, digest-only in storage, valid for five minutes and locked
+after five wrong attempts. Rotation invalidates the previous code. The
+challenge binds the delivery, purpose, custodian and any intended backup.
+Each wrong attempt commits once per key. Correcting the code requires a new
+key. Successful verification, custody or receipt changes, audit and replay
+commit together. No codes are exposed by list or detail APIs.
+
+There is no public issuance operation. The proposed coordinated extension is
+`POST /api/v1/deliveries/{id}/verification-codes` with scoped authorization,
+purpose, optional backup ID, idempotency and out-of-band code delivery.
+Only expiry metadata should return to the client. The proposal and any public
+backup recommendation field require shared contract review and regeneration.
+
+## Weather and scheduled jobs
+
+The server uses stored weather on reads. To opt into a one-shot refresh of
+active shelters in your local database, run the command below. It sends
+coordinates to [Open-Meteo](https://open-meteo.com/en/docs). Use fictional
+development locations. The existing simulated dataset files stay unchanged.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m backend.scripts.refresh_weather
+```
+
+The provider reads current temperature, apparent temperature and the next
+24 hourly values in Celsius. Refresh persists the minimum and observation
+time by location. Open requests are rescored from the colder of apparent and
+forecast temperatures. The job returns source counts and `review_shelter_ids`
+for fresh forecasts at or below the alert threshold. These are review
+recommendations. No notifications are sent.
+
+The defaults correspond to the following optional setting in `backend/.env`.
+
+```dotenv
+WEATHER_POLICY={"ttl_seconds":1800,"max_age_seconds":21600,"timeout_seconds":3,"attempts":2,"alert_c":5}
+```
+
+On failure, older forecasts remain visibly `cached` and `stale` within the
+maximum age. Missing or over-age forecasts become `unavailable` and use the
+neutral priority factor. The API also checks age on read if a job was missed.
+
+For future EventBridge invocation, construct
+`ScheduledJobs(repository, OpenMeteo(client), settings.weather)` from
+[app/jobs.py](app/jobs.py) and bind `expiry(event, context)` and
+`weather(event, context)` separately. Pass a stable event `id` on weather
+retries. Each shelter refresh has a durable replay result. Expiry keys use
+reservation IDs. Deployment wrappers, schedules and alerts remain external.
+
+## Impact definitions
+
+- Fulfilment is confirmed received blankets divided by non-cancelled requested
+  blankets. Critical fulfilment uses the stored high-priority requests.
+  Unscored historical requests contribute only to the overall figure. Empty
+  denominators return zero.
+- Confirmed deliveries count completed tasks with positive receipts. Distance
+  sums their final recorded route estimates, including any simulated routes.
+  It does not measure odometer mileage or reconstruct earlier handover legs.
+- Blocked conflicts count audited HTTP 409 mutation attempts, including retries.
+  A counter write failure is logged separately so the API can return the original
+  conflict. Map and analytics use advisory reads and are admin-only.
 
 ## DynamoDB and AWS integration boundary
 
@@ -253,6 +385,8 @@ accepts an injected low-level Boto3 client and an environment-specific prefix.
 tables. Domain items use native fields, a monotonic `version` and a `private`
 JSON string. A compatible import must include private ownership, urgency and
 contact uniqueness records. The server never auto-creates or seeds AWS tables.
+Phase 4 also needs `VerificationCodes` keyed by `delivery_id` and `WeatherCache`
+keyed by `location_key`. Restrict access to private custody and code records.
 
 Listings and previews use paginated scans. Each task uses consistent item reads,
 version and value conditions, and one `TransactWriteItems` call. A transaction
@@ -278,6 +412,10 @@ use temporary SQLite databases, check concurrent writes and compare actual HTTP
 responses and Swagger metadata with the [OpenAPI contract](../docs/openapi.yaml).
 Phase 3 extends those checks and runs SQLite contention, expiry and rollback,
 scoring, simulated routes, mocked Amazon Location and mocked DynamoDB tests.
+Phase 4 exercises the full HTTP lifecycle, recovery, code expiry and retries,
+concurrent claim, completion and pickup versus expiry, analytics, rollback
+and mocked weather responses. The emulator repeats the core lifecycle and
+weather cases with actual conditional transactions against DynamoDB Local.
 Run the separate emulator suite with Java on PATH and the unpacked
 [DynamoDB Local distribution](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html)
 under `backend/.local/dynamodb-local/` or set `DYNAMODB_LOCAL_JAR` to the JAR path.

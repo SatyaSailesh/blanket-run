@@ -17,13 +17,14 @@ from botocore.exceptions import BotoCoreError, ClientError
 from .contracts.blanket_run import (
     AllocationPlan, Application, Centre, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
 )
-from .records import IDS, Reservation, contact, summary
+from .records import IDS, Reservation, VerificationCode, WeatherEntry, audit_details, contact, summary
 from .repositories import RuleViolation, Snapshot
 
 TABLES = {
     Centre: "Centres", Shelter: "Shelters", Volunteer: "Volunteers",
     Application: "Applications", Donation: "Donations", ShelterRequest: "Requests",
     AllocationPlan: "Plans", Reservation: "Reservations", Delivery: "Deliveries",
+    VerificationCode: "VerificationCodes", WeatherEntry: "WeatherCache",
 }
 KEYS = {TABLES[model]: IDS[model] for model in TABLES}
 KEYS.update(AuditEvents="event_id", Idempotency="key", UniqueContacts="key")
@@ -108,7 +109,7 @@ class DynamoTransaction:
         self.writes[key] = new, details
         self.changes.append({
             "kind": model.__name__, "id": identity, "before": summary(old) if old else None,
-            "after": summary(new),
+            "after": summary(new) | audit_details(details),
         })
 
     def actions(self):
@@ -138,6 +139,7 @@ class DynamoTransaction:
                 ShelterRequest: ("status", "remaining_quantity", "committed_quantity"),
                 Volunteer: ("status", "verification_status", "active_delivery_id", "capacity_blankets"),
                 Delivery: ("status", "volunteer_id"), Reservation: ("status",),
+                VerificationCode: ("used", "attempts", "purpose"),
             }
             for i, field in enumerate(guards.get(model, ())):
                 names[f"#g{i}"] = field
@@ -229,6 +231,31 @@ class DynamoRepository:
 
     def due(self, now):
         return [r for r, _, _ in self.scan(Reservation) if r.status == "active" and r.expires_at <= now]
+
+    def record_conflict(self, actor, operation):
+        try:
+            self.client.put_item(**self.create("AuditEvents", _item({
+                "event_id": uuid4().hex, "actor": actor.sub, "role": actor.role, "scope": actor.entity_id,
+                "operation": "blockedConflict", "occurred_at": datetime.now(timezone.utc).isoformat(),
+                "changes": json.dumps([{"rejected_operation": operation}]),
+            }))["Put"])
+        except (ClientError, BotoCoreError) as exc:
+            raise RuleViolation(503, "Conflict counter unavailable") from exc
+
+    def count_conflicts(self):
+        params = dict(TableName=self.table("AuditEvents"), ConsistentRead=True, Select="COUNT",
+                      FilterExpression="#op = :op", ExpressionAttributeNames={"#op": "operation"},
+                      ExpressionAttributeValues={":op": _encode("blockedConflict")})
+        total = 0
+        try:
+            while True:
+                page = self.client.scan(**params)
+                total += page["Count"]
+                if not page.get("LastEvaluatedKey"):
+                    return total
+                params["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+        except (ClientError, BotoCoreError) as exc:
+            raise RuleViolation(503, "Conflict counter unavailable") from exc
 
     def replay(self, actor, operation, key, fingerprint, model):
         item = self.lookup("Idempotency", _scope_key(actor, operation, key))

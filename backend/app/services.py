@@ -13,6 +13,8 @@ from .repositories import RuleViolation, Transaction
 from .priority import PriorityPolicy, score
 from .rules import contact_key, demand, population_valid, unavailable_weather, unscored, valid_capacity
 from .security import Principal
+from .config import WeatherPolicy
+from .weather import as_of
 
 
 def _id(prefix: str) -> str:
@@ -167,7 +169,8 @@ class Services:
         self.tx.update(donation, result, details)
         return result
 
-    def create_request(self, body: RequestCreate, policy: PriorityPolicy, now: datetime) -> ShelterRequest:
+    def create_request(self, body: RequestCreate, policy: PriorityPolicy, now: datetime,
+                       weather_policy: WeatherPolicy = WeatherPolicy()) -> ShelterRequest:
         self._owner(body.shelter_id)
         _required(body.reason)
         shelter = self.tx.get(Shelter, body.shelter_id)
@@ -190,7 +193,8 @@ class Services:
             committed_quantity=0, delivered_quantity=0, status="pending_allocation",
             created_at=now, priority=unscored(),
         )
-        request = request.model_copy(update={"priority": score(shelter, request, body.urgency, now, policy)})
+        current = shelter.model_copy(update={"weather": as_of(shelter.weather, now, weather_policy)})
+        request = request.model_copy(update={"priority": score(current, request, body.urgency, now, policy)})
         # Serialize competing submissions on the same shelter version in
         # DynamoDB without counting an unreserved request as incoming stock.
         self.tx.update(shelter, shelter)

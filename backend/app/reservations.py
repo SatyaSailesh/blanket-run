@@ -23,11 +23,13 @@ class IneligibleExpiry(RuleViolation):
 
 
 def _adjust(tx: Transaction, centre: Centre, shelter: Shelter, request: ShelterRequest,
-            volunteer: Volunteer, delivery_id: str, amount: int) -> None:
+            volunteer: Volunteer, delivery_id: str, amount: int, *, unavailable: bool = False) -> None:
     """Positive deltas reserve. Negative deltas release before pickup only."""
     committed = request.committed_quantity + amount
     left = request.remaining_quantity - amount
-    status = "allocated" if not left else "partially_allocated" if committed else "pending_allocation"
+    status = "partially_allocated" if committed or request.delivered_quantity else "pending_allocation"
+    if not left:
+        status = "allocated"
     tx.update(centre, centre.model_copy(update={
         "available_blankets": centre.available_blankets - amount,
         "reserved_blankets": centre.reserved_blankets + amount,
@@ -41,7 +43,7 @@ def _adjust(tx: Transaction, centre: Centre, shelter: Shelter, request: ShelterR
     }))
     tx.update(volunteer, volunteer.model_copy(update={
         "active_delivery_id": delivery_id if amount > 0 else "",
-        "status": "assigned" if amount > 0 else "available",
+        "status": "assigned" if amount > 0 else ("unavailable" if unavailable else "available"),
     }))
 
 
@@ -90,12 +92,24 @@ def release_expired(tx: Transaction, identity: str, now: datetime) -> Reservatio
     if (hold.status != "active" or hold.expires_at > now
             or task.status not in {"pending_acceptance", "reserved", "en_route_pickup"}):
         raise IneligibleExpiry()
+    release_stock(tx, hold, task)
+    expired = hold.model_copy(update={"status": "expired"})
+    tx.update(hold, expired)
+    tx.update(task, task.model_copy(update={"status": "expired", "updated_at": now}))
+    return expired
+
+
+def release_stock(tx: Transaction, hold: Reservation, task: Delivery, *, unavailable=False) -> None:
     c = tx.get(Centre, hold.centre_id)
     s = tx.get(Shelter, hold.shelter_id)
     r = tx.get(ShelterRequest, hold.request_id)
     v = tx.get(Volunteer, hold.volunteer_id)
-    if (task.reservation_expires_at != hold.expires_at
-            or tx.details(Delivery, task.delivery_id).get("reservation_id") != identity
+    details = tx.details(Delivery, task.delivery_id)
+    if (hold.status != "active" or task.delivery_id != hold.delivery_id
+            or task.status not in {"pending_acceptance", "reserved", "en_route_pickup"}
+            or task.reservation_expires_at != hold.expires_at
+            or details.get("reservation_id") != hold.reservation_id
+            or details.get("custodian") or task.received_quantity
             or task.volunteer_id != v.volunteer_id or v.active_delivery_id != task.delivery_id
             or task.centre_id != c.centre_id or task.shelter_id != s.shelter_id
             or task.request_id != r.request_id or r.shelter_id != s.shelter_id
@@ -103,11 +117,7 @@ def release_expired(tx: Transaction, identity: str, now: datetime) -> Reservatio
             or c.physical_stock != c.available_blankets + c.reserved_blankets
             or hold.quantity > min(c.reserved_blankets, s.committed_blankets, r.committed_quantity)):
         raise RuleViolation(409, "Reservation no longer eligible for release")
-    _adjust(tx, c, s, r, v, task.delivery_id, -hold.quantity)
-    expired = hold.model_copy(update={"status": "expired"})
-    tx.update(hold, expired)
-    tx.update(task, task.model_copy(update={"status": "expired", "updated_at": now}))
-    return expired
+    _adjust(tx, c, s, r, v, task.delivery_id, -hold.quantity, unavailable=unavailable)
 
 
 def expire_due(repository: WritableRepository, now: datetime) -> list[str]:
@@ -122,6 +132,11 @@ def expire_due(repository: WritableRepository, now: datetime) -> list[str]:
         except IneligibleExpiry:
             # A concurrent pickup or release must not block other due holds.
             continue
+        except RuleViolation as exc:
+            # A DynamoDB read can straddle the winning pickup transaction.
+            # Suppress only a confirmed terminal race, never a broken active hold.
+            if exc.status != 409 or repository.read(Reservation, rid)[0].status == "active":
+                raise
         else:
             released.append(rid)
     return released

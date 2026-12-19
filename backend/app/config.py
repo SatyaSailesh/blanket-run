@@ -4,11 +4,28 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .priority import PriorityPolicy
 
 BACKEND = Path(__file__).resolve().parents[1]
 FIXTURES = BACKEND.parent / "docs" / "mock-data" / "responses.json"
+
+
+class WeatherPolicy(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+
+    ttl_seconds: int = Field(default=1800, gt=0)
+    max_age_seconds: int = Field(default=21600, gt=0)
+    timeout_seconds: float = Field(default=3, gt=0, le=15)
+    attempts: int = Field(default=2, ge=1, le=3)
+    alert_c: float = 5.0
+
+    @model_validator(mode="after")
+    def check_window(self):
+        if self.max_age_seconds < self.ttl_seconds:
+            raise ValueError("Maximum age must cover the freshness window")
+        return self
 
 
 @dataclass(frozen=True)
@@ -19,6 +36,7 @@ class Settings:
     local_jwt_secret: str = field(default="", repr=False)
     database_path: Path = BACKEND / ".local" / "blanket-run.sqlite3"
     priority: PriorityPolicy = field(default_factory=PriorityPolicy)
+    weather: WeatherPolicy = field(default_factory=WeatherPolicy)
     plan_seconds: int = 300
     reservation_seconds: int = 900
     routing_mode: str = "simulated"
@@ -52,6 +70,7 @@ class Settings:
             local_jwt_secret=env.get("LOCAL_JWT_SECRET") or "",
             database_path=BACKEND / (env.get("LOCAL_DB_PATH") or ".local/blanket-run.sqlite3"),
             priority=PriorityPolicy.model_validate_json(env.get("PRIORITY_POLICY") or "{}"),
+            weather=WeatherPolicy.model_validate_json(env.get("WEATHER_POLICY") or "{}"),
             plan_seconds=int(env.get("PLAN_SECONDS", "300")),
             reservation_seconds=int(env.get("RESERVATION_SECONDS", "900")),
             routing_mode=env.get("ROUTING_MODE", "simulated"),
