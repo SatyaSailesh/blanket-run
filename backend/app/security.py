@@ -1,4 +1,4 @@
-"""The only Phase 1 identity provider is for local, synthetic development."""
+"""Local JWTs are for synthetic development only."""
 
 from dataclasses import dataclass, field
 from typing import Literal, Protocol

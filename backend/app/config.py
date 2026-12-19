@@ -15,10 +15,11 @@ class Settings:
     data_mode: str = "synthetic"
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
     local_jwt_secret: str = field(default="", repr=False)
+    database_path: Path = BACKEND / ".local" / "blanket-run.sqlite3"
 
     def __post_init__(self) -> None:
         if self.data_mode != "synthetic":
-            raise ValueError("Phase 1 supports only DATA_MODE=synthetic")
+            raise ValueError("The local backend supports only DATA_MODE=synthetic")
         for origin in self.cors_origins:
             url = urlsplit(origin)
             if (
@@ -39,4 +40,5 @@ class Settings:
             data_mode=env.get("DATA_MODE", "synthetic"),
             cors_origins=tuple(origin.strip() for origin in origins.split(",")),
             local_jwt_secret=env.get("LOCAL_JWT_SECRET") or "",
+            database_path=BACKEND / (env.get("LOCAL_DB_PATH") or ".local/blanket-run.sqlite3"),
         )
