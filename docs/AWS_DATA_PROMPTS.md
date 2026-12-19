@@ -1,0 +1,4 @@
+# AWS teammate
+Read shared master and schema. Prepare infrastructure templates for DynamoDB, Lambda/API Gateway, Cognito, Amplify integration and least privilege, optionally EventBridge/SNS/S3. Define names and local env interfaces with backend. No deploy/provision until approval, budget and regional availability verified. Never commit secrets. Test IAM, CORS, route/weather provenance and deployment after approval.
+# Data/QA teammate
+Read master and schema. Generate deterministic synthetic seed with exact entity counts, age sums, stable IDs, unique fictional contact IDs, realistic locations and 5000 available initial stock reconciled with history. Seed via backend repository, never production. Build concurrency tests, contract checks and automated benchmark against same input baseline. Include 12 extra acceptance cases and emergency failure scenarios; report actual outputs. Share seed/schema with both developers.

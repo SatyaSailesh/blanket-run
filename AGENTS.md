@@ -1,0 +1,8 @@
+# BLANKET RUN — shared Codex rules
+Read docs/PROJECT_SPEC.md, ARCHITECTURE.md, WORKFLOW.md, ALLOCATION_ALGORITHM.md, DATABASE_SCHEMA.md and openapi.yaml before editing. ORIGINAL_SPECIFICATION.txt is the full original brief; PROJECT_SPEC.md resolves conflicts.
+- Source of truth: scripts/build_blanket_contract.py generates docs/openapi.yaml (wire contract), Pydantic and TypeScript models, operation metadata, mock data and API endpoint list. Never hand-edit generated files. Contract edits need agreement, a shared PR, regeneration and passing tests before implementation.
+- Backend owner edits backend/ (except generated models); frontend owner edits frontend/ (except generated contract files). AWS owner infrastructure/; data/QA owner datasets/, tests and agreed scripts. Shared docs/contracts changes via reviewed PR.
+- All APIs use /api/v1, snake_case, JSON, documented status values, 200 success and Error body on errors. No silent aliases or divergent mock schemas; enforce server authorization AND ownership checks. POST requires Idempotency-Key.
+- Keep existing React files, package.json, lockfiles, config and Git history. Never overwrite unrelated files. Never hardcode credentials or real personal data; use ignored local env files.
+- Implement small vertical slices, test before claiming completion, and push separate branches. No cloud resources without explicit team authorization. Never present simulated data, routing or animation as live.
+- Core priority: working donation → request → allocation → assignment → reserve → pickup → verified delivery; prove stock and shelter demand concurrency correctness before optional UI enhancements.
