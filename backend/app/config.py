@@ -45,6 +45,11 @@ class Settings:
     plan_seconds: int = 300
     reservation_seconds: int = 900
     routing_mode: str = "simulated"
+    routing_fallback: str = "disabled"
+    route_call_limit: int = 50
+    route_candidate_limit: int = 64
+    route_calls_per_minute: int = 120
+    route_cache_seconds: int = 120
     repository_backend: str = "sqlite"
     aws_profile: str = ""
     aws_region: str = ""
@@ -58,6 +63,20 @@ class Settings:
             raise ValueError("Plan and reservation lifetimes must be positive")
         if self.routing_mode not in {"simulated", "amazon_location"}:
             raise ValueError("Unsupported ROUTING_MODE")
+        if self.routing_fallback not in {"disabled", "simulated"}:
+            raise ValueError("Unsupported ROUTING_FALLBACK")
+        if self.routing_fallback == "simulated" and (
+            self.app_env != "development" or self.routing_mode != "amazon_location"
+        ):
+            raise ValueError("Simulated fallback requires development Amazon Location mode")
+        if not 1 <= self.route_call_limit <= 100:
+            raise ValueError("ROUTE_CALL_LIMIT must be 1 to 100")
+        if not 1 <= self.route_candidate_limit <= 250:
+            raise ValueError("ROUTE_CANDIDATE_LIMIT must be 1 to 250")
+        if not 1 <= self.route_calls_per_minute <= 600:
+            raise ValueError("ROUTE_CALLS_PER_MINUTE must be 1 to 600")
+        if not 0 <= self.route_cache_seconds <= 120:
+            raise ValueError("ROUTE_CACHE_SECONDS must be 0 to 120")
         if self.data_mode != "synthetic":
             raise ValueError("The local backend supports only DATA_MODE=synthetic")
         for origin in self.cors_origins:
@@ -89,6 +108,11 @@ class Settings:
             plan_seconds=int(env.get("PLAN_SECONDS", "300")),
             reservation_seconds=int(env.get("RESERVATION_SECONDS", "900")),
             routing_mode=env.get("ROUTING_MODE", "simulated"),
+            routing_fallback=env.get("ROUTING_FALLBACK", "disabled"),
+            route_call_limit=int(env.get("ROUTE_CALL_LIMIT", "50")),
+            route_candidate_limit=int(env.get("ROUTE_CANDIDATE_LIMIT", "64")),
+            route_calls_per_minute=int(env.get("ROUTE_CALLS_PER_MINUTE", "120")),
+            route_cache_seconds=int(env.get("ROUTE_CACHE_SECONDS", "120")),
             repository_backend=env.get("REPOSITORY_BACKEND", "sqlite"),
             aws_profile=env.get("AWS_PROFILE", ""),
             aws_region=env.get("AWS_REGION", ""),

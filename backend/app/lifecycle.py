@@ -78,9 +78,12 @@ class Transition:
 
     def save(self, status: str, **fields) -> Outcome:
         result = self.task.model_copy(update=dict(fields, status=status, updated_at=self.now))
-        self.details["progress_percent"] = (
-            100.0 if status == "delivered" else progress(result.route, result.position)
-        )
+        # Never retain a projection derived from restricted road geometry.
+        self.details.pop("progress_percent", None)
+        if result.route.source == "simulated":
+            self.details["progress_percent"] = (
+                100.0 if status == "delivered" else progress(result.route, result.position)
+            )
         self.tx.update(self.task, result, self.details)
         return Outcome(delivery=result)
 

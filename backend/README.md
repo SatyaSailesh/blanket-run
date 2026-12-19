@@ -208,18 +208,42 @@ Weights are normalized. See [PriorityPolicy](app/priority.py) for all settings.
 The admin chooses a request ID. The greedy matcher starts with five nearby
 active centres and ten nearby available, approved volunteers per centre.
 It expands the search if necessary to reach the largest feasible load.
-It prefers useful quantity, then the lowest full journey minutes per blanket,
-then centre and volunteer IDs. This heuristic has no global optimality guarantee.
+It prefers useful quantity, then road results over simulations for equal loads,
+then the lowest full journey minutes per blanket, then centre and volunteer IDs.
+This heuristic has no global optimality guarantee.
 Every task is bounded by vehicle capacity, available stock, outstanding shelter
 demand and remaining request quantity. A volunteer can hold one active task.
 
 `ROUTING_MODE=simulated` uses the two great-circle legs from volunteer to
 centre to shelter at an illustrative 25 km/h. Routes and tracking are labelled
 `simulated`. The Amazon Location adapter uses the centre as a waypoint and sums
-both road legs. The cache holds up to 1,024 journeys for 120 seconds by vehicle
-type and coordinates. A missing route excludes that pair. Provider failure
-after two attempts returns 503 on preview. There is no automatic switch to
-simulated routes.
+both road legs. The local cache holds up to 1,024 journeys for up to 120 seconds by vehicle
+type and coordinates. A missing route excludes that pair for up to 15 seconds.
+Transient errors get at most one retry. The default is to return 503 on outage.
+Only development can explicitly opt in to a labelled simulated fallback.
+**Step 5B remains offline.** The application blocks real SDK sends even if
+the routing mode changes. The [Step 5 evidence](STEP_5_EVIDENCE.md) covers
+the earlier single request and the offline tests. See the
+[Amazon Location setup and frontend guide](aws/ROUTING.md) for the provider
+review, cost limits, attribution, map gates and cleanup runbook.
+The following command prints the proposed request offline.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m backend.scripts.routing_smoke
+```
+
+Road payloads use separate short-lived storage. SQLite uses a `.routes`
+sidecar. The optional DynamoDB table exists only in emulator tests. A
+24-hour read cutoff applies equally to deliveries, plans and command retries.
+An empty geometry with zero distance and duration means the estimate is
+unavailable. The original outcome and inventory history survive deletion.
+Use only logical operational backups, exclude sidecars and run physical
+cleanup separately from reservation expiry. The local cleanup entry point
+accepts an existing test database and never seeds a new one.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m backend.scripts.purge_routes --database <existing-test-database>
+```
 
 ## Preview, approve and expire
 
@@ -316,8 +340,8 @@ backup before confirming. The backend rechecks the route and eligibility.
 There is no automatic return to centre inventory or unverified rerouting.
 
 Poll the scoped delivery endpoint to follow position, route geometry and
-timestamps. The saved progress estimate projects the reported position onto
-the route. The frozen API has no percentage field. A client can declare `gps`
+timestamps. Only simulated routes retain the progress estimate projected from
+the position. The frozen API has no percentage field. A client can declare `gps`
 when submitting a consented device update. The server cannot attest the
 device. Demo positions, emergency coordinates without a source field and
 facility checkpoints use `simulated`. Position updates never confirm receipt.
@@ -399,7 +423,8 @@ IDs. The [runbook](DEPLOYMENT.md) covers schedule inputs and alerting.
   Unscored historical requests contribute only to the overall figure. Empty
   denominators return zero.
 - Confirmed deliveries count completed tasks with positive receipts. Distance
-  sums their final recorded route estimates, including any simulated routes.
+  sums available final route estimates, including simulations. It can decrease
+  when estimates expire. Receipt and inventory totals remain unchanged.
   It does not measure odometer mileage or reconstruct earlier handover legs.
 - Blocked conflicts count audited HTTP 409 mutation attempts, including retries.
   A counter write failure is logged separately so the API can return the original
@@ -428,9 +453,9 @@ Before deployment, coordinate table initialization, IAM, identity verification,
 item-size checks for large route geometries, indexes for listing and expiry,
 and a scheduler calling `expire_due(repository, utc_now)`. Inject
 `DynamoRepository(client, prefix)` and the identity provider into `create_app`.
-For approved live road routing, also set `ROUTING_MODE=amazon_location` and
-inject `AmazonLocationRouting.from_session(session)`. No live integration is
-enabled by these local setup steps.
+Development uses a named profile and Lambda uses its execution role. Both
+require a reviewed code change after the [routing rollout checks](aws/ROUTING.md)
+and separate approval before any live application routing.
 
 ## Tests
 

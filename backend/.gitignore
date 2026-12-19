@@ -7,3 +7,5 @@ __pycache__/
 *.env
 .local/
 *.sqlite3*
+*.routes
+*.routes-*

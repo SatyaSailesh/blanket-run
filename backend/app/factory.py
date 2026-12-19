@@ -11,7 +11,7 @@ from .delivery_api import router as delivery_router
 from .errors import ApiCORS, error_response, register_errors
 from .management import router as management_router
 from .repositories import LocalRepository, Repository, WritableRepository
-from .routing import JourneyCache, RoutingProvider, SimulatedRouting
+from .routing import AmazonLocationRouting, JourneyCache, RoutingProvider, SimulatedRouting, limit_routes
 from .security import IdentityProvider, LocalIdentityProvider
 
 
@@ -30,6 +30,10 @@ def create_app(
     if not development and isinstance(repository, WritableRepository):
         if identity_provider is None or routing_provider is None or isinstance(routing_provider, SimulatedRouting):
             raise ValueError("Explicit production identity and road routing providers required")
+    if development and settings.routing_mode == "amazon_location" and routing_provider is None:
+        routing_provider = AmazonLocationRouting.from_profile(
+            settings.aws_profile, settings.aws_region, settings.aws_expected_account,
+        )
     app = FastAPI(
         title="Blanket Run API",
         version=VERSION,
@@ -62,7 +66,8 @@ def create_app(
     @app.middleware("http")
     async def private_response(request, call_next):
         try:
-            response = await call_next(request)
+            with limit_routes(settings.route_call_limit, 18, settings.route_candidate_limit):
+                response = await call_next(request)
         except Exception:
             # Avoid sending an exception containing headers or request bodies
             # through the ASGI server's traceback logger.
@@ -83,7 +88,13 @@ def create_app(
             if settings.routing_mode != "simulated":
                 raise ValueError("Inject an authorized Amazon Location provider explicitly")
             routing_provider = SimulatedRouting()
-        app.state.allocator = Allocator(settings, JourneyCache(routing_provider), clock)
+        if isinstance(routing_provider, AmazonLocationRouting):
+            routing_provider.prepare_offline_application(settings.route_calls_per_minute)
+        journeys = JourneyCache(
+            routing_provider, ttl=settings.route_cache_seconds if development else 0,
+            simulate_on_outage=settings.routing_fallback == "simulated",
+        )
+        app.state.allocator = Allocator(settings, journeys, clock)
         app.include_router(management_router)
         app.include_router(dispatch_router)
         app.include_router(delivery_router)

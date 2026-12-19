@@ -143,7 +143,7 @@ See [Cognito token verification](https://docs.aws.amazon.com/cognito/latest/deve
 | `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID` | Regional pool and public client ID on API |
 | `COGNITO_SCOPE` | `blanket-run/access` on API |
 | `CORS_ORIGINS` | Exact comma-separated HTTPS origins, no trailing slash, on API |
-| `ROUTING_MODE`, `ROUTE_CALL_LIMIT` | `amazon_location` and initially `50` on API |
+| `ROUTING_MODE`, `ROUTING_FALLBACK`, `ROUTE_CALL_LIMIT` | After approval, `amazon_location`, `disabled` and an explicit limit of 1–100 per API request |
 | `WEATHER_MODE` | `open_meteo` on the weather function only after approval |
 | `PLAN_SECONDS`, `RESERVATION_SECONDS` | Default 300 and 900 on API |
 | `PRIORITY_POLICY`, `WEATHER_POLICY` | Optional reviewed JSON policy overrides from the README |
@@ -220,8 +220,12 @@ Check VPC egress and NAT charges before adding network components.
 5. The API integrates Amazon Location through an injected Boto3 `geo-routes`
    client using a centre or handover waypoint. Real cache hits retain their
    original calculation timestamp. There is no automatic simulated fallback.
-   Verify regional vehicle support, both road legs, safe meeting points, cache
-   and retention terms before enabling it. A route call limit or time budget
+   The Step 5B application guard prevents paid SDK sends. Keep it in place.
+   The [routing rollout checks](aws/ROUTING.md) require provider and overlay
+   clearance, isolated disposable storage, verified expiry monitoring and
+   separate approval. The 17-table deployment plan excludes the proposed
+   RouteData table, its cleanup worker and browser Maps permissions.
+   A route call limit or time budget
    can leave a request partially planned. Only evaluated journeys can appear.
    With no usable route before budget exhaustion, the preview returns 503.
    Test with realistic latency and avoid automatic retry storms. Local

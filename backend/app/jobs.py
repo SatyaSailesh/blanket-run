@@ -20,6 +20,11 @@ class ScheduledJobs:
     def expiry(self, event, context):
         return {"released": len(expire_due(self.repository, self.clock()))}
 
+    def route_cleanup(self, event, context):
+        """Run separately from reservation expiry. Fail the job on storage errors."""
+        removed = self.repository.purge_routes()
+        return {"deleted_routes": removed}
+
     def weather(self, event, context):
         run_id = event.get("id")
         if not isinstance(run_id, str) or not run_id.strip():

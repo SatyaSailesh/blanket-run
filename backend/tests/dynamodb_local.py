@@ -22,6 +22,7 @@ from backend.app.factory import create_app
 from backend.app.repositories import RuleViolation
 from backend.app.security import AUDIENCE, ISSUER
 from backend.tests.reservation_cases import ReservationCases
+from backend.tests.retention_cases import RetentionCases
 from backend.tests.lifecycle_cases import LifecycleCases, SHELTER
 from backend.tests.weather_cases import WeatherCases
 from backend.tests.integration_flow import DonationToReceipt
@@ -34,7 +35,8 @@ from backend.tests.aws_reservations import CASES, run_case
 from backend.scripts.dynamo_template import template
 
 
-class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, DonationToReceipt, unittest.TestCase):
+class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, DonationToReceipt,
+                              RetentionCases, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         jar = Path(os.environ.get(
@@ -76,6 +78,52 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, Do
 
     def setUp(self):
         self.repo = self.tables()
+
+    def enable_routes(self):
+        self.assertTrue(self.client.meta.endpoint_url.startswith("http://127.0.0.1:"))
+        self.client.create_table(
+            TableName=self.repo.table("RouteData"), BillingMode="PAY_PER_REQUEST",
+            KeySchema=[{"AttributeName": "route_id", "KeyType": "HASH"}],
+            AttributeDefinitions=[{"AttributeName": "route_id", "AttributeType": "S"}],
+        )
+        self.repo.route_storage = True
+
+    def operational_dump(self):
+        return repr([self.client.scan(TableName=self.repo.table(name), ConsistentRead=True)["Items"]
+                     for name in ("Plans", "Deliveries", "Idempotency", "AuditEvents", "Reservations")])
+
+    def payload_count(self):
+        return self.client.scan(TableName=self.repo.table("RouteData"), ConsistentRead=True)["Count"]
+
+    def drop_payloads(self):
+        self.repo.route_storage = False
+
+    def reject_road_writes(self):
+        send = self.client.transact_write_items
+
+        def reject(**kwargs):
+            for action in kwargs["TransactItems"]:
+                put = action.get("Put", {})
+                if put.get("TableName") == self.repo.table("RouteData"):
+                    put["ConditionExpression"] = "attribute_exists(route_id)"
+            return send(**kwargs)
+
+        return patch.object(self.client, "transact_write_items", reject)
+
+    def test_isolated_table_is_opt_in_and_condition_failure_rolls_everything_back(self):
+        self.load_road()
+        before = self.operational_dump()
+        self.repo.route_storage = False
+        with self.assertRaisesRegex(RuleViolation, "disabled"):
+            self.plan(key="preview")
+        self.assertEqual(before, self.operational_dump())
+        self.repo.route_storage = True
+        with self.reject_road_writes(), self.assertRaises(RuleViolation):
+            self.plan(key="preview")
+        self.assertEqual(before, self.operational_dump())
+        self.assertEqual(self.payload_count(), 0)
+        self.plan(key="preview")
+        self.assertEqual(self.payload_count(), 1)
 
     def tables(self, suffix=""):
         repo = DynamoRepository(self.client, "test-" + secrets.token_hex(5) + suffix)

@@ -75,17 +75,28 @@ def summary(record: ContractModel) -> dict:
     if isinstance(record, AllocationPlan):
         result.update(
             algorithm="greedy-v1",
-            selection="Maximize feasible quantity, then minimize journey minutes per blanket, then IDs.",
+            selection=("Maximize feasible quantity, prefer road results to simulations at equal load, "
+                       "then minimize journey minutes per blanket and break ties by IDs."),
             proposed=[{
                 "centre_id": c.centre_id, "volunteer_id": c.volunteer_id, "quantity": c.quantity,
-                "minutes_per_blanket": round(c.route.duration_minutes / c.quantity, 4),
                 "route_source": c.route.source,
+                **({"minutes_per_blanket": round(c.route.duration_minutes / c.quantity, 4)}
+                   if c.route.source == "simulated" else {}),
             } for c in record.candidates],
         )
     if isinstance(record, Delivery):
-        result.update(route_source=record.route.source, duration_minutes=record.route.duration_minutes,
-                      minutes_per_blanket=round(record.route.duration_minutes / record.quantity, 4))
+        result.update(route_source=record.route.source)
+        if record.route.source == "simulated":
+            result.update(duration_minutes=record.route.duration_minutes,
+                          minutes_per_blanket=round(record.route.duration_minutes / record.quantity, 4))
     return result
+
+
+def operational_details(record: ContractModel, details: dict) -> dict:
+    """Drop old route projections even when expiry updates a delivery directly."""
+    if isinstance(record, Delivery) and record.route.source != "simulated":
+        return {k: v for k, v in details.items() if k != "progress_percent"}
+    return details
 
 
 def audit_details(details: dict) -> dict:
