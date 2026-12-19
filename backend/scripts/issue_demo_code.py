@@ -18,7 +18,8 @@ def main():
     parser.add_argument("--backup-id", help="Bind a handover code to this volunteer")
     args = parser.parse_args()
     settings = Settings.load()
-    if settings.app_env != "development" or not settings.database_path.is_file():
+    if (settings.app_env != "development" or settings.repository_backend != "sqlite"
+            or not settings.database_path.is_file()):
         raise SystemExit("Requires an initialized local development database.")
     if not all(stream.isatty() for stream in (sys.stdin, sys.stdout, sys.stderr)):
         raise SystemExit("Use a private interactive terminal without redirection.")

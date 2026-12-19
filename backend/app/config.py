@@ -45,8 +45,15 @@ class Settings:
     plan_seconds: int = 300
     reservation_seconds: int = 900
     routing_mode: str = "simulated"
+    repository_backend: str = "sqlite"
+    aws_profile: str = ""
+    aws_region: str = ""
+    aws_expected_account: str = field(default="", repr=False)
+    table_prefix: str = ""
 
     def __post_init__(self) -> None:
+        if self.repository_backend not in {"sqlite", "dynamodb"}:
+            raise ValueError("REPOSITORY_BACKEND must be sqlite or dynamodb")
         if self.plan_seconds <= 0 or self.reservation_seconds <= 0:
             raise ValueError("Plan and reservation lifetimes must be positive")
         if self.routing_mode not in {"simulated", "amazon_location"}:
@@ -82,4 +89,9 @@ class Settings:
             plan_seconds=int(env.get("PLAN_SECONDS", "300")),
             reservation_seconds=int(env.get("RESERVATION_SECONDS", "900")),
             routing_mode=env.get("ROUTING_MODE", "simulated"),
+            repository_backend=env.get("REPOSITORY_BACKEND", "sqlite"),
+            aws_profile=env.get("AWS_PROFILE", ""),
+            aws_region=env.get("AWS_REGION", ""),
+            aws_expected_account=env.get("AWS_EXPECTED_ACCOUNT_ID", ""),
+            table_prefix=env.get("TABLE_PREFIX", ""),
         )

@@ -30,7 +30,7 @@ def tables(actions, names, *, transactional=False):
 
 def policy(role, *statements):
     output = list(statements)
-    if role != "import":
+    if role in {"api", "expiry", "weather"}:
         output.append({
             "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
             "Resource": f"arn:aws:logs:{REGION}:{ACCOUNT}:log-group:/aws/lambda/{PREFIX}-{role}:*",
@@ -46,9 +46,8 @@ def plan():
             routes[verb.upper() + " /api/v1" + path] = (
                 "NONE" if operation.get("security") == [] else "JWT"
             )
-    api = policy(
-        "api",
-        tables("GetItem", MANAGED + " Users VerificationCodes Idempotency UniqueContacts"),
+    business = [
+        tables("GetItem", MANAGED + " VerificationCodes Idempotency UniqueContacts"),
         tables("Scan", CORE + " Donations Applications AuditEvents"),
         tables("PutItem", MANAGED + " Idempotency UniqueContacts", transactional=True),
         tables("PutItem", "AuditEvents"),
@@ -56,6 +55,9 @@ def plan():
         tables("ConditionCheckItem", "Centres Shelters Volunteers Requests Reservations Applications Deliveries",
                transactional=True),
         tables("DeleteItem", "UniqueContacts", transactional=True),
+    ]
+    api = policy(
+        "api", *business, tables("GetItem", "Users"),
         {"Effect": "Allow", "Action": ["geo-routes:CalculateRoutes"],
          "Resource": f"arn:aws:geo-routes:{REGION}::provider/default"},
     )
@@ -73,11 +75,24 @@ def plan():
         "import", tables("Scan", " ".join(k for k in KEYS if k != "Users")),
         tables("PutItem", SEED, transactional=True),
     )
+    metadata = policy("metadata", tables("DescribeTable", " ".join(KEYS)))
+    verify = policy("verify", importer["Statement"][0], tables("GetItem", "Centres Deliveries"))
+    # Local profile permissions for a dedicated synthetic stack only.
+    development = policy("development", *business)
+    race = policy(
+        "race", tables("Scan", " ".join(k for k in KEYS if k != "Users")),
+        dict(tables("Scan", "Users"), Condition={"StringEquals": {"dynamodb:Select": "COUNT"}}),
+        tables("GetItem", CORE + " Plans Idempotency"),
+        tables("PutItem", RESOURCES + " Plans UniqueContacts AuditEvents Idempotency", transactional=True),
+        tables("UpdateItem", "Centres Shelters Volunteers Requests Plans", transactional=True),
+        tables("ConditionCheckItem", "Requests", transactional=True),
+    )
     return {
         "tables_string_partition_keys": KEYS,
         "handlers": {name: "backend.app.aws_runtime." + name + "_handler"
                      for name in ("api", "expiry", "weather")},
-        "iam": {"api": api, "expiry": expiry, "weather": weather, "import": importer},
+        "iam": {"api": api, "expiry": expiry, "weather": weather, "import": importer,
+                "metadata": metadata, "verify": verify, "development": development, "race": race},
         "http_api": {
             "payloadFormatVersion": "2.0", "stage": "$default", "routes": routes,
             "jwt": {"issuer": "https://cognito-idp.<region>.amazonaws.com/<pool-id>",

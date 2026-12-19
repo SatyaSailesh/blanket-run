@@ -1,0 +1,694 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Blanket Run disposable synthetic DynamoDB tables only. No data or IAM resources.",
+  "Parameters": {
+    "TablePrefix": {
+      "Type": "String",
+      "AllowedPattern": "[a-z][a-z0-9-]*-(dev|race)-synthetic",
+      "MaxLength": 61,
+      "Description": "Unique prefix ending in -dev-synthetic or -race-synthetic"
+    }
+  },
+  "Resources": {
+    "Centres": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Centres"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "centre_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "centre_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Shelters": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Shelters"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "shelter_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "shelter_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Volunteers": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Volunteers"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "volunteer_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "volunteer_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Applications": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Applications"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "application_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "application_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Donations": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Donations"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "donation_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "donation_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Requests": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Requests"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "request_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "request_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Plans": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Plans"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "plan_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "plan_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Reservations": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Reservations"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "reservation_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "reservation_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Deliveries": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Deliveries"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "delivery_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "delivery_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "VerificationCodes": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-VerificationCodes"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "delivery_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "delivery_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "WeatherCache": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-WeatherCache"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "location_key",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "location_key",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Needs": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Needs"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "need_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "need_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "EmergencyScenarios": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-EmergencyScenarios"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "scenario_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "scenario_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Users": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Users"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "user_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "user_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "AuditEvents": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-AuditEvents"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "event_id",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "event_id",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "Idempotency": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-Idempotency"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "key",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "key",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    },
+    "UniqueContacts": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {
+          "Fn::Sub": "${TablePrefix}-UniqueContacts"
+        },
+        "BillingMode": "PAY_PER_REQUEST",
+        "TableClass": "STANDARD",
+        "KeySchema": [
+          {
+            "AttributeName": "key",
+            "KeyType": "HASH"
+          }
+        ],
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "key",
+            "AttributeType": "S"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "blanket-run"
+          },
+          {
+            "Key": "Environment",
+            "Value": {
+              "Ref": "TablePrefix"
+            }
+          },
+          {
+            "Key": "DataMode",
+            "Value": "synthetic"
+          }
+        ]
+      }
+    }
+  }
+}

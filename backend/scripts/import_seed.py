@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import json
-import re
+import os
 import secrets
 from collections import Counter
 from datetime import datetime, timezone
@@ -13,6 +13,7 @@ import boto3
 from botocore.config import Config
 
 from backend.app.config import synthetic_prefix
+from backend.app.dynamo_access import connect
 from backend.app.dynamo_repository import KEYS, TABLES, DynamoRepository, _decode, _encode_record, _item
 from backend.app.records import IDS, contact
 from backend.app.seed_data import Seed
@@ -118,6 +119,8 @@ def main():
     target.add_argument("--local-port", type=int)
     target.add_argument("--approved-account")
     parser.add_argument("--region")
+    parser.add_argument("--profile", default=os.environ.get("AWS_PROFILE", "blanket-run"))
+    parser.add_argument("--expected-sha256", help="Required for an AWS apply. Use the reviewed offline plan.")
     args = parser.parse_args()
     seed = generate()
     if args.operation == "plan":
@@ -131,15 +134,15 @@ def main():
             aws_access_key_id=secrets.token_hex(10), aws_secret_access_key=secrets.token_hex(20),
             config=Config(proxies={}),
         )
-    elif args.approved_account and re.fullmatch(r"[0-9]{12}", args.approved_account) and args.region:
-        config = Config(ignore_configured_endpoint_urls=True)
-        session = boto3.Session(region_name=args.region)
-        if session.client("sts", config=config).get_caller_identity()["Account"] != args.approved_account:
-            parser.error("AWS account mismatch")
-        client = session.client("dynamodb", config=config)
+        repo = DynamoRepository(client, args.prefix)
+    elif args.approved_account and args.region:
+        if args.prefix.endswith("-race-synthetic"):
+            parser.error("Reservation test tables cannot receive a dataset import")
+        if args.operation == "apply" and args.expected_sha256 != describe(manifest(seed))["sha256"]:
+            parser.error("Provide --expected-sha256 matching the reviewed offline plan")
+        repo = connect(args.profile, args.region, args.approved_account, args.prefix)
     else:
         parser.error("Explicit local port or approved AWS account and region required")
-    repo = DynamoRepository(client, args.prefix)
     print(json.dumps(import_or_verify(repo, seed, apply=args.operation == "apply"), indent=2))
 
 

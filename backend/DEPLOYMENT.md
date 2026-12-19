@@ -1,5 +1,9 @@
 # AWS deployment runbook for a synthetic review environment
 
+For the DynamoDB-only Sydney proposal, use the [dedicated runbook](aws/DYNAMODB.md)
+and [table template](aws/dynamodb.template.json). Its development and test
+stacks must remain separate from any hosted Lambda deployment.
+
 **Approval boundary.** Phase 5A ends with local validation. The following
 cloud steps are a handoff for the AWS owner after explicit account, region,
 cost and security approval. No account, deployment, schedule or paid route
@@ -90,11 +94,13 @@ cloud import only**, substitute the approved account, region and prefix.
 These commands make real service calls and may incur charges.
 
 ```powershell
-& $python -m backend.scripts.import_seed apply --approved-account $account --region $region --prefix $prefix
-& $python -m backend.scripts.import_seed verify --approved-account $account --region $region --prefix $prefix
+& $python -m backend.scripts.import_seed apply --profile $profileName --approved-account $account --region $region --prefix $prefix --expected-sha256 $reviewedHash
+& $python -m backend.scripts.import_seed verify --profile $profileName --approved-account $account --region $region --prefix $prefix
 ```
 
-The cloud path checks the calling account via STS. Each of 16 transactions
+Use the independently approved account and offline plan digest. The cloud
+path checks the caller via STS and all table definitions via DescribeTable.
+Combine the metadata policy with the appropriate data policy. Each of 16 transactions
 uses up to 80 conditional creates and an atomic audit marker. Restart the
 same apply command after an interruption. Complete matching chunks are skipped.
 Modified records, unexpected keys, missing parts of a recorded transaction

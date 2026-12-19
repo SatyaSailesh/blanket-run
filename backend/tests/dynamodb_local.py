@@ -1,5 +1,6 @@
 """Opt-in emulator integration. This module never accepts a remote endpoint."""
 
+import asyncio
 import os
 import re
 import secrets
@@ -11,11 +12,15 @@ from pathlib import Path
 from unittest.mock import patch
 
 import boto3
+import httpx
+import jwt
 from botocore.config import Config
 
-from backend.app.config import BACKEND
-from backend.app.dynamo_repository import DynamoRepository, KEYS
+from backend.app.config import BACKEND, Settings
+from backend.app.dynamo_repository import DynamoRepository
+from backend.app.factory import create_app
 from backend.app.repositories import RuleViolation
+from backend.app.security import AUDIENCE, ISSUER
 from backend.tests.reservation_cases import ReservationCases
 from backend.tests.lifecycle_cases import LifecycleCases, SHELTER
 from backend.tests.weather_cases import WeatherCases
@@ -24,6 +29,9 @@ from backend.app.contracts.blanket_run import Completion
 from backend.app.records import VerificationCode
 from backend.scripts.generate_dataset import generate
 from backend.scripts.import_seed import import_or_verify
+from backend.scripts.dynamo_check import reconcile, smoke
+from backend.tests.aws_reservations import CASES, run_case
+from backend.scripts.dynamo_template import template
 
 
 class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, DonationToReceipt, unittest.TestCase):
@@ -67,13 +75,72 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, Do
         cls.client.list_tables(Limit=1)
 
     def setUp(self):
-        self.repo = DynamoRepository(self.client, "test-" + secrets.token_hex(5))
-        for name, key in KEYS.items():
+        self.repo = self.tables()
+
+    def tables(self, suffix=""):
+        repo = DynamoRepository(self.client, "test-" + secrets.token_hex(5) + suffix)
+        for name, resource in template()["Resources"].items():
+            props = resource["Properties"]
             self.client.create_table(
-                TableName=self.repo.table(name), BillingMode="PAY_PER_REQUEST",
-                KeySchema=[{"AttributeName": key, "KeyType": "HASH"}],
-                AttributeDefinitions=[{"AttributeName": key, "AttributeType": "S"}],
+                TableName=repo.table(name), BillingMode=props["BillingMode"],
+                KeySchema=props["KeySchema"], AttributeDefinitions=props["AttributeDefinitions"],
             )
+        return repo
+
+    def test_cloud_race_runner_refuses_dev_and_nonempty_stacks(self):
+        with self.assertRaisesRegex(ValueError, "dedicated"):
+            run_case(self.repo, "stock")
+        for scenario in CASES:
+            with self.subTest(scenario=scenario):
+                repo = self.tables("-race-synthetic")
+                result = run_case(repo, scenario)
+                self.assertTrue(result["reconciled"])
+                if scenario == "stock":
+                    self.assertEqual((result["available"], result["reserved"]), (20, 30))
+                with self.assertRaisesRegex(ValueError, "empty"):
+                    run_case(repo, scenario)
+
+    def test_ledger_reservation_custody_receipt_and_drift(self):
+        self.prepare()
+        self.assertEqual(reconcile(self.repo, None)["reserved"], 30)
+        self.collect()
+        self.assertEqual(reconcile(self.repo, None)["in_transit"], 30)
+        self.act("completeDelivery", SHELTER, Completion(received_quantity=30, confirmation_code=self.issue()))
+        self.assertEqual(reconcile(self.repo, None)["delivered"], 30)
+        self.client.update_item(TableName=self.repo.table("Shelters"), Key={"shelter_id": {"S": "S0"}},
+                                UpdateExpression="SET existing_blankets = :n",
+                                ExpressionAttributeValues={":n": {"N": "0"}})
+        with self.assertRaisesRegex(ValueError, "Shelter balance"):
+            reconcile(self.repo, None)
+
+    def test_dev_server_reads_seed_and_reconciles_partial_donation(self):
+        seed = generate()
+        import_or_verify(self.repo, seed, apply=True)
+        settings = Settings(repository_backend="dynamodb", table_prefix="test-dev-synthetic",
+                            local_jwt_secret=secrets.token_hex(32))
+        now = int(time.time())
+        token = jwt.encode(dict(sub="operator", role="admin", iss=ISSUER, aud=AUDIENCE, iat=now,
+                                exp=now + 120), settings.local_jwt_secret, algorithm="HS256")
+        with patch("backend.app.dynamo_access.connect", return_value=self.repo):
+            app = create_app(settings)
+
+        async def verify():
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost/api/v1/",
+                                         headers={"Authorization": "Bearer " + token}) as api:
+                self.assertEqual((await api.get("dashboard")).json()["available_blankets"], 5000)
+                donation = await api.post("donations", headers={"Idempotency-Key": "gift"},
+                                          json={"centre_id": "C001", "quantity": 10, "donor_name": "Demo"})
+                self.assertEqual(donation.status_code, 200)
+                for _ in range(2):
+                    result = await api.post("donations/" + donation.json()["donation_id"] + "/verify",
+                                            headers={"Idempotency-Key": "receipt"}, json={"accepted_quantity": 7})
+                    self.assertEqual(result.status_code, 200)
+                self.assertEqual((await api.get("dashboard")).json()["available_blankets"], 5007)
+
+        asyncio.run(verify())
+        self.assertEqual(reconcile(self.repo, seed)["accepted"], 6007)
+        with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
+            import_or_verify(self.repo, seed, apply=True)
 
     def test_condition_failing_mid_transaction_creates_no_partial_state(self):
         self.load()
@@ -119,6 +186,12 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, Do
         self.assertEqual(result["rows"], 1270)
         self.assertEqual(import_or_verify(self.repo, seed, apply=True)["transactions_written"], 0)
         self.assertTrue(import_or_verify(self.repo, seed)["reconciled"])
+        with patch.object(self.client, "transact_write_items", side_effect=AssertionError("Unexpected write")):
+            self.assertEqual(smoke(self.repo)["available_blankets"], 5000)
+            self.assertEqual(reconcile(self.repo, seed), {
+                "reconciled": True, "opening": 0, "accepted": 6000, "available": 5000, "reserved": 0,
+                "delivered": 1000, "in_transit": 0, "active_drivers": 0, "centres": 20,
+            })
         data = self.repo.snapshot()
         self.assertEqual(sum(c.available_blankets for c in data.centres), 5000)
         self.assertEqual(sum(d.received_quantity for d in data.deliveries), 1000)
@@ -127,6 +200,8 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, Do
                                 ExpressionAttributeValues={":n": {"N": "0"}})
         with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
             import_or_verify(self.repo, seed, apply=True)
+        with self.assertRaisesRegex(ValueError, "Centre balance"):
+            reconcile(self.repo, seed)
 
     def test_rejected_completion_restores_code_and_custody(self):
         self.prepare()

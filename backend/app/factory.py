@@ -39,7 +39,11 @@ def create_app(
         openapi_url="/openapi.json" if development else None,
     )
     if repository is None:
-        if settings.app_env == "development":
+        if settings.repository_backend == "dynamodb":
+            from .dynamo_access import development_repository
+
+            repository = development_repository(settings)
+        elif development:
             from backend.scripts.generate_dataset import generate
             from .sqlite_repository import SQLiteRepository
 

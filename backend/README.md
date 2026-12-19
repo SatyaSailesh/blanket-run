@@ -11,6 +11,24 @@ Run the commands in PowerShell from the repository root with Python 3.12.
 The frontend should read the API. The [generator](scripts/generate_dataset.py)
 is the only source of seed data. The shared examples remain independent contract fixtures.
 
+## Sydney DynamoDB integration
+
+The [DynamoDB runbook](aws/DYNAMODB.md) includes the table map, explicit
+repository selection, permissions, costs, seeding, smoke checks, race tests
+and cleanup. The [CloudFormation template](aws/dynamodb.template.json) is a
+review artifact. Deploy only after approval. Check its consistency offline
+with `python -m backend.scripts.dynamo_template`.
+
+The local development requirements include `botocore[crt]` for profiles using
+`aws login`. It installs the matching `awscrt` dependency. The Lambda build
+uses its execution role and a separate requirements lock. Keep
+`REPOSITORY_BACKEND=sqlite` for normal local testing. For an approved isolated
+stack only, `REPOSITORY_BACKEND=dynamodb` also requires `AWS_PROFILE`,
+`AWS_REGION`, `AWS_EXPECTED_ACCOUNT_ID`, `TABLE_PREFIX` ending in
+`-dev-synthetic` and a local signing secret. The profile and region alone
+never select remote storage. The SQLite-only code, weather and expiry commands
+refuse to run with DynamoDB selected.
+
 ## First-time setup
 
 ```powershell
@@ -32,7 +50,7 @@ its contents and add a random `LOCAL_JWT_SECRET` of at least 32 bytes.
 
 ## Generate and seed
 
-Starting the development server automatically initializes an empty database at
+Starting the default SQLite development server initializes an empty database at
 `backend/.local/blanket-run.sqlite3`. Subsequent starts preserve existing records.
 To validate the seed, export a portable JSON file, and import it into a separate
 database, run these commands once with fresh output paths.
