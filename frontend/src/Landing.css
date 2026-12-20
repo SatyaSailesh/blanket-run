@@ -1,0 +1,138 @@
+.winter-site {
+  --night: #0c1719;
+  --ice: #f2ecde;
+  --mist: #d2d7cd;
+  --amber: #e2b667;
+  background: var(--night);
+  color: var(--ice);
+}
+.winter-wrap { width: min(88%, 1320px); margin-inline: auto }
+.winter-header { position: relative; z-index: 2; background: #0b1420; border-color: #253446 }
+.winter-header .winter-wrap, .winter-footer {
+  display: flex; justify-content: space-between; align-items: center; gap: 15px; min-height: 76px
+}
+.winter-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap }
+.winter-header nav { display: flex; align-items: center; justify-content: end; width: auto; order: 0; gap: 11px }
+.winter-header nav a { min-height: 44px; flex: none; padding: 8px 12px; border-radius: 5px }
+.winter-header nav a:hover, .winter-motion:hover { background: #26394c }
+.winter-header-link { border: 1px solid #566479 }
+.winter-motion {
+  width: 44px; min-height: 44px; padding: 0; justify-content: center; color: var(--ice);
+  background: #142334; border-color: #566479; border-radius: 5px
+}
+.winter-motion svg { width: 16px }
+.winter-skip { position: absolute; top: 6px; left: 6px; z-index: 4; transform: translateY(-150%); background: var(--amber); color: #121b25; padding: 10px }
+.winter-skip:focus { transform: none }
+.winter-hero { min-height: max(650px, calc(100svh - 76px)); display: grid; align-items: center; position: relative; isolation: isolate; }
+.winter-hero-content { padding-block: clamp(66px, 13vh, 132px) }
+.winter-kicker {
+  display: flex; align-items: center; gap: 12px; color: var(--amber); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .2em; font-size: 11px
+}
+.winter-kicker span { width: 28px; height: 1px; background: currentColor }
+.winter-hero h1, .winter-chapter h2 {
+  color: var(--ice); font-family: Georgia, serif; font-weight: 400; letter-spacing: -.058em;
+  line-height: .96; text-wrap: balance
+}
+.winter-hero h1 { font-size: clamp(65px, 9.1vw, 150px); margin: 23px 0 }
+.winter-hero h1 em { color: #dce9f3; font-weight: 400 }
+.winter-intro { color: var(--mist); max-width: 39ch; font-size: clamp(16px, 1.65vw, 21px); line-height: 1.6 }
+.winter-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 25px; margin-top: 33px }
+.winter-button, .winter-text-link { display: inline-flex; align-items: center; gap: 17px; font-weight: 700; min-height: 46px }
+.winter-button { background: var(--amber); color: #15212d; padding: 10px 18px; border-radius: 4px }
+.winter-button:hover { background: #ffe0bb }
+.winter-text-link { color: var(--ice) }
+.winter-text-link:hover { color: var(--amber) }
+.winter-journey { position: relative; isolation: isolate; background-color: #172626 }
+.winter-stage {
+  position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; z-index: -1;
+  background: #283a4c url('/winter-pass.webp') 68% center / cover no-repeat
+}
+.winter-stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg,#080f1ae8,#0a142479 45%,transparent 80%);
+}
+.winter-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .5s ease }
+.winter-canvas.is-ready { opacity: 1 }
+.winter-chapter { min-height: 83svh; width: min(88%, 1320px); margin-inline: auto; display: grid; align-items: center }
+.winter-chapter-copy { padding-block: 40px; max-width: 450px }
+.winter-chapter h2 { font-size: clamp(49px, 6.3vw, 99px); margin-block: 16px 23px }
+.winter-chapter p:not(.winter-kicker) { max-width: 36ch; color: var(--ice); font-size: 18px; line-height: 1.6 }
+.winter-chapter .winter-button { margin-top: 25px }
+.winter-journey[data-truck-hover] { cursor: pointer }
+.winter-request {
+  position: fixed; inset: 0 auto 0 6%; margin: auto 0; width: min(430px, 44vw); max-height: 90svh;
+  padding: clamp(20px, 3vw, 32px); overflow: auto; overscroll-behavior: contain;
+  color: var(--ice); background: #132130; border: 1px solid #566479; border-radius: 8px;
+  box-shadow: 0 18px 80px #050a15a8;
+}
+.winter-request::backdrop { background: linear-gradient(90deg,#09122180, transparent 72%) }
+.winter-request[open] { animation: request-reveal .45s ease both }
+@keyframes request-reveal {
+  from { opacity: 0; transform: translateY(14px) }
+  to { opacity: 1; transform: translateY(0) }
+}
+.winter-request h2 { color: inherit; font: 400 clamp(29px, 4vw, 46px)/1 Georgia, serif; margin: 3px 38px 16px 0 }
+.winter-request h3 { font-size: 18px; margin-block: 12px 5px }
+.winter-request :is(p, a) { overflow-wrap: anywhere }
+.winter-request p { margin-block: 8px }
+.winter-request .request-mode { color: var(--amber); font-size: 14px }
+.winter-request .request-close {
+  position: absolute; inset: 12px 12px auto auto; width: 44px; height: 44px;
+  justify-content: center; padding: 0; color: var(--ice); background: #24374a; border-color: #566479; font-size: 22px
+}
+.request-details { margin-block: 10px; font-size: 14px; color: #d9e1eb }
+.request-details :is(summary, dd) { color: inherit }
+.request-details summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px }
+.request-details dl, .request-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px }
+.request-details dl div { display: flex; justify-content: space-between; gap: 4px }
+.request-fields { display: grid; gap: 12px; margin-top: 14px }
+.request-fields fieldset { min-width: 0; display: grid; gap: 12px }
+.request-fields fieldset[hidden] { display: none }
+.request-fields label { display: grid; gap: 5px; min-width: 0; font-size: 14px }
+.request-fields :is(input, select, textarea) {
+  box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px;
+  color: #142334; background: #f5f2eb; border: 1px solid #d9e1eb; border-radius: 4px; font-size: 16px
+}
+.request-fields textarea { resize: vertical }
+.request-fields .winter-button { justify-self: start }
+.request-links { display: grid; gap: 10px; margin-top: 16px }
+.request-links a { color: var(--amber); text-decoration: underline }
+.request-receipt { animation: request-reveal .4s ease both }
+.winter-site[data-motion="reduced"] :is(.winter-request, .request-receipt) { animation: none }
+.winter-caption { position: absolute; z-index: 1; bottom: 16px; right: 6%; color: var(--ice); background: #0b1420; padding: 5px 9px; font-size: 12px }
+.winter-footer { position: relative }
+.winter-footer .winter-credits { color: var(--mist); text-decoration: underline; text-underline-offset: 3px }
+@media (max-width: 420px) { .winter-footer { flex-wrap: wrap; gap: 0 12px } }
+@supports (animation-timeline: view()) {
+  .winter-chapter-copy {
+    animation: winter-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 85%;
+  }
+  @keyframes winter-reveal { from { transform: translateY(18px) } to { transform: translateY(0) } }
+}
+.winter-footer { min-height: 100px }
+[data-motion="reduced"] .winter-stage { position: absolute; height: 100%; width: 100%; margin: 0 }
+[data-motion="reduced"] .winter-chapter { min-height: 0; padding-block: 36px }
+@media (max-width: 680px) {
+  .winter-request { inset: auto 0 0; margin: 0 auto; width: min(94%, 430px); max-height: 71svh }
+  .winter-wrap, .winter-chapter { width: 90% }
+  .winter-header .winter-wrap { min-height: 66px; gap: 5px }
+  .winter-brand { gap: 6px }
+  .winter-brand img { width: 28px; height: 28px }
+  .winter-header nav { gap: 4px }
+  .winter-header nav a { font-size: 12px; padding-inline: 6px; flex-direction: row; gap: 3px }
+  .winter-motion { width: 38px }
+  .winter-hero { min-height: max(590px, calc(100svh - 66px)); align-items: end }
+  .winter-hero-content { padding-block: 76px 52px }
+  .winter-hero h1 { font-size: clamp(47px, 12.5vw, 80px) }
+  .winter-stage::after { background: linear-gradient(0deg,#080f1aec 11%,#0a142470 58%,transparent 77%) }
+  .winter-chapter { align-items: end; min-height: 88svh }
+  .winter-chapter-copy { padding-bottom: 68px }
+  .winter-chapter p:not(.winter-kicker) { font-size: 16px }
+}
+@media (max-width: 370px) {
+  .winter-header-link span { display: none }
+  .winter-brand { font-size: 13px }
+}

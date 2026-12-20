@@ -1,11 +1,36 @@
 @import "tailwindcss";
-body { background:#f5f7f4; color:#56665f; font: 15px/1.5 "Segoe UI", sans-serif; }
-b,h1,h2,dd,.brand { color:#132f26 }
-h1 {font-size:clamp(23px,3vw,32px);font-weight:700;letter-spacing:-.04em}
-h2 {font-size:19px;font-weight:650;letter-spacing:-.02em}
-button,.action,input {display:inline-flex;align-items:center;gap:9px;background:white;border:1px solid #dbe3dd;border-radius:10px;padding:10px 16px;color:#144c39;font-weight:600;font-size:14px}
+:root {
+  --ink:#142638;
+  --pine:#254d69;
+  --gold:#ffce98;
+  --line:#d4dee7;
+  --paper:#eef3f7;
+  --curve:cubic-bezier(.18,.75,.26,1);
+  --display:Georgia, "Times New Roman", serif;
+}
+body {background:var(--paper); color:#42586c; font:15px/1.5 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums}
+b,h1,h2,dd,.brand {color:var(--ink)}
+h1,h2,.brand {font-family:var(--display); font-weight:700; letter-spacing:-.035em; line-height:1.14}
+h1 {font-size:clamp(27px,4vw,52px)}
+h2 {font-size:clamp(22px,2vw,28px)}
+button,.action,input,select {
+  display:inline-flex; align-items:center; gap:9px;
+  background:white; border:1px solid var(--line); border-radius:12px;
+  min-height:44px; padding:10px 16px; color:var(--pine); font-weight:600; font-size:14px
+}
 input {width:min(100%,360px)}
-button,summary {cursor:pointer}
-button:hover,nav a:hover {background:#e3efe8}
+button,summary,select {cursor:pointer}
+button:hover,nav a:hover {background:#e9f0f7}
 button:disabled {opacity:.55}
-summary {color:#09604a;font-weight:600}
+summary {color:var(--pine);font-weight:600}
+a,button,summary {transition:color .2s,background-color .2s,transform .25s var(--curve)}
+:focus-visible {outline:3px solid #147cbd;outline-offset:3px}
+button:active,.action:active {transform:translateY(2px)}
+@keyframes arrive {from {opacity:0;transform:translateY(12px)}}
+@keyframes stretch {from {transform:scaleX(0)}}
+@keyframes spin {to {transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none !important;transition:none !important;scroll-behavior:auto !important}
+}
+[data-motion="reduced"] * {animation:none !important;transition:none !important}
+[data-motion="reduced"] *::before,[data-motion="reduced"] *::after {animation:none !important;transition:none !important}

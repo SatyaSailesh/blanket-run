@@ -1,0 +1,200 @@
+.operations {
+  --ink: #1b302e;
+  --pine: #285046;
+  --line: #deded2;
+  --gold: #f3cd87;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 100svh;
+  background: #f5f3eb;
+  color: #40574f;
+}
+.workspace-skip {
+  position: fixed;
+  z-index: 4;
+  inset: 12px auto auto 12px;
+  transform: translateY(-160%);
+  background: var(--gold);
+  color: var(--ink);
+  padding: 10px 14px;
+}
+.workspace-skip:focus {transform: none}
+.operations .workspace-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  min-height: 100svh;
+  padding: 30px 18px 22px;
+  color: #f4f0e1;
+  background: #142b29;
+  border: 0;
+}
+.workspace-brand {display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 25px}
+.workspace-brand img {flex: none; width: 34px}
+.operations .workspace-sidebar nav {display: grid; width: 100%; gap: 5px; order: 0}
+.operations .workspace-sidebar nav a {
+  min-height: 46px;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #e4ede2;
+}
+.operations .workspace-sidebar nav a[aria-current] {background: #2d4d42; box-shadow: inset 3px 0 #f3cd87}
+.operations .workspace-sidebar nav a:hover {background: #37574c}
+.workspace-journey {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 8px 12px;
+  border: 1px solid #6d8176;
+  border-radius: 6px;
+  font-weight: 650;
+}
+.workspace-journey:hover {background: #2d4d42}
+.workspace-body {min-width: 0}
+.workspace-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 74px;
+  padding-block: 10px;
+}
+.workspace-context {font-weight: 700; color: var(--ink)}
+.operations .motion-switch {border-color: #9aa79a; color: var(--pine); width: 44px; min-height: 44px}
+.operations .motion-switch:hover {background: #e4ebe0}
+.workspace-hero {
+  min-height: 325px;
+  padding: clamp(22px, 4.3vw, 62px);
+  border-radius: 14px;
+  background: linear-gradient(90deg,#142a27 0%,#142a27e8 27%,#142a2765 62%,#142a2714),
+    url('/winter-pass.webp') 67% 52% / cover;
+  color: #fffaeb;
+}
+.workspace-hero-copy {max-width: 370px}
+.workspace-hero h1 {
+  color: inherit;
+  font: 400 clamp(46px, 6vw, 82px)/.98 Georgia, serif;
+  letter-spacing: -.065em;
+}
+.workspace-hero p {color: #e5eee2; margin-top: 12px; line-height: 1.55}
+.workspace-hero-stat {display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 12px; margin: 19px 0}
+.workspace-hero-stat strong {font: 400 clamp(29px, 4vw, 48px)/1 Georgia, serif; color: var(--gold); letter-spacing: -.04em}
+.workspace-hero .action {display: inline-flex; align-items: center; margin-top: 4px}
+.operations .dashboard {gap: 17px}
+.workspace-metrics {display: grid; grid-template-columns: repeat(3,minmax(0,1fr))}
+.operations :is(.panel,.metric) {background: #fffdf7; border-color: var(--line); box-shadow: 0 4px 15px #31443609}
+.operations .metric:hover {background: #f4f7ed}
+.operations .metric p {color: #40574f}
+.inventory-photo {overflow: hidden; border-radius: 9px; background: #e6ebe2}
+#blanket-inventory {scroll-margin-top: 16px}
+.inventory-photo img {display: block; width: 100%; height: auto}
+.inventory-photo figcaption {padding: 6px 10px; font-size: 12px}
+.inventory-impact {border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px}
+.donation-fields {display: flex; align-items: end; flex-wrap: wrap; gap: 10px}
+.donation-fields label {display: grid; gap: 4px; min-width: 0}
+.management-panel > summary {font-weight: 700; color: var(--ink)}
+.management-panel[open] > summary {margin-bottom: 14px}
+.management-panel > :is(p, ul, .toolbar) {margin-bottom: 12px}
+.management-form, .management-form > fieldset {display: grid; gap: 16px; justify-items: start; min-width: 0}
+.management-form fieldset {min-width: 0}
+.management-form :is(input:not([type=hidden]), select, textarea) {width: 100%; min-width: 0; min-height: 44px}
+.management-form textarea {background: #fffefa; border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical}
+.management-form label {display: grid; gap: 4px; width: 100%; min-width: 0}
+.management-form legend {font-weight: 650; margin-bottom: 6px}
+.management-form > fieldset, .management-grid {width: 100%}
+.management-grid {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 14rem),1fr)); gap: 10px 16px}
+.management-wide {grid-column: 1 / -1}
+.operations .row i,.operations .bar span {background: #408268}
+.operations .row .gold,.operations .bar span+span {background: #ca8b3f}
+.operations .priority-list button[aria-pressed=true] {background: #e4ede1}
+.operations .banner {
+  border: 1px solid var(--line);
+  border-left: 4px solid #ab722f;
+  background: #e5ece1;
+  color: var(--ink);
+}
+.operations .banner h1 {color: inherit; font-weight: 400; letter-spacing: -.05em}
+.operations .banner p {color: #40574f}
+.workspace-footer {
+  margin-top: 26px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.operations .directory {margin-top: 0}
+.operations .filters {
+  padding: 13px;
+  background: #fffdf7;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.operations .filters input {max-width: none}
+.operations .filters input::placeholder {color: #63756d}
+.operations .records .record-title .badge {background: #e5ede0; color: #244639}
+.operations .records .record-icon {background: #e5ede0}
+.operations .filmstrip {max-width: 800px; margin: 12px auto 20px}
+.operations .filmstrip button {background: #fffdf7; border-radius: 8px; padding: 5px; min-width: 0}
+.operations .filmstrip button:hover {background: #e3ede2}
+.operations .filmstrip button[aria-pressed=true] {background: #2c5145}
+.operations .filmstrip .filmstrip-art {display: block; border-radius: 4px; background: #d8e8db}
+.operations .filmstrip .entity-art {display: block; width: 100%; height: clamp(38px,6vw,75px)}
+.operations .filmstrip button span:last-child {padding-inline: 3px}
+.operations .carousel .panel {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(0, 1.6fr);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.operations .carousel .record-title {display: flex}
+.operations .carousel .record-icon {display: none}
+.profile-art {display: grid; place-items: center; background: #dce9de; min-width: 0; overflow: hidden}
+.profile-art .entity-art {width: 100%; max-width: 340px; height: auto}
+.operations .carousel .profile-record {min-width: 0; padding: clamp(16px,3vw,30px)}
+.profile-population {padding-bottom: 10px}
+.profile-population dl {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; padding-block: 4px}
+.profile-population dd {font-weight: 650}
+.workspace-body:focus-visible {outline-offset: -4px}
+@media (max-width: 960px) {
+  .operations {grid-template-columns: 180px minmax(0,1fr)}
+  .operations .workspace-sidebar {padding-inline: 12px}
+  .workspace-brand {font-size: 22px}
+  .workspace-brand img {width: 30px}
+}
+@media (max-width: 750px) {
+  .operations {display: block}
+  .operations .workspace-sidebar {
+    position: relative;
+    display: grid;
+    min-height: 0;
+    grid-template-columns: 1fr auto;
+    gap: 12px 8px;
+    padding: 12px 4%;
+    align-items: center;
+  }
+  .operations .workspace-sidebar nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  .operations .workspace-sidebar nav a {flex-direction: row; gap: 5px; padding: 5px; text-align: left}
+  .workspace-journey {gap: 5px; margin: 0; font-size: 12px; padding-inline: 8px}
+  .workspace-journey svg {width: 14px}
+  .workspace-top {min-height: 62px}
+  .workspace-hero {min-height: 275px; background-position: 58% 50%; padding: 26px 20px}
+}
+@media (max-width: 480px) {
+  .workspace-metrics .metric {padding: 10px 8px}
+  .workspace-metrics .metric > svg {display: none}
+  .workspace-metrics .metric p {font-size: 12px}
+  .workspace-context {font-size: 13px}
+  .operations .carousel .panel {grid-template-columns: minmax(0,1fr)}
+  .profile-art .entity-art {max-width: 190px}
+  .operations .carousel .record-title {text-align: left; align-items: flex-start}
+}
