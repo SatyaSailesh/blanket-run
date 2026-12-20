@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ApiFailure, localEntityId, mock, post } from './api'
+import { ApiFailure, localEntityId, mock, post, readOnly } from './api'
 import type { Donation, DonationCreate, DonationVerify } from './blanket-run-contract/types'
 import { useResource } from './useResource'
 import { StatusPill } from './WorkspaceVisuals'
+import { publicDemo } from './demoSession'
 
 type Intent = {key: 'createDonation'; body: DonationCreate; idempotencyKey: string} |
   {key: 'verifyDonation'; id: string; body: DonationVerify; idempotencyKey: string}
@@ -18,9 +19,9 @@ export default function Donations({role, centreFilter = ''}: {role: string; cent
   const [retry, setRetry] = useState(false)
   const pending = useRef<Intent | undefined>(undefined)
   const sending = useRef(false)
-  const mayVerify = !mock && (role === 'admin' || role === 'centre')
+  const mayVerify = !mock && !readOnly && (role === 'admin' || role === 'centre')
   const scopedCentre = role === 'centre' ? localEntityId() : ''
-  const centres = useResource('listCentres', undefined, mayVerify)
+  const centres = useResource('listCentres', undefined, mayVerify || publicDemo)
   const rows = data?.filter(row => (!centreFilter || row.centre_id === centreFilter) && [row.donation_id, row.centre_id, row.status].some(
     value => value.toLowerCase().includes(query.trim().toLowerCase()),
   )).sort((first, second) => Date.parse(second.created_at) - Date.parse(first.created_at))
@@ -89,10 +90,14 @@ export default function Donations({role, centreFilter = ''}: {role: string; cent
     {retry && <button className="justify-self-start" disabled={busy} onClick={() => {
       if (pending.current) void run(pending.current)
     }}>Retry submission</button>}
-    {!mock && !retry && <form className="panel grid gap-3" key={receipt?.record.donation_id ?? 'entry'} onSubmit={register}>
+    {!mock && !readOnly && !retry && <form className="panel grid gap-3" key={receipt?.record.donation_id ?? 'entry'} onSubmit={register}>
       <h2>Register a donation</h2>
       <div className="donation-fields">
-        <label>Collection centre ID<input name="centre" required maxLength={80} readOnly={Boolean(scopedCentre)} defaultValue={scopedCentre || centreFilter}/></label>
+        <label>Collection centre ID{publicDemo && !scopedCentre ?
+          <select name="centre" required defaultValue={centreFilter}><option value="">Select a centre</option>
+            {centres.data?.filter(c=>c.status==='active').map(c=><option key={c.centre_id} value={c.centre_id}>{c.centre_id} · {c.name}</option>)}
+          </select> :
+          <input name="centre" required maxLength={80} readOnly={Boolean(scopedCentre)} defaultValue={scopedCentre || centreFilter}/>}</label>
         <label>Donor name<input name="donor" required/></label>
         <label>Blankets to register<input name="quantity" type="number" min={1} step={1} required/></label>
       </div>

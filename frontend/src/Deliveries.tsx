@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { delivery, mock } from './api'
+import { delivery, mock, readOnly } from './api'
 import type { AllocationCandidate, Delivery } from './blanket-run-contract/types'
 import { useResource } from './useResource'
 import { DeliveryControls } from './DeliveryControls'
@@ -66,7 +66,7 @@ function Detail({record,role,refresh,inScope,onOutcome}: {
       {beforePickup.includes(data.status) && <p>Reservation expires {new Date(data.reservation_expires_at).toLocaleString()}</p>}
       <p>Updated {new Date(data.updated_at).toLocaleString()}</p>
     </>}
-    {!mock && data && <DeliveryControls record={data} role={role}
+    {!mock && !readOnly && data && <DeliveryControls record={data} role={role}
       blocked={!readable || revision !== loadedRevision || Date.parse(record.updated_at) > Date.parse(data.updated_at)}
       onUpdate={(next, action) => {
         onOutcome(data, next, action)

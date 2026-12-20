@@ -3,6 +3,7 @@ import { Icon } from './Icon'
 import { mock } from './api'
 import { LocalTokenForm, ShelterRequestForm } from './ShelterRequest'
 import type { CargoPhase } from './requestCargo'
+import { demoEntry, publicDemo, secureEntry } from './demoSession'
 import './Landing.css'
 
 const chapters = [
@@ -12,13 +13,15 @@ const chapters = [
   { title: 'Coordinate relief.', label: 'Operations', text: 'Open the operations workspace to review stock, allocations and delivery status.' },
 ]
 
-export function Landing({ reduced, system, toggle, role, connect, hosted, signedIn, signIn }: {
+export function Landing({ reduced, system, toggle, role, connect, hosted, signedIn, signIn, access }: {
   reduced: boolean; system: boolean; toggle: () => void; role: string; connect: (value: string) => void
   hosted: boolean; signedIn: boolean; signIn: () => void
+  access?: { busy: boolean; error: string; start: () => void }
 }) {
   const journey = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
+  const accessHeading = useRef<HTMLHeadingElement>(null)
   const phase = useRef<CargoPhase>('idle')
   const [rendering, setRendering] = useState(false)
   const [opened, setOpened] = useState(false)
@@ -27,9 +30,11 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
   const [confirmed, setConfirmed] = useState(false)
   const [formVersion, setFormVersion] = useState(0)
   const allowed = mock || role === 'shelter' || (hosted && signedIn)
+  const showingAccess = Boolean(access)
 
   // Keep the raycast callback independent of auth renders so login doesn't reset the stage.
   function openRequest() {
+    if (accessHeading.current) return
     const panel = dialog.current
     if (!panel || panel.open) return
     panel.showModal()
@@ -44,6 +49,13 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
   useEffect(() => {
     if (location.hash === '#journey') document.getElementById('journey')?.scrollIntoView()
   }, [])
+
+  useEffect(() => {
+    if (showingAccess) {
+      dialog.current?.close()
+      accessHeading.current?.focus({preventScroll: true})
+    }
+  }, [showingAccess])
 
   useEffect(() => {
     const section = journey.current
@@ -74,13 +86,18 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
   }, [reduced])
 
   return <div className="winter-site" data-motion={reduced ? 'reduced' : 'full'}>
-    <a className="winter-skip" href="#journey">Skip to the journey</a>
+    <a className="winter-skip" href={access ? '#dashboard' : '#journey'}
+      onClick={access ? event => { event.preventDefault(); accessHeading.current?.focus() } : undefined}>
+      {access ? 'Skip to sign-in' : 'Skip to the journey'}
+    </a>
     <header className="winter-header">
       <div className="winter-wrap">
         <a href="#home" className="winter-brand"><img src="/mark.svg" alt="" width="38" height="38"/>Blanket Run</a>
         <nav aria-label="Main navigation">
           <a href="#journey">The journey</a>
-          <a href="#dashboard" className="winter-header-link">Operations <span aria-hidden="true">↗</span></a>
+          <a href="#dashboard" className="winter-header-link" aria-current={access ? 'page' : undefined}>
+            Operations <span aria-hidden="true">↗</span>
+          </a>
           <button type="button" aria-label="Reduce motion" title="Reduce motion" className="winter-motion"
             aria-pressed={reduced} disabled={system} onClick={() => {
               if (!reduced) setRendering(false)
@@ -96,18 +113,32 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
         <canvas aria-hidden="true" ref={canvas} className={!reduced && rendering ? 'winter-canvas is-ready' : 'winter-canvas'}/>
         <p className="winter-caption">Illustrative journey</p>
       </div>
-      <section className="winter-hero" aria-labelledby="winter-title">
+      {access ? <section className="winter-hero winter-access" aria-labelledby="winter-title">
+        <div className="winter-wrap winter-hero-content">
+          <p className="winter-kicker"><span/> Relief operations</p>
+          <h1 id="winter-title" ref={accessHeading} tabIndex={-1}>Sign in to<br/><em>operations.</em></h1>
+          <p className="winter-intro">Use your approved Blanket Run account to access the relief workspace.</p>
+          <div className="winter-actions">
+            <button className="winter-button" type="button" disabled={access.busy} onClick={access.start}>
+              Continue to hosted sign-in <span aria-hidden="true">↗</span>
+            </button>
+            <a className="winter-text-link" href="#home">Back to the journey</a>
+          </div>
+          {access.busy && <p className="winter-access-message" role="status">Opening your secure session…</p>}
+          {access.error && <p className="winter-access-message" role="alert">{access.error}</p>}
+        </div>
+      </section> : <section className="winter-hero" aria-labelledby="winter-title">
         <div className="winter-wrap winter-hero-content">
           <p className="winter-kicker"><span/> Winter relief network</p>
           <h1 id="winter-title">Warmth goes<br/><em>the distance.</em></h1>
           <p className="winter-intro">Blanket Run connects donors, volunteers and shelters to get blankets where they’re needed most.</p>
           <div className="winter-actions">
-            <a className="winter-button" href="#journey">Follow the journey <span aria-hidden="true">↓</span></a>
-            <a className="winter-text-link" href="#dashboard">Open dashboard <span aria-hidden="true">↗</span></a>
+            <a className="winter-button" href={publicDemo ? '#dashboard' : demoEntry}>Explore Demo <span aria-hidden="true">↗</span></a>
+            <a className="winter-text-link" href={secureEntry}>Secure Operations Login <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-      </section>
-      <section id="journey" tabIndex={-1} className="winter-chapters" aria-label="How Blanket Run works">
+      </section>}
+      {!access && <section id="journey" tabIndex={-1} className="winter-chapters" aria-label="How Blanket Run works">
           {chapters.map(({ title, label, text }, index) => <article className="winter-chapter" key={label}>
             <div className="winter-chapter-copy">
               <p className="winter-kicker"><span/> {label}</p>
@@ -120,7 +151,7 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
                 <a className="winter-button" href="#dashboard">Open dashboard <span aria-hidden="true">↗</span></a>}
             </div>
           </article>)}
-      </section>
+      </section>}
     </main>
     <dialog ref={dialog} className="winter-request" aria-labelledby="request-title"
       onCancel={event => { if (busy) event.preventDefault() }}

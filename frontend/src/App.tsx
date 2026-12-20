@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ReducedMotion, useMotionPreference } from './motionPreference'
 import { useResource } from './useResource'
-import { connectLocal, get, localEntityId, mock } from './api'
+import { connectLocal, get, localEntityId, mock, readOnly } from './api'
 import { Icon } from './Icon'
 import { Overview } from './Overview'
 import { Landing } from './Landing'
@@ -14,6 +14,9 @@ import './App.css'
 import './Workspace.css'
 import './WorkspaceCinema.css'
 import { WorkspaceSkeleton } from './WorkspaceVisuals'
+import { DemoConsole } from './DemoConsole'
+import { demoActor, explicitSecure, publicDemo, secureEntry, selectDemoActor } from './demoSession'
+import type { DemoActor } from './publicDemo'
 
 const Directory = lazy(async () => ({default:(await import('./Directory')).Directory}))
 
@@ -36,13 +39,13 @@ function current(): Page | 'home' {
   return links.find(key => location.hash.split('?')[0] === '#' + key) ?? 'dashboard'
 }
 function Content({page,admin,hosted,role}: {admin:boolean; hosted:boolean; role:string; page:keyof typeof routes}) {
-  const readDirectory = page !== 'volunteers' || admin
+  const readDirectory = page !== 'volunteers' || admin || (publicDemo && role === 'volunteer')
   const {data,error,refreshing,refresh} = useResource(routes[page], get, readDirectory)
   const warning = error && <p className="panel text-red-800" role="alert">
     {data && 'Showing the last successful update. '}{error}
   </p>
   if (data && !Array.isArray(data)) {
-    return <main><Overview admin={role === 'admin'} data={data} refresh={refresh} refreshing={refreshing} warning={warning}/></main>
+    return <main><Overview admin={admin} data={data} refresh={refresh} refreshing={refreshing} warning={warning}/></main>
   }
   return <main className="wrap directory grid gap-5">
     <div className="toolbar banner">
@@ -53,23 +56,23 @@ function Content({page,admin,hosted,role}: {admin:boolean; hosted:boolean; role:
     </div>
     {!data && refreshing && <><p className="loading" role="status">Loading {pages[page].toLowerCase()}…</p><WorkspaceSkeleton/></>}
     {warning}
-    {!mock && page === 'centres' && admin && <CentreRegistration refresh={refresh}/>}
-    {!mock && page === 'shelters' && (admin || role === 'shelter' || hosted) &&
+    {!mock && !readOnly && page === 'centres' && admin && <CentreRegistration refresh={refresh}/>}
+    {!mock && !readOnly && page === 'shelters' && (admin || role === 'shelter') &&
       <ShelterRegistration admin={admin} hosted={hosted} refresh={refresh}/>}
     {page === 'volunteers' && (mock ?
       <p>Admin demo · Volunteer registration and management require a connected API.</p> : <>
-        <VolunteerApplication/>
-        {(admin || role === 'volunteer' || hosted) && <VolunteerAvailability
+        {!readOnly && <VolunteerApplication/>}
+        {!readOnly && (admin || role === 'volunteer') && <VolunteerAvailability
           admin={admin} entityId={hosted ? '' : localEntityId()}
           volunteers={admin && Array.isArray(data) && !error ? data.filter((row): row is Volunteer => 'volunteer_id' in row) : undefined}
           refresh={admin ? refresh : undefined}/>}
-        {admin && <ApplicationQueue/>}
+        {admin && <ApplicationQueue allowReview={!readOnly}/>}
       </>)}
-    {hosted && page === 'shelters' && Array.isArray(data) && data.length > 0 && !error &&
+    {hosted && admin && page === 'shelters' && Array.isArray(data) && data.length > 0 && !error &&
       <a className="action" href="#requests">Open shelter requests</a>}
     {page!=='dashboard' && Array.isArray(data) &&
       <Suspense fallback={<p role="status" className="loading">Loading directory…</p>}>
-        <Directory items={data} kind={page} donationHistory={!hosted && (admin || role === 'centre')}/>
+        <Directory items={data} kind={page} donationHistory={admin || role === 'centre'}/>
       </Suspense>}
   </main>
 }
@@ -82,13 +85,15 @@ export default function App() {
   const centreHistory = query.get('centre') ?? ''
   const deliveryId = query.get('delivery') ?? ''
   const [role, setRole] = useState(mock ? 'admin' : '')
+  const [practiceActor, setPracticeActor] = useState(demoActor)
+  const shownRole = publicDemo ? practiceActor.role : role
   const [invalid, setInvalid] = useState(false)
   const [signedIn, setSignedIn] = useState(hasHostedSession)
   const [authError, setAuthError] = useState('')
-  const [authBusy, setAuthBusy] = useState(!mock && hostedEnabled && atCallback)
+  const [authBusy, setAuthBusy] = useState(!publicDemo && !mock && hostedEnabled && atCallback)
   const [hostedAdmin, setHostedAdmin] = useState(false)
   const [navigationCollapsed, setNavigationCollapsed] = useState(false)
-  const hosted = !mock && hostedEnabled
+  const hosted = !publicDemo && !mock && (hostedEnabled || explicitSecure)
   useEffect(() => {
     if (!hosted) return
     const unsubscribe = watchHostedSession(() => {
@@ -113,6 +118,7 @@ export default function App() {
     return () => controller.abort()
   }, [hosted, signedIn])
   async function beginHostedSignIn() {
+    if (authBusy) return
     setAuthError('')
     setAuthBusy(true)
     try { await signInHosted() }
@@ -121,11 +127,18 @@ export default function App() {
       setAuthBusy(false)
     }
   }
-  const admin = hosted ? hostedAdmin : role === 'admin'
+  const admin = hosted ? hostedAdmin : shownRole === 'admin'
   const visible = links.filter(key => {
     if (key === 'map' || key === 'analytics') return admin
-    if (hosted) return key === 'dashboard' || key === 'centres' || key === 'shelters' || key === 'volunteers' ||
-      (key === 'deliveries' && admin)
+    if (hosted) return admin || key === 'dashboard' || key === 'centres' || key === 'shelters' ||
+      (key === 'volunteers' && !readOnly)
+    if (publicDemo) {
+      if (admin || key === 'dashboard') return true
+      if (shownRole === 'donor') return key === 'centres' || key === 'donations'
+      if (shownRole === 'centre') return ['centres','donations','deliveries'].includes(key)
+      if (shownRole === 'shelter') return ['shelters','requests','allocations','deliveries'].includes(key)
+      return key === 'volunteers' || key === 'deliveries'
+    }
     if (key === 'requests') return role === 'admin' || role === 'shelter'
     if (key === 'allocations') return role === 'admin' || role === 'shelter'
     if (key === 'deliveries') return role && role !== 'donor'
@@ -135,7 +148,7 @@ export default function App() {
     if (key === 'volunteers') return Boolean(role)
     return key === 'dashboard' || role === 'admin' || !role
   })
-  const active = page !== 'home' && (visible.includes(page) || (hosted && page === 'requests')) ? page : 'dashboard'
+  const active = page !== 'home' && visible.includes(page) ? page : 'dashboard'
   const restricted = (page === 'map' || page === 'analytics') && !admin
   const [health, report] = useState('Checking service…')
   useEffect(() => {
@@ -154,21 +167,14 @@ export default function App() {
       .catch(() => { if (!controller.signal.aborted) report('Health check failed') })
     return () => controller.abort()
   },[page])
-  if (page === 'home' && !authBusy) return <ReducedMotion.Provider value={reduced}>
+  const showHostedAccess = hosted && (authBusy || (!signedIn && page !== 'home'))
+  if (page === 'home' || showHostedAccess) return <ReducedMotion.Provider value={reduced}>
     <Landing reduced={reduced} system={system} toggle={toggle} role={role}
       hosted={hosted} signedIn={signedIn} signIn={() => { location.hash = 'dashboard' }}
+      access={showHostedAccess ? { busy: authBusy, error: authError, start: () => void beginHostedSignIn() } : undefined}
       connect={value => setRole(connectLocal(value))}/>
   </ReducedMotion.Provider>
-  if (hosted && (authBusy || !signedIn)) return <main className="wrap directory">
-    <section className="panel grid gap-4 justify-items-start">
-      <a href="#home">Blanket Run</a>
-      <h1>Sign in to operations</h1>
-      {authBusy ? <p role="status">Opening your secure session…</p> :
-        <button onClick={() => void beginHostedSignIn()}>Continue to hosted sign-in</button>}
-      {authError && <p role="alert">{authError}</p>}
-    </section>
-  </main>
-  if (!hosted && import.meta.env.DEV && !role) return <main className="wrap directory">
+  if (!publicDemo && !hosted && import.meta.env.DEV && !role) return <main className="wrap directory">
     <form className="panel grid gap-4 justify-items-start" onSubmit={event => {
       event.preventDefault()
       try { setRole(connectLocal(String(new FormData(event.currentTarget).get('token')).trim())) }
@@ -182,6 +188,11 @@ export default function App() {
       <button>Connect</button>
     </form>
   </main>
+  function changeDemoActor(actor: DemoActor, defaultPage = true) {
+    selectDemoActor(actor)
+    setPracticeActor(actor)
+    if (defaultPage) location.hash = 'dashboard'
+  }
   return <ReducedMotion.Provider value={reduced}><div className="operations" data-motion={reduced ? 'reduced' : 'full'}
     data-workspace-page={active} data-navigation={navigationCollapsed ? 'collapsed' : 'expanded'}>
     <a className="workspace-skip" href="#workspace-content" onClick={event => {
@@ -208,7 +219,9 @@ export default function App() {
           <span className="workspace-context">Relief operations</span>
         </div>
         <div className="settings">
-          <span className="mode">{mock ? 'Dataset demo' : hosted ? 'Connected API' : 'Local API'}</span>
+          <span className="mode">{publicDemo ? 'Public Demo' : mock ? 'Dataset demo' : hosted ? 'Connected API' : 'Local API'}</span>
+          {publicDemo && <a href={secureEntry}>Secure Operations Login</a>}
+          {readOnly && <span className="mode">Read-only</span>}
           {hosted && <button onClick={() => {
             void signOutHosted().catch(() => setAuthError('Sign-out could not be completed.'))
           }}>Sign out</button>}
@@ -219,8 +232,9 @@ export default function App() {
           </button>
         </div>
       </div>
+      {publicDemo && <DemoConsole actor={practiceActor} onActor={changeDemoActor}/>}
       {authError && <p className="wrap" role="alert">{authError}</p>}
-    <Suspense fallback={<section className="wrap"><p role="status">Loading workspace…</p><WorkspaceSkeleton/></section>}>
+    <Suspense key={publicDemo ? JSON.stringify(practiceActor) : 'secure'} fallback={<section className="wrap"><p role="status">Loading workspace…</p><WorkspaceSkeleton/></section>}>
       {restricted ? <main className="wrap directory">
         <section className="panel grid gap-3"><h1>{pages[page]}</h1><p role="status">Administrator access is required.</p>
           <a className="underline" href="#dashboard">Return to dashboard</a>
@@ -229,14 +243,15 @@ export default function App() {
         active === 'requests' ? <main className="wrap directory grid gap-5">
         <div className="toolbar banner"><h1>Shelter requests</h1></div>
         <section className="panel grid gap-3">
-          <ShelterRequestForm inWorkspace scope={hosted ? 'hosted' : role === 'admin' ? 'admin' : 'shelter'}/>
+          <ShelterRequestForm inWorkspace scope={hosted ? 'hosted' : admin ? 'admin' : 'shelter'}/>
         </section>
-      </main> : active === 'allocations' ? <Allocation admin={role==='admin'}/> :
-        active === 'donations' ? <Donations key={centreHistory} role={role} centreFilter={centreHistory}/> :
-        active === 'deliveries' ? <Deliveries key={deliveryId} role={admin ? 'admin' : role} initialId={deliveryId}/> :
-        <Content admin={role === 'admin' || hostedAdmin} hosted={hosted} role={role} page={active} key={active}/>}
+      </main> : active === 'allocations' ? <Allocation admin={admin && !readOnly}/> :
+        active === 'donations' ? <Donations key={centreHistory} role={shownRole === 'admin' || admin ? 'admin' : shownRole} centreFilter={centreHistory}/> :
+        active === 'deliveries' ? <Deliveries key={deliveryId} role={admin ? 'admin' : shownRole} initialId={deliveryId}/> :
+        <Content admin={admin} hosted={hosted} role={shownRole} page={active} key={active}/>}
     </Suspense>
-    <footer className="wrap workspace-footer">{mock ? 'Mock ' : ''}{health}{mock && ' · Synthetic records, simulated locations and weather.'}</footer>
+    <footer className="wrap workspace-footer">{publicDemo ? 'Local simulation · Synthetic records, simulated routes and weather.' :
+      <>{mock ? 'Mock ' : ''}{health}{mock && ' · Synthetic records, simulated locations and weather.'}</>}</footer>
     </div>
   </div></ReducedMotion.Provider>
 }

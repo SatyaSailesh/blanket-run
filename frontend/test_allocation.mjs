@@ -105,3 +105,20 @@ test('a 401 renews once and preserves mutation identity, while a 403 does not re
     [base+'/dashboard','Bearer original',null,undefined],
   ])
 })
+
+test('read-only integration rejects every POST before requesting a token or contacting the API', async t => {
+  const server = await createServer({configFile:false,envDir:false,
+    server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true},
+    define:{'import.meta.env.VITE_USE_MOCKS':'"false"','import.meta.env.VITE_READ_ONLY':'"true"'}})
+  t.after(() => server.close())
+  const api = await server.ssrLoadModule('/src/api.ts')
+  const {operations} = await server.ssrLoadModule('/src/blanket-run-contract/operations.ts')
+  const client = api.createClient(async () => assert.fail('Access token requested for a blocked write'))
+  t.mock.method(globalThis, 'fetch', () => assert.fail('Network called for a blocked write'))
+  const writes = Object.entries(operations).filter(([, operation]) => operation.method === 'POST')
+  assert.equal(writes.length, 18)
+  for (const [key] of writes) {
+    await assert.rejects(client.post({key, id:'synthetic', body:null, idempotencyKey:'read-only-test'}),
+      /Writes are disabled/)
+  }
+})

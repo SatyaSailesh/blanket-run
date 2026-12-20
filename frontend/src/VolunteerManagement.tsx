@@ -134,7 +134,7 @@ export function VolunteerAvailability({volunteers, admin, entityId, refresh}: {
   </details>
 }
 
-export function ApplicationQueue() {
+export function ApplicationQueue({allowReview = true}: {allowReview?: boolean}) {
   const {data, error, refreshing, refresh} = useResource('listApplications')
   const pending = data?.filter(row => row.status === 'pending_verification')
   return <details className="panel management-panel">
@@ -150,7 +150,7 @@ export function ApplicationQueue() {
         <strong>{row.application_id}</strong> <StatusLabel status={row.status}/>
       </li>)}
     </ul>}
-    <ManagementForm action="Save review" blocked={refreshing || Boolean(error) || !pending?.length}
+    {allowReview && <ManagementForm action="Save review" blocked={refreshing || Boolean(error) || !pending?.length}
       onConflict={refresh} again="Review another application"
       parse={fields => {
         const id = requiredText(fields, 'application_id', 'an application')
@@ -172,6 +172,6 @@ export function ApplicationQueue() {
         </select></label>
       </div>
       <label>Review reason<textarea name="reason" rows={3} required/></label>
-    </ManagementForm>
+    </ManagementForm>}
   </details>
 }

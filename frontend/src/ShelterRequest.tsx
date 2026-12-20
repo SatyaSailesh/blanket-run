@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ApiFailure, get, mock, post, shelterDemo } from './api'
+import { ApiFailure, get, mock, post, readOnly as integrationReadOnly, shelterDemo } from './api'
 import type { RequestCreate, Shelter, ShelterRequest as RequestRecord } from './blanket-run-contract/types'
 import { unrequestedDemand } from './requestDemand'
 import { useResource } from './useResource'
@@ -81,7 +81,7 @@ export function ShelterRequestForm({onConfirmed, onBusy, showOperationsLinks, sc
   scope?: 'shelter' | 'admin' | 'hosted'; inWorkspace?: boolean
 }) {
   const demoShelter = mock && scope === 'shelter'
-  const readOnly = mock && !demoShelter
+  const readOnly = integrationReadOnly || (mock && !demoShelter)
   const read = demoShelter ? shelterDemo.get : get
   const shelters = useResource('listShelters', read)
   const requests = useResource('listRequests', read)
@@ -181,7 +181,7 @@ export function ShelterRequestForm({onConfirmed, onBusy, showOperationsLinks, sc
     ? [...requests.data, receipt] : requests.data
   return <>
     {demoShelter && <p className="request-mode">Local shelter demo · fictional records</p>}
-    {readOnly && <p>Admin demo · Request history is read-only.</p>}
+    {readOnly && <p>Request history is read-only.</p>}
     {loading && <p role="status">Loading shelter information…</p>}
     {readError && <p role="alert">{readError} <button type="button" onClick={refresh}>Retry reads</button></p>}
     {!loading && !readError && !shelters.data?.length && <p>No shelters are available for this account.</p>}

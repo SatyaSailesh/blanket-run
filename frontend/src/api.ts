@@ -2,6 +2,7 @@ import { operations } from './blanket-run-contract/operations'
 import type { Operations, Error as ApiError } from './blanket-run-contract/types'
 import type { Read } from './reads'
 import { hostedAccessToken, hostedEnabled } from './hostedSession'
+import { demoActor, demoStore, explicitSecure, publicDemo } from './demoSession'
 export type { Read } from './reads'
 
 const errors: Record<number,string> = {
@@ -33,10 +34,12 @@ export type Mutation<K extends Write = Write> = K extends Write ? {
 const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '')
 const mode = import.meta.env.VITE_USE_MOCKS
 // Vite chooses one transport for the whole app at startup.
-export const mock = mode === 'true'
+export const mock = !publicDemo && !explicitSecure && mode === 'true'
+export const readOnly = !publicDemo && (import.meta.env.VITE_READ_ONLY === 'true' || hostedEnabled || explicitSecure)
 
 // Only mounted readers subscribe. Inactive pages always load afresh on navigation.
 const changes = new EventTarget()
+export function notifyDataChange() { changes.dispatchEvent(new Event('change')) }
 export function onDataChange(refresh: () => void) {
   changes.addEventListener('change', refresh)
   return () => changes.removeEventListener('change', refresh)
@@ -47,8 +50,24 @@ export function createClient(token?: () => Promise<string>, demoRole: 'admin' | 
   async function request(key: Read | Write | 'getDelivery', signal?: AbortSignal, mutation?: {
     id?: string, body: unknown, idempotencyKey: string
   }, empty = false, detailId?: string) {
+    if (publicDemo) {
+      const actor = demoActor()
+      const demo = await demoStore()
+      signal?.throwIfAborted()
+      try {
+        return mutation ? demo.write(key, actor, mutation.body as Operations[typeof key]['request'],mutation.id,mutation.idempotencyKey)
+          : demo.read(key,actor,detailId)
+      } catch (error) {
+        if (error instanceof Error && 'status' in error && typeof error.status === 'number') {
+          throw new ApiFailure(error.status,{code:'demo_rule',message:error.message,request_id:'public-demo'})
+        }
+        throw error
+      }
+    }
+    if (explicitSecure && !hostedEnabled) throw new Error('Hosted sign-in must be configured for Secure Operations.')
     if (mode !== undefined && mode !== 'true' && mode !== 'false') throw new Error('VITE_USE_MOCKS must be true or false.')
     const { method, path } = operations[key]
+    if (method === 'POST' && readOnly) throw new Error('Writes are disabled for this integration session.')
     const headers = new Headers({ Accept: 'application/json' })
     let bearer: string | undefined
     let url: string = path
@@ -114,7 +133,7 @@ export function createClient(token?: () => Promise<string>, demoRole: 'admin' | 
       throw new Error('This action is unavailable in the local demo.')
     }
     const result = await request(mutation.key, mutation.signal, mutation)
-    if (mutation.key !== 'planAllocation') changes.dispatchEvent(new Event('change'))
+    if (mutation.key !== 'planAllocation') notifyDataChange()
     return result
   }
 
@@ -128,10 +147,10 @@ export function createClient(token?: () => Promise<string>, demoRole: 'admin' | 
 
 let localToken = ''
 let localEntity = ''
-export function localEntityId() { return localEntity }
+export function localEntityId() { return publicDemo ? demoActor().entity : localEntity }
 
 export function connectLocal(value: string): string {
-  if (!import.meta.env.DEV || mock) throw new Error('Development only')
+  if (!import.meta.env.DEV || mock || hostedEnabled || explicitSecure || publicDemo) throw new Error('Local authentication only')
   // Navigation hint only. The API verifies JWTs, roles and ownership.
   const payload = value.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
   const {role, entity_id} = JSON.parse(atob(payload))
@@ -141,7 +160,7 @@ export function connectLocal(value: string): string {
   return role
 }
 export const {get, post, delivery} = createClient(
-  hostedEnabled ? hostedAccessToken : import.meta.env.DEV ? async () => localToken : undefined,
-  'admin', hostedEnabled ? hostedAccessToken : undefined,
+  publicDemo ? undefined : hostedEnabled ? hostedAccessToken : import.meta.env.DEV ? async () => localToken : undefined,
+  'admin', !publicDemo && hostedEnabled ? hostedAccessToken : undefined,
 )
 export const shelterDemo = createClient(undefined, 'shelter')

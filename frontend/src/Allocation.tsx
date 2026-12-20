@@ -5,12 +5,15 @@ import type { AllocationPlan, AllocationResult } from './blanket-run-contract/ty
 import { Journey } from './Deliveries'
 import { useResource } from './useResource'
 import { AllocationFlow, ValueTrack } from './WorkspaceVisuals'
+import { publicDemo } from './demoSession'
 
 type Intent = {request: string, key: string, plan?: AllocationPlan}
 
 export default function Allocation({admin}: {admin: boolean}) {
   const shelters = useResource('listPriorities')
   const requests = useResource('listRequests')
+  const demoCentres = useResource('listCentres', undefined, publicDemo && admin)
+  const demoVolunteers = useResource('listVolunteers', undefined, publicDemo && admin)
   const [selected, select] = useState('')
   const [plan, preview] = useState<AllocationPlan>()
   const [result, show] = useState<AllocationResult>()
@@ -76,6 +79,7 @@ export default function Allocation({admin}: {admin: boolean}) {
     </div>
     <div className="flex gap-3 flex-wrap items-center">
       {mock && <span className="mode">Simulated routing</span>}
+      {publicDemo && <span className="mode">Simulated weather and routes</span>}
       {ranked && <b>{ranked.length} eligible shelters · {ranked.filter(s => s.priority.level==='high').length} high priority</b>}
       {pending && <span>{pending.length} eligible requests</span>}
       {mock && <span>Read-only demo · Connect the local API to preview and approve.</span>}
@@ -143,7 +147,13 @@ export default function Allocation({admin}: {admin: boolean}) {
             <p>{plan.candidates.length} proposed trips · {plan.unallocated_quantity} unallocated</p>
             <AllocationFlow rows={plan.candidates} remaining={plan.unallocated_quantity} approved={false}/>
             {!plan.candidates.length && <p>No feasible trip was returned. Review stock and volunteer availability before previewing again.</p>}
-            {plan.candidates.map(c => <Journey item={c} key={c.volunteer_id}/>)}
+            {publicDemo && <p>Each trip serves the largest feasible quantity first. Ties favour
+              lower simulated journey time per blanket, then stable centre and volunteer IDs.</p>}
+            {plan.candidates.map(c => <div key={c.volunteer_id}>
+              <Journey item={c}/>
+              {publicDemo && <p>{demoCentres.data?.find(row=>row.centre_id===c.centre_id)?.available_blankets ?? '—'} available at the centre ·
+                {' '}{demoVolunteers.data?.find(row=>row.volunteer_id===c.volunteer_id)?.capacity_blankets ?? '—'} blanket capacity · Approved volunteer</p>}
+            </div>)}
             <p>{expired?'Plan expired. Preview again.':'Expires '+new Date(plan.expires_at).toLocaleString()}</p>
             <button className="approve" disabled={busy || expired || stale || !plan.candidates.length}
               onClick={() => { void run({request:plan.request_id,plan,key:crypto.randomUUID()}) }}>Approve and reserve</button>

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ApiFailure, post, type Mutation } from './api'
 import type { Delivery } from './blanket-run-contract/types'
 import { availableActions, beforePickup, deliveryActions, deliveryMutation, emergencyReasons, type DeliveryAction } from './deliveryActions'
+import { publicDemo } from './demoSession'
+import { useResource } from './useResource'
 
 export function DeliveryControls({record,role,onUpdate,refresh,blocked}: {
   record:Delivery; role:string; onUpdate:(next:Delivery, action:DeliveryAction)=>void; refresh:()=>void; blocked:boolean
@@ -24,6 +26,9 @@ export function DeliveryControls({record,role,onUpdate,refresh,blocked}: {
   const position = action === 'reportEmergency' || action === 'updateLocation'
   const quantity = action === 'confirmPickup' || action === 'confirmHandover' || action === 'completeDelivery'
   const code = action === 'confirmHandover' || action === 'completeDelivery'
+  const backups = useResource('listVolunteers', undefined, publicDemo && role === 'admin' && action === 'confirmHandover')
+  const availableBackups = backups.data?.filter(v=>v.status==='available' && !v.active_delivery_id &&
+    v.verification_status==='approved' && v.vehicle_type!=='none' && v.capacity_blankets>=record.quantity)
 
   async function submit(mutation: Mutation<DeliveryAction>) {
     if (sending.current) return
@@ -88,11 +93,17 @@ export function DeliveryControls({record,role,onUpdate,refresh,blocked}: {
             <label>Note (may be blank)<input name="note"/></label>
           </>}
           {action === 'cancelDelivery' && <label>Reason<input name="reason" required/></label>}
-          {action === 'confirmHandover' && <label>Backup volunteer ID<input name="backup" maxLength={80} required/></label>}
+          {action === 'confirmHandover' && <label>Backup volunteer ID{publicDemo ?
+            <select name="backup" required><option value="">Select an eligible backup</option>
+              {availableBackups?.map(v=><option value={v.volunteer_id} key={v.volunteer_id}>{v.volunteer_id} · {v.capacity_blankets} blankets</option>)}
+            </select> : <input name="backup" maxLength={80} required/>}</label>}
+          {publicDemo && action==='confirmHandover' && !backups.refreshing && !availableBackups?.length &&
+            <p role="status">{backups.error || 'No eligible backup. Blankets remain with the current custodian.'}</p>}
           {quantity && <label>{action === 'confirmPickup' ? 'Pickup quantity' : action === 'confirmHandover' ?
             'Handover quantity' : 'Received quantity'}<input name="quantity" type="number"
             min={record.quantity} max={record.quantity} step={1} defaultValue={record.quantity} required/></label>}
-          {code && <label>Externally supplied confirmation code<input name="code" type="password" autoComplete="off" required/></label>}
+          {code && <label>{publicDemo ? 'Demo confirmation code (use 900009)' : 'Externally supplied confirmation code'}
+            <input name="code" type={publicDemo ? 'text' : 'password'} autoComplete="off" required/></label>}
           <button type="submit" disabled={busy}>{deliveryActions[action].label}</button>
         </form>}
       </>}

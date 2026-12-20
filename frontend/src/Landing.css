@@ -43,6 +43,15 @@
 .winter-button:hover { background: #ffe0bb }
 .winter-text-link { color: var(--ice) }
 .winter-text-link:hover { color: var(--amber) }
+.winter-access h1 { font-size: clamp(48px, 8vw, 112px) }
+.winter-access h1:focus { outline: none }
+.winter-access .winter-actions { align-items: center }
+.winter-access .winter-button:disabled { cursor: wait; opacity: .75 }
+.winter-access-message {
+  width: fit-content; max-width: 100%; margin-top: 16px; padding: 10px 14px;
+  color: var(--ice); background: #132130; border: 1px solid #566479; border-radius: 5px;
+}
+.winter-access-message[role="alert"] { border-color: var(--amber) }
 .winter-journey { position: relative; isolation: isolate; background-color: #172626 }
 .winter-stage {
   position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; z-index: -1;
@@ -127,6 +136,8 @@
   .winter-hero { min-height: max(590px, calc(100svh - 66px)); align-items: end }
   .winter-hero-content { padding-block: 76px 52px }
   .winter-hero h1 { font-size: clamp(47px, 12.5vw, 80px) }
+  .winter-access h1 { font-size: clamp(40px, 11.5vw, 64px) }
+  .winter-access .winter-actions { gap: 6px 20px }
   .winter-stage::after { background: linear-gradient(0deg,#080f1aec 11%,#0a142470 58%,transparent 77%) }
   .winter-chapter { align-items: end; min-height: 88svh }
   .winter-chapter-copy { padding-bottom: 68px }
