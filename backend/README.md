@@ -1,4 +1,17 @@
-# Blanket Run backend · Phase 5A
+# Blanket Run backend · Step 6
+
+The [Cognito runbook and frontend handoff](aws/COGNITO.md) cover the
+Essentials development stack, refresh-token rotation and backend verification.
+User onboarding and directory grants require separate approval. Keep routing
+simulated. No identity resource is created by starting FastAPI.
+
+**Existing installations** must explicitly select authentication. For the
+previous synthetic JWT workflow, set `APP_ENV=development` and
+`AUTH_MODE=local` in the ignored `backend/.env` or in each local PowerShell
+session. A signing secret alone no longer enables login. Without a mode the
+default SQLite app denies protected calls and the development DynamoDB
+adapter refuses startup. Use `AUTH_MODE=cognito` with a configured DynamoDB
+directory and no local signing secret for the approved Cognito workflow.
 
 The [integration review and measured benchmark](READINESS.md) summarize the
 local results and limitations. The [AWS deployment runbook](DEPLOYMENT.md)
@@ -25,7 +38,7 @@ uses its execution role and a separate requirements lock. Keep
 `REPOSITORY_BACKEND=sqlite` for normal local testing. For an approved isolated
 stack only, `REPOSITORY_BACKEND=dynamodb` also requires `AWS_PROFILE`,
 `AWS_REGION`, `AWS_EXPECTED_ACCOUNT_ID`, `TABLE_PREFIX` ending in
-`-dev-synthetic` and a local signing secret. The profile and region alone
+`-dev-synthetic` and explicit authentication. The profile and region alone
 never select remote storage. The SQLite-only code, weather and expiry commands
 refuse to run with DynamoDB selected.
 
@@ -37,7 +50,8 @@ python -m venv backend/.venv
 if (-not (Test-Path -LiteralPath .\backend\.env)) {
     $key = .\backend\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
     if ($LASTEXITCODE -ne 0) { throw "Key generation failed" }
-    "LOCAL_JWT_SECRET=$key" | Out-File -FilePath .\backend\.env -Encoding ascii -NoClobber
+    @("APP_ENV=development", "AUTH_MODE=local", "LOCAL_JWT_SECRET=$key") |
+        Out-File -FilePath .\backend\.env -Encoding ascii -NoClobber
     Remove-Variable -Name key
 }
 ```
@@ -46,7 +60,8 @@ If you use uv, the equivalent environment and installation commands are
 `uv venv --python 3.12 backend/.venv` and
 `uv pip install --python backend/.venv/Scripts/python.exe -r backend/requirements-dev.txt`.
 Run the key generation block above once. If `backend/.env` already exists, keep
-its contents and add a random `LOCAL_JWT_SECRET` of at least 32 bytes.
+its contents. For local JWTs only, configure the two settings above and
+a random `LOCAL_JWT_SECRET` of at least 32 bytes.
 
 ## Generate and seed
 
@@ -90,7 +105,7 @@ fresh dashboard shows 3,460 unmet blankets. Emergency exercises reference
 historical deliveries and include both pickup stages and unavailable backups.
 They have no effect on live counters. Weather and routes in the seed are simulated.
 
-## Launch and check access
+## Launch and check access with local JWTs
 
 ```powershell
 .\backend\.venv\Scripts\python.exe -m backend.app.dev_token admin
@@ -135,7 +150,7 @@ To test scope, replace `admin` in the token command with `centre C001`,
 `shelter S001`, `volunteer V001`, or `donor`. The lists include contacts and
 coordinates, so a role and matching entity ID are both required for owner access.
 Missing or invalid tokens return 401. Errors include `code`, `message` and `request_id`.
-For self-registration, use a new scoped ID such as `shelter S-NEW` or
+For local JWT registration tests, use a new scoped ID such as `shelter S-NEW` or
 `volunteer V-NEW`. Other applicant roles get a generated volunteer ID on approval.
 Use unique fictional contacts and `DEMO-` document identifiers only. A vehicle
 requires positive capacity and a dummy licence. No vehicle requires zero
@@ -143,8 +158,8 @@ capacity and unavailable status. The API never returns document references.
 
 Process variables override `backend/.env`. The defaults are `APP_ENV=development`,
 `DATA_MODE=synthetic` and `CORS_ORIGINS=http://localhost:5173`. Use comma-separated
-exact origins without trailing slashes. The local issuer and verifier are disabled
-outside development or without a key. The server only initializes SQLite in
+exact origins without trailing slashes. The local issuer and verifier require
+development, explicit local mode and a key. The server only initializes SQLite in
 development. Operational mode is unsupported. No AWS services are required.
 
 ## Receipt and retry check
@@ -208,18 +223,42 @@ Weights are normalized. See [PriorityPolicy](app/priority.py) for all settings.
 The admin chooses a request ID. The greedy matcher starts with five nearby
 active centres and ten nearby available, approved volunteers per centre.
 It expands the search if necessary to reach the largest feasible load.
-It prefers useful quantity, then the lowest full journey minutes per blanket,
-then centre and volunteer IDs. This heuristic has no global optimality guarantee.
+It prefers useful quantity, then road results over simulations for equal loads,
+then the lowest full journey minutes per blanket, then centre and volunteer IDs.
+This heuristic has no global optimality guarantee.
 Every task is bounded by vehicle capacity, available stock, outstanding shelter
 demand and remaining request quantity. A volunteer can hold one active task.
 
 `ROUTING_MODE=simulated` uses the two great-circle legs from volunteer to
 centre to shelter at an illustrative 25 km/h. Routes and tracking are labelled
 `simulated`. The Amazon Location adapter uses the centre as a waypoint and sums
-both road legs. The cache holds up to 1,024 journeys for 120 seconds by vehicle
-type and coordinates. A missing route excludes that pair. Provider failure
-after two attempts returns 503 on preview. There is no automatic switch to
-simulated routes.
+both road legs. The local cache holds up to 1,024 journeys for up to 120 seconds by vehicle
+type and coordinates. A missing route excludes that pair for up to 15 seconds.
+Transient errors get at most one retry. The default is to return 503 on outage.
+Only development can explicitly opt in to a labelled simulated fallback.
+**Step 5B remains offline.** The application blocks real SDK sends even if
+the routing mode changes. The [Step 5 evidence](STEP_5_EVIDENCE.md) covers
+the earlier single request and the offline tests. See the
+[Amazon Location setup and frontend guide](aws/ROUTING.md) for the provider
+review, cost limits, attribution, map gates and cleanup runbook.
+The following command prints the proposed request offline.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m backend.scripts.routing_smoke
+```
+
+Road payloads use separate short-lived storage. SQLite uses a `.routes`
+sidecar. The optional DynamoDB table exists only in emulator tests. A
+24-hour read cutoff applies equally to deliveries, plans and command retries.
+An empty geometry with zero distance and duration means the estimate is
+unavailable. The original outcome and inventory history survive deletion.
+Use only logical operational backups, exclude sidecars and run physical
+cleanup separately from reservation expiry. The local cleanup entry point
+accepts an existing test database and never seeds a new one.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m backend.scripts.purge_routes --database <existing-test-database>
+```
 
 ## Preview, approve and expire
 
@@ -316,8 +355,8 @@ backup before confirming. The backend rechecks the route and eligibility.
 There is no automatic return to centre inventory or unverified rerouting.
 
 Poll the scoped delivery endpoint to follow position, route geometry and
-timestamps. The saved progress estimate projects the reported position onto
-the route. The frozen API has no percentage field. A client can declare `gps`
+timestamps. Only simulated routes retain the progress estimate projected from
+the position. The frozen API has no percentage field. A client can declare `gps`
 when submitting a consented device update. The server cannot attest the
 device. Demo positions, emergency coordinates without a source field and
 facility checkpoints use `simulated`. Position updates never confirm receipt.
@@ -399,7 +438,8 @@ IDs. The [runbook](DEPLOYMENT.md) covers schedule inputs and alerting.
   Unscored historical requests contribute only to the overall figure. Empty
   denominators return zero.
 - Confirmed deliveries count completed tasks with positive receipts. Distance
-  sums their final recorded route estimates, including any simulated routes.
+  sums available final route estimates, including simulations. It can decrease
+  when estimates expire. Receipt and inventory totals remain unchanged.
   It does not measure odometer mileage or reconstruct earlier handover legs.
 - Blocked conflicts count audited HTTP 409 mutation attempts, including retries.
   A counter write failure is logged separately so the API can return the original
@@ -427,10 +467,11 @@ targets each item. A conditional failure rolls back the entire task.
 Before deployment, coordinate table initialization, IAM, identity verification,
 item-size checks for large route geometries, indexes for listing and expiry,
 and a scheduler calling `expire_due(repository, utc_now)`. Inject
-`DynamoRepository(client, prefix)` and the identity provider into `create_app`.
-For approved live road routing, also set `ROUTING_MODE=amazon_location` and
-inject `AmazonLocationRouting.from_session(session)`. No live integration is
-enabled by these local setup steps.
+`DynamoRepository(client, prefix)` into `create_app`. Cognito mode builds
+the verifier from settings and the repository's strongly consistent lookup.
+Development uses a named profile and Lambda uses its execution role. Both
+require a reviewed code change after the [routing rollout checks](aws/ROUTING.md)
+and separate approval before any live application routing.
 
 ## Tests
 

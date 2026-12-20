@@ -1,0 +1,125 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: BLANKET RUN synthetic development identity service only
+Parameters:
+  DomainSuffix:
+    Type: String
+    AllowedPattern: '[a-f0-9]{12,24}'
+    Description: Unique non-secret lowercase hex suffix for the hosted UI domain
+  FrontendOrigin:
+    Type: String
+    Default: http://localhost:5173
+    AllowedPattern: 'http://localhost:5173|https://[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?'
+    Description: Exact reviewed frontend origin without a trailing slash
+Rules:
+  SydneyOnly:
+    Assertions:
+      - Assert:
+          Fn::Equals:
+            - Ref: AWS::Region
+            - ap-southeast-2
+        AssertDescription: This development deployment is restricted to Sydney
+Resources:
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolName: blanket-run-dev-synthetic
+      UserPoolTier: ESSENTIALS
+      IssuerConfiguration:
+        Type: ORIGINAL
+      DeletionProtection: ACTIVE
+      UsernameAttributes: [email]
+      UsernameConfiguration:
+        CaseSensitive: false
+      AutoVerifiedAttributes: [email]
+      UserAttributeUpdateSettings:
+        AttributesRequireVerificationBeforeUpdate: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+      EmailConfiguration:
+        EmailSendingAccount: COGNITO_DEFAULT
+      MfaConfiguration: 'ON'
+      EnabledMfas: [SOFTWARE_TOKEN_MFA]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 14
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          TemporaryPasswordValidityDays: 2
+  ApiScope:
+    Type: AWS::Cognito::UserPoolResourceServer
+    Properties:
+      UserPoolId:
+        Ref: UserPool
+      Identifier: blanket-run
+      Name: BLANKET RUN API
+      Scopes:
+        - ScopeName: access
+          ScopeDescription: Call the API subject to server-side authorization
+  BrowserClient:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: ApiScope
+    Properties:
+      ClientName: blanket-run-dev-browser
+      UserPoolId:
+        Ref: UserPool
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      SupportedIdentityProviders: [COGNITO]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email, blanket-run/access, aws.cognito.signin.user.admin]
+      CallbackURLs:
+        - Fn::Sub: '${FrontendOrigin}/auth/callback'
+      LogoutURLs:
+        - Fn::Sub: '${FrontendOrigin}/'
+      ReadAttributes: [email, email_verified]
+      WriteAttributes: [email]
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH]
+      AccessTokenValidity: 10
+      IdTokenValidity: 10
+      RefreshTokenValidity: 1
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+      EnableTokenRevocation: true
+      RefreshTokenRotation:
+        Feature: ENABLED
+        RetryGracePeriodSeconds: 5
+  HostedDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId:
+        Ref: UserPool
+      Domain:
+        Fn::Sub: 'blanket-run-${DomainSuffix}'
+      ManagedLoginVersion: 1
+Outputs:
+  UserPoolId:
+    Value:
+      Ref: UserPool
+  ClientId:
+    Value:
+      Ref: BrowserClient
+  Issuer:
+    Value:
+      Fn::Sub: 'https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}'
+  HostedBaseUrl:
+    Value:
+      Fn::Sub: 'https://blanket-run-${DomainSuffix}.auth.${AWS::Region}.amazoncognito.com'
+  AccessScope:
+    Value: blanket-run/access
+  RedirectUri:
+    Value:
+      Fn::Sub: '${FrontendOrigin}/auth/callback'
+  LogoutUri:
+    Value:
+      Fn::Sub: '${FrontendOrigin}/'

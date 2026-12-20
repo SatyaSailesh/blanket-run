@@ -60,7 +60,7 @@ class PhaseTwoTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name, "test.sqlite3")
         shutil.copyfile(self.template, self.path)
-        self.settings = Settings(database_path=self.path, local_jwt_secret=secrets.token_urlsafe(32))
+        self.settings = Settings(database_path=self.path, auth_mode="local", local_jwt_secret=secrets.token_urlsafe(32))
         self.start_app()
 
     def start_app(self):

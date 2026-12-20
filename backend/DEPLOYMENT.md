@@ -1,5 +1,8 @@
 # AWS deployment runbook for a synthetic review environment
 
+For deployment against the existing Sydney development tables and Cognito
+client, use the [Step 7A serverless handoff](#step-7a--sydney-serverless-deployment-handoff).
+
 For the DynamoDB-only Sydney proposal, use the [dedicated runbook](aws/DYNAMODB.md)
 and [table template](aws/dynamodb.template.json). Its development and test
 stacks must remain separate from any hosted Lambda deployment.
@@ -115,7 +118,8 @@ physical stock, current custody and confirmed receipts against audit events.
 
 ## 3. Identity and configuration
 
-Create a public Cognito app client without a client secret. Use authorization
+Review the [Step 6 Cognito runbook](aws/COGNITO.md) and its separate template
+before provisioning. Create a public Cognito app client without a client secret. Use authorization
 code flow with PKCE, approved HTTPS callbacks and sign-out URLs, a resource
 server scope `blanket-run/access`, short token lifetimes and MFA for privileged
 operators. Require administrator review for role and ownership assignments.
@@ -125,7 +129,8 @@ Use the standard regional issuer. Resource-bound tokens with another audience
 require a separately reviewed configuration change.
 
 Provision each Users row through an independent trusted administrative path.
-Its string `user_id` equals the verified Cognito `sub`. Its `approved` value
+Its string `user_id` equals the verified Cognito `sub`. Its string `issuer`
+must equal the exact configured regional issuer URL. Its `approved` value
 is a DynamoDB Boolean. Its `role` is one of `admin`, `centre`, `shelter`,
 `volunteer` or `donor`. A centre, shelter or volunteer requires an exact string
 `entity_id`. Confirm that the intended facility or volunteer owns that ID.
@@ -137,13 +142,14 @@ See [Cognito token verification](https://docs.aws.amazon.com/cognito/latest/deve
 | Setting | Value and function |
 | --- | --- |
 | `APP_ENV` | `production` on all three functions |
+| `AUTH_MODE`, `REPOSITORY_BACKEND` | `cognito`, `dynamodb` on the API |
 | `DATA_MODE` | `synthetic` on all three |
 | `AWS_REGION` | Supplied by the Lambda runtime, matching the pool and tables |
 | `TABLE_PREFIX` | Identical approved prefix, for example `review-synthetic` |
 | `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID` | Regional pool and public client ID on API |
 | `COGNITO_SCOPE` | `blanket-run/access` on API |
-| `CORS_ORIGINS` | Exact comma-separated HTTPS origins, no trailing slash, on API |
-| `ROUTING_MODE`, `ROUTE_CALL_LIMIT` | `amazon_location` and initially `50` on API |
+| `CORS_ORIGINS` | Exact comma-separated HTTPS origins or `http://localhost:5173`, no trailing slash, on API |
+| `ROUTING_MODE`, `ROUTING_FALLBACK` | `simulated`, `disabled` for Step 6 |
 | `WEATHER_MODE` | `open_meteo` on the weather function only after approval |
 | `PLAN_SECONDS`, `RESERVATION_SECONDS` | Default 300 and 900 on API |
 | `PRIORITY_POLICY`, `WEATHER_POLICY` | Optional reviewed JSON policy overrides from the README |
@@ -168,8 +174,7 @@ staging smoke test. Keep the temporary import role independent of the functions.
 
 - The API can read approved Users records and transactionally modify business
   data. It can only update an existing verification challenge. It cannot issue
-  one or administer Users. Grant `geo-routes:CalculateRoutes` only on the
-  regional default provider. See [Amazon Location Routes permissions](https://docs.aws.amazon.com/service-authorization/latest/reference/list_geo-routes.html).
+  one or administer Users. The Step 6 plan excludes paid routing permissions.
 - Expiry scans Reservations and updates only linked holds, deliveries, centres,
   shelters, requests and volunteers. Weather scans Shelters and writes forecasts
   and cache records. Both need audit and idempotency access.
@@ -217,11 +222,15 @@ Check VPC egress and NAT charges before adding network components.
    Expiry accepts `{}`. Configure bounded retries, failure alarms and an approved
    dead-letter destination before activation. See [Scheduler execution roles](https://docs.aws.amazon.com/scheduler/latest/UserGuide/setting-up.html)
    and [target input attributes](https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-schedule-context-attributes.html).
-5. The API integrates Amazon Location through an injected Boto3 `geo-routes`
-   client using a centre or handover waypoint. Real cache hits retain their
+5. Step 6 uses the simulated routing provider. A future Amazon Location rollout
+   would use a centre or handover waypoint. Real cache hits retain their
    original calculation timestamp. There is no automatic simulated fallback.
-   Verify regional vehicle support, both road legs, safe meeting points, cache
-   and retention terms before enabling it. A route call limit or time budget
+   The Step 5B application guard prevents paid SDK sends. Keep it in place.
+   The [routing rollout checks](aws/ROUTING.md) require provider and overlay
+   clearance, isolated disposable storage, verified expiry monitoring and
+   separate approval. The 17-table deployment plan excludes the proposed
+   RouteData table, its cleanup worker and browser Maps permissions.
+   A route call limit or time budget
    can leave a request partially planned. Only evaluated journeys can appear.
    With no usable route before budget exhaustion, the preview returns 503.
    Test with realistic latency and avoid automatic retry storms. Local
@@ -273,3 +282,220 @@ until the separately approved private delivery mechanism works end to end.
    deployment objects, log groups, alarms, dead-letter queues and IAM roles.
    Check for retained snapshots, network charges, orphaned endpoints and
    ongoing billing. Record the final reconciliation and cleanup owner.
+
+# Step 7A | Sydney serverless deployment handoff
+
+The [CloudFormation template](aws/serverless.template.json) deploys a regional
+HTTP API, its Mangum Lambda, and a separate reservation-expiry Lambda. It
+targets AWS region `ap-southeast-2`, the existing
+`blanket-run-dev-synthetic` tables and the existing Cognito pool and public
+client. The template takes the Cognito IDs from the deployed stack outputs.
+It has no database, identity or artifact-bucket resources. Use the procedure
+below for this populated environment. The general environment setup above
+is for separate environments.
+
+The Step 7B release is an independent HTTPS API for Vite at exactly
+`http://localhost:5173`. It uses the existing Cognito callback
+`http://localhost:5173/auth/callback` and logout URL
+`http://localhost:5173/`. Leave `ProductionFrontendOrigin` empty and
+`ExpiryState` set to `DISABLED` for this release.
+
+## Offline release checks
+
+```powershell
+$python = ".\backend\.venv\Scripts\python.exe"
+& $python -B -m backend.scripts.serverless_template --check
+uvx --offline cfn-lint -r ap-southeast-2 -t backend/aws/serverless.template.json
+& $python -B -m backend.scripts.package_lambda
+& $python -B -m unittest discover -s backend/tests -q
+& $python -B -m unittest backend.tests.dynamodb_local -q
+```
+
+The generator builds all 31 explicit routes from the frozen OpenAPI
+contract. The sole public API operation is `GET /api/v1/health`. HTTP API
+handles unauthenticated CORS preflights. The other 30 routes require the
+existing issuer, public client ID and `blanket-run/access`. FastAPI verifies
+the token independently and reads the current role and entity from the
+existing Users table on each request. The Lambda role can only read Users
+by key. Gateway authentication, throttling, and integration failures can
+return AWS-native errors before FastAPI sees a request. Check their status
+codes separately. The application response schemas are unchanged.
+
+The template supplies separate Lambda roles from the existing permission
+plan, confined to the development table ARNs and dedicated log groups.
+Scheduler can invoke only the expiry alias and deliver failures to its SQS
+queue. Each function has a published version and a `live` alias. The API
+starts at 512 MiB, 28 seconds and five concurrent invocations. Its stage
+limits traffic to 10 requests per second with a burst of 20. The expiry
+worker starts at 256 MiB, 60 seconds and one concurrent invocation.
+
+Gateway access logs record the request ID, status, integration status and
+latency. They omit paths, headers, bodies, query strings and network identities.
+Lambda has JSON logging with 14-day retention. Mangum access logging is
+disabled and the expiry worker reports only aggregate counts or a generic
+failure. The queue accepts scheduler and async Lambda failures separately
+and retains them for seven days with SQS-managed encryption. Its CloudWatch
+alarm is visible in the console. It has no notification destination.
+Schedule activation should include an assigned operator to review alarms
+and failed jobs. [AWS HTTP API log fields](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-logging-variables.html)
+and [Scheduler failure handling](https://docs.aws.amazon.com/scheduler/latest/UserGuide/migrate-from-cron.html).
+
+## Commands for the approved deployment window
+
+The approval checkpoint comes before upload or change-set creation. Confirm
+the independently approved account ID with STS, the exact Sydney stack
+names, the 17 active table definitions and ledger, retained Cognito IDs and
+admin mapping. No hosted frontend URL is needed. Verify pre-existing artifact bucket
+ownership, Sydney location, public-access block, encryption and versioning.
+The bucket and its permissions are prerequisites for the deployment window.
+
+Use `blanket-run-dev-synthetic-serverless` as the new stack name. Set
+`$artifactBucket`, `$poolId`, `$clientId` and `$expectedAccount`
+from the reviewed deployment inputs. The deployer needs CloudFormation
+change-set inspection and execution, the scoped resource management and
+role-passing permissions to create the listed resources, plus S3
+`PutObject` and checksum/version read access on the release prefix.
+The CloudFormation execution identity needs to read the specified artifact
+version. The deployer or CloudFormation execution identity also needs the
+HTTP API access-log delivery permissions, including log delivery and log
+resource policy configuration. Read-only validation requires STS, Describe/Get/List permissions
+for the target resources, and DynamoDB reads for reconciliation. Use SDK
+credentials only through the approved operator profile and Lambda roles.
+See [HTTP API logging permissions](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-logging.html).
+
+```powershell
+$profileName = 'blanket-run'
+$regionName = 'ap-southeast-2'
+$stackName = 'blanket-run-dev-synthetic-serverless'
+$changeName = 'initial-reviewed-release'
+$zip = 'backend/.local/blanket-run-lambda.zip'
+$actual = aws sts get-caller-identity --profile $profileName --region $regionName --query Account --output text
+if ($LASTEXITCODE -ne 0 -or $expectedAccount -notmatch '^[0-9]{12}$' -or $actual -ne $expectedAccount) { throw 'Unexpected AWS account' }
+& $python -B -m backend.scripts.dynamo_check reconcile --profile $profileName --region $regionName --approved-account $expectedAccount --prefix blanket-run-dev-synthetic
+if ($LASTEXITCODE -ne 0) { throw 'Verify development tables and inventory before deployment' }
+$release = & $python -B -m backend.scripts.prepare_serverless --archive $zip --bucket $artifactBucket --pool $poolId --client $clientId | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Invalid release inputs' }
+$upload = aws s3api put-object --profile $profileName --region $regionName --bucket $artifactBucket --expected-bucket-owner $expectedAccount --key $release.key --body $zip --checksum-algorithm SHA256 --checksum-sha256 ($release.parameters | Where-Object ParameterKey -EQ 'ArtifactSHA256').ParameterValue --if-none-match '*' | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or -not $upload.VersionId -or $upload.VersionId -eq 'null') { throw 'Expected a new immutable object version. Inspect an existing release before reuse.' }
+$parameters = & $python -B -m backend.scripts.prepare_serverless --archive $zip --bucket $artifactBucket --pool $poolId --client $clientId --version $upload.VersionId
+if ($LASTEXITCODE -ne 0) { throw 'Parameter creation failed' }
+[IO.File]::WriteAllText((Join-Path (Get-Location) 'backend/.local/serverless-parameters.json'), ($parameters -join "`n"))
+aws cloudformation create-change-set --profile $profileName --region $regionName --stack-name $stackName --change-set-name $changeName --change-set-type CREATE --template-body file://backend/aws/serverless.template.json --parameters file://backend/.local/serverless-parameters.json --capabilities CAPABILITY_IAM
+if ($LASTEXITCODE -ne 0) { throw 'Change-set creation failed' }
+aws cloudformation wait change-set-create-complete --profile $profileName --region $regionName --stack-name $stackName --change-set-name $changeName
+if ($LASTEXITCODE -ne 0) { throw 'Inspect change-set status' }
+aws cloudformation describe-change-set --profile $profileName --region $regionName --stack-name $stackName --change-set-name $changeName
+```
+
+Inspect the generated template, artifact version and every change. For an
+initial release, all actions should be Add for resources in this one stack.
+The existing tables, pool, client, bucket and role bindings must be absent
+from the change set. Execute the specific reviewed change set only within
+the deployment approval, then wait for `CREATE_COMPLETE`.
+
+```powershell
+aws cloudformation execute-change-set --profile $profileName --region $regionName --stack-name $stackName --change-set-name $changeName
+if ($LASTEXITCODE -ne 0) { throw 'Change-set execution failed' }
+aws cloudformation wait stack-create-complete --profile $profileName --region $regionName --stack-name $stackName
+if ($LASTEXITCODE -ne 0) { throw 'Inspect stack events' }
+```
+
+Use the `ApiBaseUrl` output for the smoke test and, after approval, the
+frontend. Verify health, allowed and disallowed CORS, invalid credentials,
+scope denial, role and ownership checks, and approved authenticated reads.
+Keep tokens and request bodies out of shell history and logs. Record edge
+errors and confirm original inventory and binding integrity before exposing
+the URL to operators. Persistent routing stays simulated. The approved
+synthetic verification-code workflow must exist before any dispatch demo.
+
+## Add the production frontend later
+
+API Gateway sets the browser CORS headers for the public API and handles
+preflights. Its CORS configuration takes precedence over integration response
+headers. Lambda keeps its localhost setting for application checks and
+offline tests. [HTTP API CORS](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-cors.html)
+
+1. Confirm the exact HTTPS origin with the frontend developer. Create an
+   UPDATE change set for the existing serverless stack using the deployed
+   template and the previous values of all parameters except
+   `ProductionFrontendOrigin`. Set that parameter to the approved origin
+   without a path or trailing slash. Expect only `HttpApi.CorsConfiguration`
+   to change. Reject any replacement or change to routes, functions, aliases,
+   roles or scheduling. The API base URL stays the same. [CloudFormation HTTP API update properties](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-apigatewayv2-api.html)
+2. For hosted frontend login, separately review an in-place change to the
+   existing Cognito client. Append the exact HTTPS callback and logout
+   URLs while retaining the localhost URLs, issuer, client ID, scopes,
+   code flow and token settings. Use the existing Cognito stack for this
+   change. [Cognito client update properties](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpoolclient.html)
+3. Verify both configured origins and rejection of unlisted origins. Test
+   hosted sign-in and a role-scoped API read. To roll back the CORS change,
+   set `ProductionFrontendOrigin` to empty in an UPDATE change set. If
+   Cognito URLs were also changed, remove only the newly added URLs through
+   its own reviewed update.
+
+After live validation the React developer can set `VITE_API_BASE_URL` to
+the stack's `ApiBaseUrl` output and `VITE_USE_MOCKS=false`. Keep the exact Vite
+origin and follow the [Cognito handoff](aws/COGNITO.md). Use the scope
+`blanket-run/access` and send the Cognito access token on protected
+requests. POST operations require `Idempotency-Key`.
+
+## Expiry activation and rollback
+
+Expiry starts **disabled**. Before a separate update to `ExpiryState`,
+reconcile active reservations, the assigned volunteer and physical
+custody. The handler scans the existing Reservations table for due active
+holds and releases each candidate through the same conditional transaction
+used locally. Version and state checks serialize release against pickup,
+and retries reuse the reservation idempotency key. Picked-up blankets
+stay with the recorded custodian. Plans, weather cache and route-data
+retention use separate workflows. No TTL operation releases inventory.
+
+Enable expiry only after checking live role permissions and the failure
+queue, the scan duration for the expected table size and retry handling.
+It runs once a minute. Scheduler delivery and Lambda execution each have
+one retry and a 120-second event age limit. A 60-second worker timeout
+and single worker concurrency keep overlap bounded. Alert on failure
+backlog, throttling and overdue active reservations. Review the ledger
+before retrying any failed or timed-out job. The next scheduled invocation
+can process still-eligible holds with the same safety checks.
+
+For rollback, stop new mutation traffic and assess outstanding holds.
+Disable Scheduler through a reviewed update when necessary after assigning
+manual expiry coverage for active holds. Reapply the last known-good
+S3 key, version and digest with an UPDATE change set. This republishes
+compatible versions and repoints the aliases through the stack. Keep a
+copy of the prior parameter file. Lambda rollback changes code and
+configuration. Confirm data compatibility and reconcile custody separately.
+For teardown, review the serverless stack resource list, stop and drain
+the schedule, capture audit and failure evidence under the approved
+retention policy, then remove only the serverless stack after deletion
+approval. Preserve the external DynamoDB and Cognito stacks, the admin
+mapping and the shared release bucket.
+
+## Sydney estimate
+
+Illustrative monthly on-demand cost in USD, before free allowances, tax,
+storage, egress and retries. Assume 100,000 HTTP calls at 200 ms, 43,200
+scheduled calls at 100 ms over 30 days, 0.1 GB of log ingestion, one standard
+alarm, one million DynamoDB read request units and 10,000 write request units.
+
+| Component | Estimate |
+| --- | ---: |
+| HTTP API at $1.29 per million | $0.129 |
+| Lambda x86 at $0.0000166667 per GB-second and $0.20 per million calls | $0.213 |
+| Scheduler at $1 per million | $0.043 |
+| CloudWatch log ingestion at $0.67 per GB plus one alarm | $0.167 |
+| DynamoDB at $0.1425 per million read units and $0.71 per million write units | $0.150 |
+| **Illustrative subtotal** | **$0.70** |
+
+With expiry disabled, the illustration is about **$0.63 per month** before
+additional charges, with zero scheduled calls.
+
+Full-table scans and transaction activity are the main unknowns. Budget
+against measured bytes and consumed units after approved testing. S3
+versions, CloudWatch storage, DLQ activity and Cognito usage are additional.
+[Gateway pricing](https://aws.amazon.com/api-gateway/pricing/),
+[Lambda pricing](https://aws.amazon.com/lambda/pricing/),
+[Scheduler pricing](https://aws.amazon.com/eventbridge/pricing/),
+[CloudWatch pricing](https://aws.amazon.com/cloudwatch/pricing/), and
+[DynamoDB pricing](https://aws.amazon.com/dynamodb/pricing/).

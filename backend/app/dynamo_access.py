@@ -46,9 +46,8 @@ def connect(profile: str, region: str, account: str, prefix: str) -> DynamoRepos
 
 def development_repository(settings: Settings) -> DynamoRepository:
     # Keep locally issued credentials confined to dedicated synthetic development tables.
-    if (settings.app_env != "development" or not settings.local_jwt_secret
-            or len(settings.local_jwt_secret.encode()) < 32
+    if (settings.app_env != "development" or settings.auth_mode not in {"local", "cognito"}
             or not (settings.table_prefix or "").endswith("-dev-synthetic")):
-        raise ValueError("Development DynamoDB requires local authentication and a -dev-synthetic prefix")
+        raise ValueError("Development DynamoDB requires explicit authentication and a -dev-synthetic prefix")
     return connect(settings.aws_profile, settings.aws_region, settings.aws_expected_account,
                    settings.table_prefix)

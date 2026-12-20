@@ -9,6 +9,7 @@ from .contracts.blanket_run import (
 from .matching import available, eligible, journey_inputs, remaining
 from .records import Reservation
 from .repositories import RuleViolation, Transaction, WritableRepository
+from .route_retention import valid_at
 from .security import Principal
 
 
@@ -53,6 +54,10 @@ def reserve(tx: Transaction, plan_id: str, owner: str, step: int, candidate: All
     state = tx.details(AllocationPlan, plan_id)
     if plan.expires_at <= now:
         raise RuleViolation(409, "Preview expired. Generate a fresh plan.")
+    if candidate.route.source != "simulated" and (
+        not candidate.route.geometry or not valid_at(candidate.route.calculated_at, now)
+    ):
+        raise RuleViolation(409, "Road estimate expired. Generate a fresh plan.")
     if state.get("closed") or state.get("owner", owner) != owner or state.get("step", 0) != step:
         raise RuleViolation(409, "Plan already approved or in progress")
     c = tx.get(Centre, candidate.centre_id)

@@ -19,7 +19,7 @@ def main() -> None:
         parser.error("Supply the scoped entity ID for this role")
     provider = LocalIdentityProvider.from_settings(Settings.load())
     if not provider.secret:
-        parser.error("Set APP_ENV=development and LOCAL_JWT_SECRET in backend/.env")
+        parser.error("Set APP_ENV=development, AUTH_MODE=local and LOCAL_JWT_SECRET")
     now = datetime.now(timezone.utc)
     claims = {
         "iss": ISSUER,

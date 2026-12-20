@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 from backend.app.dashboard import build_dashboard
 from backend.app.repositories import Snapshot
+from backend.app.route_retention import export_data
 from backend.scripts.generate_dataset import generate
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +34,7 @@ def fixtures() -> dict[str, list | dict]:
     })
     payloads = {
         f"{name}.json": records
-        for name, records in snapshot.model_dump(mode="json", include=set(LISTS)).items()
+        for name, records in export_data(snapshot, include=set(LISTS)).items()
     }
     payloads["dashboard.json"] = build_dashboard(snapshot).model_dump(mode="json")
 

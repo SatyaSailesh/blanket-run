@@ -17,8 +17,11 @@ from botocore.exceptions import BotoCoreError, ClientError
 from .contracts.blanket_run import (
     AllocationPlan, Application, Centre, Delivery, Donation, Shelter, ShelterRequest, Volunteer,
 )
-from .records import IDS, Reservation, VerificationCode, WeatherEntry, audit_details, contact, summary
+from .records import (
+    IDS, Reservation, VerificationCode, WeatherEntry, audit_details, contact, operational_details, summary,
+)
 from .repositories import RuleViolation, Snapshot
+from .route_retention import RouteCodec, utc_now
 from .seed_data import EmergencyCase, NeedRecord
 
 TABLES = {
@@ -39,17 +42,26 @@ def _item(values):
     return {key: _encode(value) for key, value in values.items()}
 
 
-def _encode_record(record, details, version):
-    values = json.loads(record.model_dump_json(), parse_float=Decimal)
+def _encode_record(record, details, version, routes=None):
+    if routes is None:
+        # Standalone encoders (e.g. synthetic import) cannot commit side records.
+        routes = RouteCodec(lambda ref: None, utc_now)
+        raw = routes.encode(record)
+        if routes.pending:
+            raise ValueError("Road data requires a transaction")
+    else:
+        raw = routes.encode(record)
+    values = json.loads(raw, parse_float=Decimal)
     return _item(dict(values, version=version, private=json.dumps(details)))
 
 
-def _decode_record(model, item):
+def _decode_record(model, item, routes=None):
     def number(value):
         return int(value) if value == value.to_integral_value() else float(value)
 
     values = {field: _decode(item[field]) for field in model.model_fields}
-    record = model.model_validate_json(json.dumps(values, default=number))
+    reader = routes or RouteCodec(lambda ref: None, utc_now)
+    record = reader.decode(model, json.dumps(values, default=number))
     return record, json.loads(item["private"]["S"]), int(item["version"]["N"])
 
 
@@ -64,6 +76,7 @@ class DynamoTransaction:
         self.writes = {}
         self.contacts = {}
         self.changes = []
+        self.routes = repository.route_codec()
 
     def _load(self, model, identity):
         key = model, identity
@@ -71,7 +84,7 @@ class DynamoTransaction:
             item = self.repo.lookup(TABLES[model], identity)
             if not item:
                 raise RuleViolation(404, f"{model.__name__} not found")
-            self.reads[key] = _decode_record(model, item)
+            self.reads[key] = _decode_record(model, item, self.routes)
         return self.reads[key]
 
     def get(self, model, identity):
@@ -99,6 +112,7 @@ class DynamoTransaction:
         self._stage(old, new, private if details is None else details)
 
     def _stage(self, old, new, details):
+        details = operational_details(new, details)
         model = type(new)
         identity = getattr(new, IDS[model])
         key = model, identity
@@ -131,10 +145,10 @@ class DynamoTransaction:
             key = model, identity
             table = self.repo.table(TABLES[model])
             if key not in self.reads:
-                yield self.repo.create(TABLES[model], _encode_record(record, details, 1))
+                yield self.repo.create(TABLES[model], _encode_record(record, details, 1, self.routes))
                 continue
             old, _, version = self.reads[key]
-            item = _encode_record(record, details, version + 1)
+            item = _encode_record(record, details, version + 1, self.routes)
             pk = {IDS[model]: item.pop(IDS[model])}
             names = {"#version": "version"}
             values = {":expected": _encode(version)}
@@ -191,11 +205,64 @@ class DynamoRepository:
     # Leave headroom below the 400 KiB item limit for replay metadata.
     replay_limit = 380 * 1024
 
-    def __init__(self, client, prefix: str):
+    def __init__(self, client, prefix: str, *, route_storage=False, route_clock=utc_now):
         if not prefix:
             raise ValueError("An environment-specific table prefix is required")
         self.client = client
         self.prefix = prefix
+        self.route_storage = route_storage
+        self.route_clock = route_clock
+
+    def route_codec(self):
+        return RouteCodec(self._fetch_route, self.route_clock)
+
+    def _fetch_route(self, ref):
+        if not self.route_storage:
+            return None
+        try:
+            item = self.client.get_item(
+                TableName=self.table("RouteData"), Key=_item({"route_id": ref}), ConsistentRead=True,
+            ).get("Item")
+        except (ClientError, BotoCoreError) as exc:
+            raise RuleViolation(503, "Route storage unavailable") from exc
+        if item:
+            return int(item["expires_at"]["N"]), item["payload"]["S"]
+        return None
+
+    def _route_actions(self, routes):
+        if routes.pending and not self.route_storage:
+            raise RuleViolation(503, "Isolated road storage is disabled")
+        for ref, (deadline, payload) in routes.pending.items():
+            if len(payload.encode()) > self.replay_limit:
+                raise RuleViolation(503, "Route exceeds the storage limit")
+            yield {"Put": {
+                "TableName": self.table("RouteData"),
+                "Item": _item({"route_id": ref, "expires_at": deadline, "payload": payload}),
+                "ConditionExpression": "attribute_not_exists(route_id)",
+            }}
+
+    def purge_routes(self):
+        """Only the isolated table can be deleted from. Each delete rechecks expiry."""
+        if not self.route_storage:
+            raise RuleViolation(503, "Isolated road storage is disabled")
+        deleted = 0
+        table = self.table("RouteData")
+        values = _item({":now": int(self.route_clock().timestamp())})
+        pages = self.client.get_paginator("scan").paginate(
+            TableName=table, ConsistentRead=True, ProjectionExpression="route_id",
+            FilterExpression="expires_at <= :now", ExpressionAttributeValues=values,
+        )
+        for page in pages:
+            for row in page["Items"]:
+                try:
+                    self.client.delete_item(
+                        TableName=table, Key={"route_id": row["route_id"]},
+                        ConditionExpression="expires_at <= :now", ExpressionAttributeValues=values,
+                    )
+                except self.client.exceptions.ConditionalCheckFailedException:
+                    continue
+                deleted += 1
+        return deleted
 
     def table(self, name):
         return f"{self.prefix}-{name}"
@@ -221,7 +288,7 @@ class DynamoRepository:
         try:
             while True:
                 page = self.client.scan(**params)
-                rows.extend(_decode_record(model, item) for item in page["Items"])
+                rows.extend(_decode_record(model, item, self.route_codec()) for item in page["Items"])
                 if not page.get("LastEvaluatedKey"):
                     return sorted(rows, key=lambda row: getattr(row[0], IDS[model]))
                 params["ExclusiveStartKey"] = page["LastEvaluatedKey"]
@@ -301,7 +368,7 @@ class DynamoRepository:
             return None
         if item["fingerprint"]["S"] != fingerprint:
             raise RuleViolation(409, "Idempotency key was used for a different request")
-        return model.model_validate_json(item["response"]["S"])
+        return self.route_codec().decode(model, item["response"]["S"])
 
     def execute(self, actor, operation, key, fingerprint, result_model, change):
         scope = actor, operation, key, fingerprint, result_model
@@ -325,16 +392,19 @@ class DynamoRepository:
                 "operation": operation, "occurred_at": datetime.now(timezone.utc).isoformat(),
                 "changes": json.dumps(tx.changes),
             })))
-            response = result.model_dump_json()
+            response = tx.routes.encode(result)
             if len(response.encode()) > self.replay_limit:
                 raise RuleViolation(503, "Result exceeds the storage limit. Reduce the batch size.")
             actions.append(self.create("Idempotency", _item({
                 "key": _scope_key(actor, operation, key), "fingerprint": fingerprint,
                 "response": response, "event_id": event,
             })))
+            actions.extend(self._route_actions(tx.routes))
+            if len(actions) > 100 or (tx.routes.pending and len(json.dumps(actions).encode()) > 3_900_000):
+                raise RuleViolation(503, "Route transaction exceeds the storage limit")
             try:
                 self.client.transact_write_items(TransactItems=actions, ClientRequestToken=event)
-                return result
+                return tx.routes.result(result)
             except ClientError as exc:
                 code = exc.response["Error"]["Code"]
                 reasons = {r.get("Code") for r in exc.response.get("CancellationReasons", [])}

@@ -70,7 +70,9 @@ def find_backup(data: Snapshot, delivery: Delivery, routes: RoutingProvider,
             break
         if route is None:
             continue
-        if not best or (route.duration_minutes, v.volunteer_id) < (best.route.duration_minutes, best.volunteer_id):
+        if not best or (route.source == "simulated", route.duration_minutes, v.volunteer_id) < (
+            best.route.source == "simulated", best.route.duration_minutes, best.volunteer_id,
+        ):
             best = Backup(v.volunteer_id, route, journey_inputs(v, stop, shelter))
     return best
 

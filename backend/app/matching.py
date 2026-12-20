@@ -36,33 +36,43 @@ def journey_inputs(v: Volunteer, c: Centre, s: Shelter) -> list:
     return [v.vehicle_type, v.location.model_dump(), c.location.model_dump(), s.location.model_dump()]
 
 
+def _pairs(centres, volunteers, shelter, stock, limit, nearby_only):
+    for c in centres[:5] if nearby_only else centres:
+        nearby = sorted(volunteers, key=lambda v: (distance(v.location, c.location), v.volunteer_id))
+        onward = distance(c.location, shelter.location)
+        for v in nearby[:10] if nearby_only else nearby:
+            qty = min(limit, stock[c.centre_id], v.capacity_blankets)
+            yield qty, distance(v.location, c.location) + onward, c, v
+
+
 def _choose(centres, volunteers, shelter, stock, limit, routes):
     # Expand a geographic shortlist if it cannot supply the best feasible quantity.
     best_quantity = min(limit, max(stock[c.centre_id] for c in centres),
                         max(v.capacity_blankets for v in volunteers))
     checked = set()
     best = None
-    for centre_limit, volunteer_limit in ((5, 10), (len(centres), len(volunteers))):
-        for c in centres[:centre_limit]:
-            nearby = sorted(volunteers, key=lambda v: (distance(v.location, c.location), v.volunteer_id))
-            for v in nearby[:volunteer_limit]:
-                pair = c.centre_id, v.volunteer_id
-                if pair in checked:
-                    continue
-                checked.add(pair)
-                qty = min(limit, stock[c.centre_id], v.capacity_blankets)
-                if best and qty < -best[0]:
-                    continue
-                try:
-                    route = routes.route(v, c, shelter)
-                except RouteBudgetExhausted:
-                    if best is None:
-                        raise
-                    return _candidate(best, shelter)
-                if route is not None:
-                    choice = (-qty, route.duration_minutes / qty, *pair, route, c, v)
-                    if not best or choice[:4] < best[:4]:
-                        best = choice
+    for nearby_only in (True, False):
+        pairs = _pairs(centres, volunteers, shelter, stock, limit, nearby_only)
+        if nearby_only:
+            # Spend a small call budget on high-capacity pairs first. Air distance
+            # only orders lookups, never substitutes for a provider's road time.
+            pairs = sorted(pairs, key=lambda p: (-p[0], p[1], p[2].centre_id, p[3].volunteer_id))
+        for qty, _, c, v in pairs:
+            pair = c.centre_id, v.volunteer_id
+            if pair in checked or (best and qty < -best[0]):
+                continue
+            checked.add(pair)
+            try:
+                route = routes.route(v, c, shelter)
+            except RouteBudgetExhausted:
+                if best is None:
+                    raise
+                return _candidate(best, shelter)
+            if route is not None:
+                duration = (route.source == "simulated", route.duration_minutes / qty)
+                choice = (-qty, duration, *pair, route, c, v)
+                if not best or choice[:4] < best[:4]:
+                    best = choice
         if best and -best[0] == best_quantity:
             break
     if not best:

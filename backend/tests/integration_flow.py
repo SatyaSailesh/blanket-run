@@ -45,7 +45,7 @@ class DonationToReceipt:
         asyncio.run(self.workflow())
 
     async def workflow(self):
-        settings = Settings(local_jwt_secret=secrets.token_urlsafe(48))
+        settings = Settings(auth_mode="local", local_jwt_secret=secrets.token_urlsafe(48))
         now = datetime.now(timezone.utc)
         app = create_app(settings, repository=self.repo, clock=lambda: now)
         admin = Principal(sub="operator", role="admin")
