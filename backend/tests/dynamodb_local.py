@@ -20,7 +20,7 @@ import jwt
 from botocore.config import Config
 
 from backend.app.config import BACKEND, Settings
-from backend.app.dynamo_repository import DynamoRepository, _encode_record
+from backend.app.dynamo_repository import KEYS, DynamoRepository, _encode_record
 from backend.app.factory import create_app
 from backend.app.repositories import RuleViolation
 from backend.app.security import AUDIENCE, ISSUER
@@ -37,6 +37,7 @@ from backend.scripts.generate_dataset import generate
 from backend.scripts.import_seed import import_or_verify
 from backend.scripts.dynamo_check import reconcile, smoke
 from backend.tests.aws_reservations import CASES, run_case
+from backend.tests.aws_workflow import Meter, exercise
 from backend.scripts.dynamo_template import template
 from backend.scripts.cognito_smoke import api_checks
 
@@ -84,6 +85,19 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, Do
 
     def setUp(self):
         self.repo = self.tables()
+
+    def test_step9d_guarded_workflow_against_emulator(self):
+        meter = Meter(self.client, {self.repo.table(name) for name in KEYS})
+        try:
+            expected = exercise(self.repo)
+        finally:
+            meter.close()
+        self.assertEqual(expected["checkpoints"][-1]["accepted"], 80)
+        self.assertEqual(expected["checkpoints"][-1]["available"], 50)
+        self.assertEqual(expected["http"]["verifyDonation:409"], 1)
+        self.assertEqual(expected["http"]["approveAllocation:409"], 1)
+        self.assertGreater(meter.results["TransactWriteItems:200"], 0)
+        self.assertGreater(meter.capacity["total"], 0)
 
     def enable_routes(self):
         self.assertTrue(self.client.meta.endpoint_url.startswith("http://127.0.0.1:"))

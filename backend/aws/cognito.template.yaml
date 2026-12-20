@@ -10,6 +10,17 @@ Parameters:
     Default: http://localhost:5173
     AllowedPattern: 'http://localhost:5173|https://[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?'
     Description: Exact reviewed frontend origin without a trailing slash
+  ProductionFrontendOrigin:
+    Type: String
+    Default: ''
+    AllowedPattern: '(?:https://[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)?'
+    Description: Optional second HTTPS frontend origin without a trailing slash
+Conditions:
+  HasProductionFrontend:
+    Fn::Not:
+      - Fn::Equals:
+          - Ref: ProductionFrontendOrigin
+          - ''
 Rules:
   SydneyOnly:
     Assertions:
@@ -78,8 +89,16 @@ Resources:
       AllowedOAuthScopes: [openid, email, blanket-run/access, aws.cognito.signin.user.admin]
       CallbackURLs:
         - Fn::Sub: '${FrontendOrigin}/auth/callback'
+        - Fn::If:
+            - HasProductionFrontend
+            - Fn::Sub: '${ProductionFrontendOrigin}/auth/callback'
+            - Ref: AWS::NoValue
       LogoutURLs:
         - Fn::Sub: '${FrontendOrigin}/'
+        - Fn::If:
+            - HasProductionFrontend
+            - Fn::Sub: '${ProductionFrontendOrigin}/'
+            - Ref: AWS::NoValue
       ReadAttributes: [email, email_verified]
       WriteAttributes: [email]
       ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH]

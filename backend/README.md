@@ -1,4 +1,10 @@
-# Blanket Run backend · Step 6
+# Blanket Run backend
+
+For the hackathon, use the [frozen frontend release, architecture and
+deployment handoff](aws/HACKATHON_RELEASE.md). The public demo runs on
+synthetic data in the browser. Secure Operations uses the Sydney AWS
+deployment with Cognito. The [Step 9D workflow rehearsal](aws/STEP_9D_WORKFLOW.md)
+requires a separate, disposable DynamoDB stack before the live write run.
 
 The [Cognito runbook and frontend handoff](aws/COGNITO.md) cover the
 Essentials development stack, refresh-token rotation and backend verification.
