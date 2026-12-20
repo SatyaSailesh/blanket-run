@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { post } from './api'
+import { mock, post } from './api'
 import type { CentreCreate, ShelterCreate } from './blanket-run-contract/types'
 import { LocationFields, ManagementForm, StatusLabel } from './ManagementForm'
 import { contactNumber, coordinates, countField, requiredText } from './managementFields'
@@ -29,7 +29,7 @@ function FacilityContact({name}: {name: string}) {
 export function CentreRegistration({refresh}: {refresh: () => void}) {
   return <details className="panel management-panel">
     <summary>Register a collection centre</summary>
-    <ManagementForm action="Register centre" again="Register another centre" onConflict={refresh}
+    <ManagementForm blocked={mock} action="Register centre" again="Register another centre" onConflict={refresh}
       parse={(fields): CentreCreate => ({
         ...facilityFields(fields),
         initial_stock: countField(fields, 'initial_stock', 'the initial stock'),
@@ -85,7 +85,7 @@ export function ShelterRegistration({admin, hosted, refresh}: {admin: boolean; h
     <p>{admin ? 'Shelters registered by an administrator start active.' : hosted ?
       'Administrators create active shelters. Shelter accounts submit for verification.' :
       'Your shelter will await verification after registration.'}</p>
-    <ManagementForm action="Register shelter" onConflict={refresh} again={admin ? 'Register another shelter' : undefined}
+    <ManagementForm blocked={mock} action="Register shelter" onConflict={refresh} again={admin ? 'Register another shelter' : undefined}
       parse={(fields): ShelterCreate => ({
         ...facilityFields(fields),
         population: population(fields),

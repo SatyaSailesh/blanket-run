@@ -136,3 +136,7 @@
   .winter-header-link span { display: none }
   .winter-brand { font-size: 13px }
 }
+@media (max-width: 640px) {
+  .winter-header .winter-wrap { flex-wrap: wrap; padding-block: .4rem; }
+  .winter-header nav { flex-wrap: wrap; justify-content: flex-start; }
+}

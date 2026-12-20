@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icon'
 import { mock } from './api'
-import { LocalTokenForm, ShelterRequestForm } from './ShelterRequest'
+import { ShelterRequestForm } from './ShelterRequest'
 import type { CargoPhase } from './requestCargo'
 import './Landing.css'
 
@@ -12,9 +12,9 @@ const chapters = [
   { title: 'Coordinate relief.', label: 'Operations', text: 'Open the operations workspace to review stock, allocations and delivery status.' },
 ]
 
-export function Landing({ reduced, system, toggle, role, connect, hosted, signedIn, signIn }: {
-  reduced: boolean; system: boolean; toggle: () => void; role: string; connect: (value: string) => void
-  hosted: boolean; signedIn: boolean; signIn: () => void
+export function Landing({ reduced, system, toggle, role, hosted, connectedDemo }: {
+  reduced: boolean; system: boolean; toggle: () => void; role: string
+  hosted: boolean; connectedDemo: boolean
 }) {
   const journey = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -26,7 +26,9 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
   const [busy, setBusy] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
   const [formVersion, setFormVersion] = useState(0)
-  const allowed = mock || role === 'shelter' || (hosted && signedIn)
+  const workspaceHref = role ? '#workspace' : '#signin'
+  const workspaceLabel = role ? 'My workspace' : mock ? 'Explore Dataset Demo' : connectedDemo ? 'Explore Hackathon Demo' : 'Sign In'
+  const allowed = mock || role === 'shelter'
 
   // Keep the raycast callback independent of auth renders so login doesn't reset the stage.
   function openRequest() {
@@ -80,7 +82,9 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
         <a href="#home" className="winter-brand"><img src="/mark.svg" alt="" width="38" height="38"/>Blanket Run</a>
         <nav aria-label="Main navigation">
           <a href="#journey">The journey</a>
-          <a href="#dashboard" className="winter-header-link">Operations <span aria-hidden="true">↗</span></a>
+          <a href={workspaceHref} className="winter-header-link">{workspaceLabel} <span aria-hidden="true">↗</span></a>
+          {mock && <a href="#signin">Sign In</a>}
+          <a href="#join">Join the Network</a>
           <button type="button" aria-label="Reduce motion" title="Reduce motion" className="winter-motion"
             aria-pressed={reduced} disabled={system} onClick={() => {
               if (!reduced) setRendering(false)
@@ -103,7 +107,7 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
           <p className="winter-intro">Blanket Run connects donors, volunteers and shelters to get blankets where they’re needed most.</p>
           <div className="winter-actions">
             <a className="winter-button" href="#journey">Follow the journey <span aria-hidden="true">↓</span></a>
-            <a className="winter-text-link" href="#dashboard">Open dashboard <span aria-hidden="true">↗</span></a>
+            <a className="winter-text-link" href={workspaceHref}>{workspaceLabel} <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </section>
@@ -117,7 +121,7 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
                 {mock ? 'Try a shelter request' : 'Request blankets'} <span aria-hidden="true">↗</span>
               </button>}
               {(index === 0 || index === chapters.length - 1) &&
-                <a className="winter-button" href="#dashboard">Open dashboard <span aria-hidden="true">↗</span></a>}
+                <a className="winter-button" href={workspaceHref}>{workspaceLabel} <span aria-hidden="true">↗</span></a>}
             </div>
           </article>)}
       </section>
@@ -138,16 +142,14 @@ export function Landing({ reduced, system, toggle, role, connect, hosted, signed
         onConfirmed={() => setConfirmed(true)} showOperationsLinks={!hosted}/> :
         role === 'admin' ? <a className="winter-button" href="#requests">Open shelter requests</a> :
         role ? <><p>Blanket requests are available to shelter and admin accounts.</p>
-          <a className="winter-button" href="#dashboard">Open operations</a></> :
+          <a className="winter-button" href="#workspace">Open my workspace</a></> :
           <><p>Connect a shelter account to request blankets.</p>
-            {hosted ? <button onClick={signIn}>Open secure sign-in</button> :
-              import.meta.env.DEV ? <LocalTokenForm connect={connect} className="request-fields"/> :
-              <p>Shelter sign-in is unavailable in this preview.</p>}</>}
+            <a className="winter-button" href="#signin">Sign In</a></>}
     </dialog>
     <footer className="winter-wrap winter-footer">
       <a href="#home" className="winter-brand"><img src="/mark.svg" width="32" height="32" alt=""/>Blanket Run</a>
       <a href="/winter-credits.txt" className="winter-credits">Asset credits</a>
-      <a className="winter-text-link" href="#dashboard">Operations <span aria-hidden="true">↗</span></a>
+      <a className="winter-text-link" href={workspaceHref}>{workspaceLabel} <span aria-hidden="true">↗</span></a>
     </footer>
   </div>
 }

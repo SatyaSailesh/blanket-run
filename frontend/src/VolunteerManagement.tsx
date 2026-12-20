@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { post } from './api'
+import { mock, post } from './api'
 import type { Approval, Availability, Volunteer, VolunteerApply } from './blanket-run-contract/types'
 import { LocationFields, ManagementForm, StatusLabel } from './ManagementForm'
 import { contactNumber, coordinates, countField, requiredText, textField } from './managementFields'
@@ -80,7 +80,9 @@ function TransportFields() {
 export function VolunteerApplication() {
   return <details className="panel management-panel">
     <summary>Apply to volunteer</summary>
-    <ManagementForm action="Submit application" parse={parseApplication}
+    <p>Use synthetic contact details for the pilot. An administrator reviews your application.
+      Keep the application ID to ask your coordinator for the decision and next steps.</p>
+    <ManagementForm blocked={mock} action="Submit application" parse={parseApplication}
       send={(body, idempotencyKey) => post({key:'applyVolunteer', body, idempotencyKey})}
       receipt={application => <p>Application <strong>{application.application_id}</strong> <StatusLabel status={application.status}/></p>}>
       <div className="management-grid">
@@ -105,7 +107,7 @@ export function VolunteerAvailability({volunteers, admin, entityId, refresh}: {
   const blocked = admin && (!volunteer || Boolean(assigned || needsApproval))
   return <details className="panel management-panel">
     <summary>Update volunteer availability</summary>
-    <ManagementForm action="Save availability" blocked={blocked} onConflict={refresh} again="Make another update"
+    <ManagementForm action="Save availability" blocked={mock || blocked} onConflict={refresh} again="Make another update"
       parse={fields => {
         const id = admin ? volunteer?.volunteer_id : entityId || requiredText(fields, 'volunteer_id', 'your volunteer ID').trim()
         if (!id) throw new Error('Choose a volunteer.')
