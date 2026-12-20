@@ -87,8 +87,8 @@ def template():
         resources[name] = {"Type": "AWS::" + kind, "Properties": properties}
 
     add("ExpiryFailures", "SQS::Queue", SqsManagedSseEnabled=True, MessageRetentionPeriod=604800)
-    for logical, name, timeout, memory, concurrency in (
-        ("Api", "api", 28, 512, 5), ("Expiry", "expiry", 60, 256, 1),
+    for logical, name, timeout, memory in (
+        ("Api", "api", 28, 512), ("Expiry", "expiry", 60, 256),
     ):
         function_name = f"{PREFIX}-svc-{name}"
         add(logical + "Logs", "Logs::LogGroup", LogGroupName="/aws/lambda/" + function_name,
@@ -107,7 +107,7 @@ def template():
             Architectures=["x86_64"], Handler=design["handlers"][name], Role=attr(logical + "Role"),
             Code={"S3Bucket": ref("ArtifactBucket"), "S3Key": ref("ArtifactKey"),
                   "S3ObjectVersion": ref("ArtifactVersion")},
-            MemorySize=memory, Timeout=timeout, ReservedConcurrentExecutions=concurrency,
+            MemorySize=memory, Timeout=timeout,
             Environment={"Variables": common},
             LoggingConfig={"LogFormat": "JSON", "ApplicationLogLevel": "INFO", "SystemLogLevel": "WARN",
                            "LogGroup": ref(logical + "Logs")})

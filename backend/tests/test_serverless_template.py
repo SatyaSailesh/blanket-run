@@ -91,9 +91,38 @@ class ServerlessTemplateTests(unittest.TestCase):
         async_config = self.props("ExpiryAsync")
         self.assertEqual(async_config["DestinationConfig"]["OnFailure"]["Destination"],
                          target["DeadLetterConfig"]["Arn"])
-        self.assertEqual(self.props("ExpiryFunction")["ReservedConcurrentExecutions"], 1)
+        for function in ("ApiFunction", "ExpiryFunction"):
+            self.assertNotIn("ReservedConcurrentExecutions", self.props(function))
+        self.assertEqual(self.props("HttpStage")["DefaultRouteSettings"],
+                         {"ThrottlingBurstLimit": 20, "ThrottlingRateLimit": 10})
         trust, = self.props("SchedulerRole")["AssumeRolePolicyDocument"]["Statement"]
         self.assertEqual(trust["Condition"]["StringEquals"]["aws:SourceArn"], {"Fn::GetAtt": ["ExpiryGroup", "Arn"]})
+
+    def test_artifact_stack_is_private_versioned_and_create_only(self):
+        document = yaml.safe_load((BACKEND / "aws/artifacts.template.yaml").read_text(encoding="utf-8"))
+        bucket, policy = (document["Resources"][k] for k in ("ArtifactBucket", "ArtifactBucketPolicy"))
+        self.assertEqual(set(document["Resources"]), {"ArtifactBucket", "ArtifactBucketPolicy"})
+        self.assertEqual(bucket["Type"], "AWS::S3::Bucket")
+        self.assertEqual(policy["Type"], "AWS::S3::BucketPolicy")
+        for resource in (bucket, policy):
+            self.assertEqual(resource["DeletionPolicy"], "Retain")
+            self.assertEqual(resource["UpdateReplacePolicy"], "Retain")
+        props = bucket["Properties"]
+        self.assertEqual(props["VersioningConfiguration"]["Status"], "Enabled")
+        self.assertEqual(props["OwnershipControls"]["Rules"], [{"ObjectOwnership": "BucketOwnerEnforced"}])
+        self.assertNotIn("AccessControl", props)
+        self.assertEqual(props["BucketEncryption"]["ServerSideEncryptionConfiguration"],
+                         [{"ServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}])
+        self.assertEqual(props["PublicAccessBlockConfiguration"], {
+            key: True for key in ("BlockPublicAcls", "IgnorePublicAcls", "BlockPublicPolicy", "RestrictPublicBuckets")
+        })
+        statements = {s["Sid"]: s for s in policy["Properties"]["PolicyDocument"]["Statement"]}
+        self.assertTrue(all(s["Effect"] == "Deny" for s in statements.values()))
+        self.assertEqual(statements["DenyInsecureTransport"]["Condition"], {"Bool": {"aws:SecureTransport": "false"}})
+        upload = statements["RequireCreateOnlyReleaseUploads"]
+        self.assertEqual(upload["Action"], "s3:PutObject")
+        self.assertEqual(upload["Condition"], {"StringNotEquals": {"s3:if-none-match": "*"}})
+        self.assertEqual(statements["PreserveRollbackArtifacts"]["Action"], ["s3:DeleteObject", "s3:DeleteObjectVersion"])
 
     def test_release_inputs_pin_digest_version_and_exact_https_origin(self):
         with tempfile.TemporaryDirectory() as root:
