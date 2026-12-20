@@ -40,7 +40,7 @@ def opening_balances(repo, seed):
     ):
         for event in page["Items"]:
             op = event["operation"]["S"]
-            if op not in ({"createCentre", "createShelter"} if seed else {"setup"}):
+            if op not in {"createCentre", "createShelter"} and (seed is not None or op != "setup"):
                 continue
             for change in json.loads(event["changes"]["S"]):
                 if change["before"] is not None or change["kind"] not in {"Centre", "Shelter"}:

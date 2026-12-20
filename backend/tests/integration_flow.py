@@ -3,7 +3,7 @@
 import asyncio
 import secrets
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import httpx
@@ -14,6 +14,7 @@ from backend.app.contracts.blanket_run import Application, VolunteerApply
 from backend.app.management import Mutation
 from backend.app.factory import create_app
 from backend.app.repositories import RuleViolation
+from backend.app.reservations import expire_due
 from backend.app.security import AUDIENCE, ISSUER, Principal
 from backend.app.verification import issue_demo_code
 from backend.tests.test_phase2 import example
@@ -44,7 +45,10 @@ class DonationToReceipt:
     def test_donation_to_verified_receipt(self):
         asyncio.run(self.workflow())
 
-    async def workflow(self):
+    def test_donation_receipt_then_competing_approval_and_expiry(self):
+        asyncio.run(self.workflow(extended=True))
+
+    async def workflow(self, *, extended=False, observe=None, ledger=None):
         settings = Settings(auth_mode="local", local_jwt_secret=secrets.token_urlsafe(48))
         now = datetime.now(timezone.utc)
         app = create_app(settings, repository=self.repo, clock=lambda: now)
@@ -63,9 +67,21 @@ class DonationToReceipt:
                     response = await client.post(path, json=body, headers=headers)
                 else:
                     response = await client.get(path, headers=headers)
-                self.assertEqual(response.status_code, status, path)
+                accepted = status if isinstance(status, tuple) else (status,)
+                self.assertIn(response.status_code, accepted, path)
                 self.assertTrue(all(code not in response.text for code in codes))
-                return response.json()
+                result = response.json()
+                if observe:
+                    observe(response.request.method, path, response.status_code, result)
+                return (response.status_code, result) if isinstance(status, tuple) else result
+
+            async def balance(available, reserved, in_transit, delivered):
+                expected = (available, reserved, in_transit, delivered)
+                keys = ("available_blankets", "reserved_blankets", "in_transit_blankets", "delivered_blankets")
+                dashboard = await send("dashboard")
+                self.assertEqual(tuple(dashboard[k] for k in keys), expected)
+                if ledger:
+                    ledger(expected)
 
             centre = await send("centres", body=example("createCentre", initial_stock=0))
             facility = await send("shelters", body=example("createShelter", location={
@@ -83,21 +99,21 @@ class DonationToReceipt:
 
             donor = Principal(sub="donor", role="donor")
             gift = await send("donations", donor, {"centre_id": cid, "quantity": 30, "donor_name": "Demo"})
-            self.assertEqual((await send("dashboard"))["available_blankets"], 0)
+            await balance(0, 0, 0, 0)
             for _ in range(2):
                 await send("donations/" + gift["donation_id"] + "/verify", origin,
                            {"accepted_quantity": 30}, key="verify")
-            self.assertEqual((await send("dashboard"))["available_blankets"], 30)
+            await balance(30, 0, 0, 0)
             request = await send("requests", shelter, {"shelter_id": sid, "requested_quantity": 30,
                                                         "urgency": "high", "reason": "Winter"})
             ranking, = await send("priorities")
             self.assertEqual(ranking["shelter_id"], sid)
             self.assertIn(request["request_id"], ranking["priority"]["explanation"])
             plan = await send("allocations", body={"request_id": request["request_id"]})
-            self.assertEqual((await send("dashboard"))["reserved_blankets"], 0)
+            await balance(30, 0, 0, 0)
             approved = await send("allocations/approve", body={"plan_id": plan["plan_id"]})
             task, = approved["deliveries"]
-            self.assertEqual((await send("dashboard"))["reserved_blankets"], 30)
+            await balance(0, 30, 0, 0)
             self.assertEqual(task["volunteer_id"], drivers[0].entity_id)
             did = task["delivery_id"]
             path = "deliveries/" + did + "/"
@@ -108,7 +124,7 @@ class DonationToReceipt:
             await send(path + "emergency", drivers[0], {
                 "reason": "vehicle_breakdown", "position": centre["location"], "note": "Safe stop",
             })
-            self.assertEqual((await send("dashboard"))["in_transit_blankets"], 30)
+            await balance(0, 0, 30, 0)
             for wrong in (admin, donor, drivers[1], shelter):
                 with self.assertRaises(RuleViolation) as denial:
                     issue_demo_code(self.repo, wrong, did, now, backup_id="V2")
@@ -127,8 +143,39 @@ class DonationToReceipt:
                 await send(path + "complete", shelter, {"received_quantity": 30,
                            "confirmation_code": codes[1]}, key="receipt")
             await send("deliveries")
-            final = await send("dashboard")
-            self.assertEqual([final[k] for k in ("delivered_blankets", "in_transit_blankets",
-                                                 "reserved_blankets", "available_blankets")], [30, 0, 0, 0])
+            await balance(0, 0, 0, 30)
             self.assertEqual((await send("shelters", shelter))[0]["existing_blankets"], 50)
             self.assertEqual((await send("analytics"))["confirmed_deliveries"], 1)
+
+            if not extended:
+                return
+            await send(path + "complete", shelter, {"received_quantity": 30,
+                       "confirmation_code": codes[1]}, status=409)
+            second = await send("donations", donor, {"centre_id": cid, "quantity": 50, "donor_name": "Demo"})
+            verification = "donations/" + second["donation_id"] + "/verify"
+            await send(verification, donor, {"accepted_quantity": 50}, status=403)
+            verified = await asyncio.gather(*(
+                send(verification, origin, {"accepted_quantity": 50}, status=(200, 409)) for _ in range(2)
+            ))
+            self.assertEqual(sorted(status for status, _ in verified), [200, 409])
+            await balance(50, 0, 0, 30)
+
+            new = await send("requests", shelter, {"shelter_id": sid, "requested_quantity": 30,
+                                                  "urgency": "high", "reason": "Expiry exercise"})
+            plans = [await send("allocations", body={"request_id": new["request_id"]}) for _ in range(2)]
+            outcomes = await asyncio.gather(*(
+                send("allocations/approve", body={"plan_id": plan["plan_id"]}, status=(200, 409))
+                for plan in plans
+            ))
+            self.assertEqual(sorted(status for status, _ in outcomes), [200, 409])
+            winner, = next(body["deliveries"] for status, body in outcomes if status == 200)
+            self.assertEqual(winner["quantity"], 30)
+            await balance(20, 30, 0, 30)
+
+            deadline = datetime.fromisoformat(winner["reservation_expires_at"])
+            self.assertEqual(expire_due(self.repo, deadline - timedelta(milliseconds=1)), [])
+            await balance(20, 30, 0, 30)
+            self.assertEqual(len(expire_due(self.repo, deadline)), 1)
+            self.assertEqual(expire_due(self.repo, deadline), [])
+            await balance(50, 0, 0, 30)
+            self.assertEqual((await send("deliveries/" + winner["delivery_id"]))["status"], "expired")

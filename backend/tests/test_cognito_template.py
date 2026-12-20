@@ -96,29 +96,47 @@ class CognitoTemplate(unittest.TestCase):
 
     def test_exact_callback_and_logout_origin(self):
         origin = self.spec["Parameters"]["FrontendOrigin"]
+        hosted = self.spec["Parameters"]["ProductionFrontendOrigin"]
         self.assertEqual(origin["Default"], "http://localhost:5173")
+        self.assertEqual(hosted["Default"], "")
+        self.assertRegex("", f'^(?:{hosted["AllowedPattern"]})$')
+        self.assertTrue(re.fullmatch(hosted["AllowedPattern"], "https://submission.example.org"))
+        self.assertFalse(re.fullmatch(hosted["AllowedPattern"], "http://localhost:5173"))
+        self.assertEqual(self.spec["Conditions"]["HasProductionFrontend"],
+                         {"Fn::Not": [{"Fn::Equals": [{"Ref": "ProductionFrontendOrigin"}, ""]}]})
         for valid in ("http://localhost:5173", "https://app.example.org"):
             self.assertTrue(re.fullmatch(origin["AllowedPattern"], valid))
         for bad in ("http://example.org", "https://*.example.org", "https://example.org/next",
                     "https://demo@example.org", "https://example.org?next=other", "http://localhost:5173.fake"):
             self.assertFalse(re.fullmatch(origin["AllowedPattern"], bad))
+            self.assertFalse(re.fullmatch(hosted["AllowedPattern"], bad))
         for key, output, path in (("CallbackURLs", "RedirectUri", "/auth/callback"), ("LogoutURLs", "LogoutUri", "/")):
-            self.assertEqual(self.client[key], [{"Fn::Sub": "${FrontendOrigin}" + path}])
+            self.assertEqual(self.client[key], [
+                {"Fn::Sub": "${FrontendOrigin}" + path},
+                {"Fn::If": ["HasProductionFrontend", {"Fn::Sub": "${ProductionFrontendOrigin}" + path},
+                            {"Ref": "AWS::NoValue"}]},
+            ])
             self.assertEqual(self.client[key][0], self.spec["Outputs"][output]["Value"])
+        self.assertEqual([name for name, resource in self.resources.items()
+                          if "ProductionFrontendOrigin" in json.dumps(resource)], ["BrowserClient"])
 
     def test_cognito_sdk_parameter_models(self):
         session = get_session()
         self.assertIn("ap-southeast-2", session.get_available_regions("cognito-idp"))
         model = session.get_service_model("cognito-idp")
         params = {"FrontendOrigin": "http://localhost:5173", "DomainSuffix": "abcdef123456",
-                  "UserPool": "ap-southeast-2_Offline"}
+                  "UserPool": "ap-southeast-2_Offline", "ProductionFrontendOrigin": "", "AWS::NoValue": None}
 
         def resolve(value):
             if isinstance(value, list):
-                return [resolve(item) for item in value]
+                return [resolved for item in value if (resolved := resolve(item)) is not None]
             if isinstance(value, dict):
                 if "Ref" in value:
                     return params[value["Ref"]]
+                if "Fn::If" in value:
+                    condition, yes, no = value["Fn::If"]
+                    self.assertEqual(condition, "HasProductionFrontend")
+                    return resolve(yes if params["ProductionFrontendOrigin"] else no)
                 if "Fn::Sub" in value:
                     return re.sub(r"\$\{(\w+)\}", lambda m: params[m.group(1)], value["Fn::Sub"])
                 return {k: resolve(v) for k, v in value.items()}
@@ -134,3 +152,10 @@ class CognitoTemplate(unittest.TestCase):
                        "SoftwareTokenMfaConfiguration": {"Enabled": "SOFTWARE_TOKEN_MFA" in properties.pop("EnabledMfas")}}
                 validate_parameters(mfa, model.operation_model("SetUserPoolMfaConfig").input_shape)
             validate_parameters(properties, model.operation_model(operation).input_shape)
+        params["ProductionFrontendOrigin"] = "https://submission.example.org"
+        browser = resolve(self.client)
+        self.assertEqual(browser["CallbackURLs"], [
+            "http://localhost:5173/auth/callback", "https://submission.example.org/auth/callback",
+        ])
+        self.assertEqual(browser["LogoutURLs"], ["http://localhost:5173/", "https://submission.example.org/"])
+        validate_parameters(browser, model.operation_model("CreateUserPoolClient").input_shape)
