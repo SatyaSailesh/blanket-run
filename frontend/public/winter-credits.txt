@@ -1,0 +1,28 @@
+Blanket Run winter journey
+
+Refrigerated Truck by Vinish.dev, licensed under Creative Commons Attribution 4.0 International.
+Source: https://vinish.dev/free-3d-models/trucks
+License: https://creativecommons.org/licenses/by/4.0/
+Adaptations in Blanket Run: off-white clearcoat, road-salt weathering, decals, lights, commercial-vehicle scaling and wheel animation.
+
+Journey textures and environment photography are CC0 1.0:
+- Wet road: Asphalt 025 B by ambientCG. https://ambientcg.com/view?id=Asphalt025B
+- Forest floor: Forest Ground 03 by Poly Haven. https://polyhaven.com/a/forrest_ground_03
+- Snow: Snow 02 by Poly Haven. https://polyhaven.com/a/snow_02
+- Building masonry: Stone Wall by Charlotte Baglioni and Dario Barresi, Poly Haven. https://polyhaven.com/a/stone_wall
+- Winter Orchard HDRI by Dimitrios Savva and Jarod Guest, Poly Haven. https://polyhaven.com/a/winter_orchard
+
+Journey vegetation and rocks are pinned v1 GLBs from tevy, released under CC0 1.0:
+- Norway Spruce (LOD 1 and 2). https://tevy.dev/models/norway-spruce
+- Scots Pine (LOD 2). https://tevy.dev/models/scots-pine
+- Snowy Norway Spruce (LOD 1 and 2). https://tevy.dev/models/snowy-spruce
+- Granite Boulder (LOD 1). https://tevy.dev/models/granite-boulder
+- Mossy Granite Rocks (LOD 2). https://tevy.dev/models/mossy-rocks
+- Wild Grass Clump (LOD 1). https://tevy.dev/models/grass-clump
+
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+The custom terrain, building geometry, signs, window lighting textures and decals are original to Blanket Run.
+The alpine-distance.webp mountain matte is original generated background artwork. It is used only behind the 3D geometry.
+The winter-pass.webp fallback is original generated artwork for Blanket Run.
+Three.js and Meshoptimizer are MIT licensed. Basis Universal is Apache-2.0, with its licence in journey/basis/LICENSE.
