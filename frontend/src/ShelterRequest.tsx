@@ -61,21 +61,6 @@ function ShelterDetails({shelter}: {shelter: Shelter}) {
   </details>
 }
 
-export function LocalTokenForm({connect, className}: {connect: (value: string) => void; className?: string}) {
-  const [invalid, setInvalid] = useState(false)
-  return <form className={className} onSubmit={event => {
-    event.preventDefault()
-    try { connect(String(new FormData(event.currentTarget).get('token')).trim()) }
-    catch { setInvalid(true) }
-  }}>
-    <label className="grid gap-2">Development JWT
-      <input required type="password" name="token" autoComplete="off"/>
-    </label>
-    {invalid && <p role="alert">Check the token and its role.</p>}
-    <button type="submit">Connect</button>
-  </form>
-}
-
 export function ShelterRequestForm({onConfirmed, onBusy, showOperationsLinks, scope = 'shelter', inWorkspace = false}: {
   onConfirmed?: () => void; onBusy?: (busy: boolean) => void; showOperationsLinks?: boolean
   scope?: 'shelter' | 'admin' | 'hosted'; inWorkspace?: boolean

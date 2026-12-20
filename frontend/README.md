@@ -11,11 +11,11 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. With no environment settings the development server shows **Admin demo**. For an explicit development-only override use `VITE_USE_MOCKS=true` in ignored `.env.development.local`. AWS and Cognito settings are optional and can live separately in ignored `.env.hosted.local` for team integration via `--mode hosted`. The demo needs the [shared export](../datasets/README.md) at repository-root `datasets/`, supplied by the backend team on `feature/backend`. The files currently exist locally but are untracked on `feature/frontend`. A fresh clone needs that directory for the demo. Leave the original JSON unchanged.
+Open the localhost URL printed by Vite. With no environment settings, open **Explore Dataset Demo** and continue with the preselected **Administrator** role for the complete operations view. Pick another role for its scoped workspace. For an explicit development-only override use `VITE_USE_MOCKS=true` in ignored `.env.development.local`. AWS and Cognito settings are optional and can live separately in ignored `.env.hosted.local` for team integration via `--mode hosted`. The demo needs the [shared export](../datasets/README.md) at repository-root `datasets/`, supplied by the backend team on `feature/backend`. The files currently exist locally but are untracked on `feature/frontend`. A fresh clone needs that directory for the demo. Leave the original JSON unchanged.
 
 Vite serves the selected response on each same-origin, loopback demo read. It never packages fixture records in the browser build. Use Vite preview on the same machine for the optimized demo. Standalone static hosting cannot read the fixtures. The admin simulation is for local fictional records only and provides no production authentication. Never use personal data. The two offline reference files are excluded.
 
-A page reload resets scenario state. Appending the following query strings before the route exercises the same reader as ordinary navigation.
+The selected dataset role survives reloads in the current tab. **Change demo role** clears it. A page reload resets scenario state. Appending the following query strings before the route exercises the same reader as ordinary navigation.
 
 | Demo path | Expected behaviour |
 | --- | --- |
@@ -34,7 +34,7 @@ In API mode use **Request blankets** and connect with a shelter account. During 
 
 ## Operations workspace
 
-Open **Operations** from the journey or go to `#dashboard`. The workspace shows current stock and relief activity from the selected data source. In the shelter and volunteer directories, **Show filmstrip** opens illustrated profiles for the current filtered results. Select a thumbnail or use the left and right arrow keys in the filmstrip. The illustrations represent records by ID and are fictional.
+Open **Explore Dataset Demo** from the journey or go to `#dashboard` and select a demo role. A bookmarked page and its filters are preserved if the selected role can access it. The workspace shows current stock and relief activity from the selected data source. In the shelter and volunteer directories, **Show filmstrip** opens illustrated profiles for the current filtered results. Select a thumbnail or use the left and right arrow keys in the filmstrip. The illustrations represent records by ID and are fictional.
 
 The delivery demo loads detail from the same synthetic history as the list. The map projection contains active deliveries only. The priorities demo applies the backend’s open-request eligibility but retains the exported scores because the public export omits private urgency inputs. Donation, allocation and delivery actions require a local API session. The historical seed contains no active deliveries to mutate. Only the scoped shelter demo accepts in-memory practice requests.
 
@@ -42,7 +42,7 @@ In local API mode, eligible delivery details expose claim, start, pickup, manual
 
 ## API integration
 
-Set `VITE_USE_MOCKS=false` and `VITE_API_BASE_URL` to the backend URL including `/api/v1`, then restart Vite or rebuild. With a configured URL the client uses the API unless mocks are explicitly enabled. Never put secrets in Vite variables. In local API development, paste the short-lived JWT from the backend dev_token command into the connection form. The token stays in memory until reload. The decoded role only controls navigation. The server enforces authentication, role and ownership.
+Set `VITE_USE_MOCKS=false` and `VITE_API_BASE_URL` to the backend URL including `/api/v1`, then restart Vite or rebuild. A configured API URL selects the API. For the dataset demo, leave the API URL unset and use the explicit demo setting. Never put secrets in Vite variables. In local API development, paste the short-lived JWT from the backend dev_token command into the connection form. The token stays in memory until reload. The decoded role only controls navigation. The server enforces authentication, role and ownership.
 
 ### Local FastAPI and SQLite
 
@@ -69,7 +69,7 @@ Open `http://localhost:5173/#dashboard`. Enter the development token in the loca
 
 ### Hosted Cognito
 
-For the Cognito browser client, set the approved public issuer, hosted base URL, client ID, redirect URI, logout URI and scopes using [the env example](blanket-run.env.example) and [the backend handoff](../backend/aws/COGNITO.md). Vite and any deployment host must serve `/auth/callback` at the exact registered origin. The hosted flow uses authorization code with PKCE, sends access tokens through the central client, and keeps the session in memory. The backend currently has no role-discovery endpoint. Hosted navigation therefore exposes the authenticated dashboard and server-scoped centre and shelter lists. An account with one assigned shelter can request blankets from the journey. Local development JWTs continue to expose the existing role-specific tools.
+For the Cognito browser client, set the approved public issuer, hosted base URL, client ID, redirect URI, logout URI and scopes using [the env example](blanket-run.env.example) and [the backend handoff](../backend/aws/COGNITO.md). Vite and any deployment host must serve `/auth/callback` at the exact registered origin. The hosted flow uses authorization code with PKCE, sends access tokens through the central client, and keeps the session in memory. The backend has no role-discovery endpoint. Hosted navigation checks existing protected reads to determine available workspaces, with every operation still authorized by the API. An account with one assigned shelter can request blankets from the journey. Local development JWTs continue to expose the existing role-specific tools.
 
 Open `#donations` in a local API session with a donor, centre or admin identity. Register using the collection centre's backend ID. A centre or admin can verify a pending donation against the quantity physically received. The dashboard changes after verification. The demo lists synthetic donations with explicit read-only labeling.
 

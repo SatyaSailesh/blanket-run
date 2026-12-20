@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { ApiFailure, mock, post } from './api'
+import { ApiFailure, mock, post, shelterDemo } from './api'
 import { useRef } from 'react'
 import type { AllocationPlan, AllocationResult } from './blanket-run-contract/types'
 import { Journey } from './Deliveries'
@@ -10,7 +10,7 @@ type Intent = {request: string, key: string, plan?: AllocationPlan}
 
 export default function Allocation({admin}: {admin: boolean}) {
   const shelters = useResource('listPriorities')
-  const requests = useResource('listRequests')
+  const requests = useResource('listRequests', mock && !admin ? shelterDemo.get : undefined)
   const [selected, select] = useState('')
   const [plan, preview] = useState<AllocationPlan>()
   const [result, show] = useState<AllocationResult>()
@@ -26,7 +26,9 @@ export default function Allocation({admin}: {admin: boolean}) {
   }, [plan])
   const expired = plan && !(Date.parse(plan.expires_at) > now)
   const refresh = () => { shelters.refresh(); requests.refresh() }
-  const ranked = shelters.data
+  const ranked = mock && !admin
+    ? shelters.data?.filter(row => requests.data?.some(request => request.shelter_id === row.shelter_id))
+    : shelters.data
   const shelter = ranked?.find(s => s.shelter_id === selected) ?? ranked?.[0]
   const pending = requests.data?.filter(r => r.remaining_quantity > 0 &&
     ['pending_allocation','partially_allocated'].includes(r.status) &&
