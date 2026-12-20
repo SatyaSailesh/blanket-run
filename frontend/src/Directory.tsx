@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { indexDirectory, matchDirectory, recordId, recordWindow, type DirectoryItem } from './collections'
 import { Icon } from './Icon'
 import { EntityArt } from './EntityArt'
@@ -27,7 +28,7 @@ function RecordCard({item, featured, donationHistory}: {item:DirectoryItem; feat
   const [expanded, setExpanded] = useState(false)
   const shelter = 'shelter_id' in item ? item : undefined
   const priority = shelter?.priority.algorithm_version === 'unscored' ? undefined : shelter?.priority
-  return <article className="panel" data-priority={priority?.level}>
+  return <article className="panel" data-record={id} data-priority={priority?.level}>
     {featured && <div className="profile-art" aria-hidden="true">
       <EntityArt id={id} kind={'shelter_id' in item ? 'shelter' : 'volunteer'}/>
     </div>}
@@ -102,11 +103,54 @@ function Filmstrip({items, page, go}: {items:DirectoryItem[], page:number, go:(n
   const start = Math.max(0,Math.min(items.length-size,page-Math.floor(size/2)))
   const strip = useRef<HTMLDivElement>(null)
   const moveFocus = useRef(false)
+  const drag = useRef<{pointer: number; x: number; y: number; active: boolean} | undefined>(undefined)
+  const suppressClickUntil = useRef(0)
+
+  function movePointer(event: PointerEvent<HTMLDivElement>) {
+    const gesture = drag.current
+    if (!gesture || gesture.pointer !== event.pointerId) return
+    const dx = event.clientX - gesture.x
+    const dy = event.clientY - gesture.y
+    if (!gesture.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      gesture.active = true
+      event.currentTarget.setPointerCapture(event.pointerId)
+      event.currentTarget.dataset.dragging = ''
+    }
+    if (gesture.active) event.currentTarget.style.setProperty('--filmstrip-offset', `${Math.max(-32,Math.min(32, dx * .36))}px`)
+  }
+
+  function releasePointer(event: PointerEvent<HTMLDivElement>) {
+    const gesture = drag.current
+    if (!gesture || gesture.pointer !== event.pointerId) return
+    drag.current = undefined
+    delete event.currentTarget.dataset.dragging
+    event.currentTarget.style.removeProperty('--filmstrip-offset')
+    if (!gesture.active || event.type !== 'pointerup') return
+    suppressClickUntil.current = performance.now() + 300
+    const dx = event.clientX - gesture.x
+    const next = page + (dx > 0 ? -1 : 1)
+    if (Math.abs(dx) > 34 && next >= 0 && next < items.length) go(next)
+  }
   useEffect(() => {
     if (moveFocus.current) strip.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()
     moveFocus.current = false
   }, [page])
   return <div className="filmstrip" role="group" aria-label="Nearby records" ref={strip}
+    onPointerDown={event => {
+      suppressClickUntil.current = 0
+      if (!event.isPrimary || event.button !== 0) return
+      drag.current = {pointer: event.pointerId, x: event.clientX, y: event.clientY, active: false}
+    }}
+    onPointerMove={movePointer}
+    onPointerUp={releasePointer}
+    onPointerCancel={releasePointer}
+    onLostPointerCapture={releasePointer}
+    onPointerLeave={event => { if (!drag.current?.active) releasePointer(event) }}
+    onClickCapture={event => {
+      if (event.detail === 0 || performance.now() >= suppressClickUntil.current) return
+      event.preventDefault()
+      event.stopPropagation()
+    }}
     onKeyDown={event => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
       event.stopPropagation()
@@ -128,10 +172,38 @@ function Filmstrip({items, page, go}: {items:DirectoryItem[], page:number, go:(n
   </div>
 }
 
+function morphRecord(container: HTMLElement, record: string, update: () => void) {
+  const root = document.documentElement
+  if (!document.startViewTransition || root.dataset.reliefTransition ||
+    container.closest('[data-motion="reduced"]') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    update()
+    return
+  }
+  const findRecord = () => Array.from(container.querySelectorAll<HTMLElement>('[data-record]'))
+    .find(element => element.dataset.record === record)
+  const before = findRecord()
+  if (!before) { update(); return }
+  let after: HTMLElement | undefined
+  before.style.viewTransitionName = 'relief-record'
+  root.dataset.reliefTransition = 'directory'
+  const transition = document.startViewTransition(() => {
+    flushSync(update)
+    after = findRecord()
+    if (after) after.style.viewTransitionName = 'relief-record'
+  })
+  const clear = () => {
+    before.style.removeProperty('view-transition-name')
+    after?.style.removeProperty('view-transition-name')
+    delete root.dataset.reliefTransition
+  }
+  void transition.finished.then(clear, clear)
+}
+
 function Results({items, carousel, toggle, donationHistory}: {
   items:DirectoryItem[]; carousel:boolean; toggle?:()=>void; donationHistory:boolean
 }) {
   const [cursor, move] = useState<Cursor>({page:0})
+  const results = useRef<HTMLElement>(null)
   const size = carousel ? 1 : pageSize
   const {page,pages,visible,start} = recordWindow(items,size,cursor.page,cursor.selected)
   const selected = carousel ? recordId(visible[0]) : undefined
@@ -144,7 +216,7 @@ function Results({items, carousel, toggle, donationHistory}: {
   }
 
   const unit = carousel ? 'Record' : 'Page'
-  return <section className="results" aria-label="Directory records"
+  return <section ref={results} className="results" aria-label="Directory records"
     aria-roledescription={carousel ? 'carousel' : undefined}
     onKeyDown={event => {
       if (!carousel || event.target instanceof HTMLInputElement) return
@@ -156,8 +228,12 @@ function Results({items, carousel, toggle, donationHistory}: {
     <div className="paging">
       <span role="status">{carousel ? 'Record '+(start+1) : (start+1)+'–'+(start+visible.length)} of {items.length}</span>
       {toggle && <button onClick={() => {
-        move({page:carousel ? Math.floor(start/pageSize) : start})
-        toggle()
+        const change = () => {
+          move({page:carousel ? Math.floor(start/pageSize) : start})
+          toggle()
+        }
+        if (results.current && visible[0]) morphRecord(results.current, recordId(visible[0]), change)
+        else change()
       }}>{carousel ? 'Show list' : 'Show filmstrip'}</button>}
       {pages>1 && <div className="page-controls">
         <button disabled={page===0} onClick={() => go(page-1)} aria-label={'Previous '+unit.toLowerCase()}>←</button>

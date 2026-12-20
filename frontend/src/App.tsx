@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { ReducedMotion, useMotionPreference } from './motionPreference'
 import { useResource } from './useResource'
-import { connectLocal, get, localEntityId, mock, readOnly } from './api'
+import { cancelSessionRequests, connectedDemo, connectLocal, disconnectLocal, get, localEntityId, mock, readOnly, shelterDemo, watchLocalSession } from './api'
 import { Icon } from './Icon'
 import { Overview } from './Overview'
 import { Landing } from './Landing'
@@ -9,13 +9,17 @@ import { ShelterRequestForm } from './ShelterRequest'
 import { CentreRegistration, ShelterRegistration } from './FacilityRegistration'
 import { ApplicationQueue, VolunteerApplication, VolunteerAvailability } from './VolunteerManagement'
 import type { Volunteer } from './blanket-run-contract/types'
-import { atCallback, finishHostedSignIn, hasHostedSession, hostedEnabled, signInHosted, signOutHosted, watchHostedSession } from './hostedSession'
+import { atCallback, finishHostedSignIn, hasHostedSession, hostedEnabled, shouldRestoreHostedSession, signInHosted, signOutHosted, watchHostedSession } from './hostedSession'
+import { NetworkAccess } from './NetworkAccess'
+import { InternalEffects } from './InternalEffects'
+import { datasetCentreId, datasetVolunteerId, pagesFor, readHostedWorkspace, roleNames, startPage, workspacePages as pages, type Page, type Role } from './workspaceAccess'
 import './App.css'
 import './Workspace.css'
 import './WorkspaceCinema.css'
+import './InternalEffects.css'
 import { WorkspaceSkeleton } from './WorkspaceVisuals'
 import { DemoConsole } from './DemoConsole'
-import { demoActor, explicitSecure, publicDemo, secureEntry, selectDemoActor } from './demoSession'
+import { demoActor, demoStore, explicitSecure, publicDemo, secureEntry, selectDemoActor } from './demoSession'
 import type { DemoActor } from './publicDemo'
 
 const Directory = lazy(async () => ({default:(await import('./Directory')).Directory}))
@@ -25,22 +29,34 @@ const Deliveries = lazy(() => import('./Deliveries'))
 const Donations = lazy(() => import('./Donations'))
 const OperationsMap = lazy(() => import('./OperationsMap'))
 const Analytics = lazy(() => import('./Analytics'))
-const pages = {
-  map: 'Operations Map', analytics: 'Analytics',
-  requests: 'Shelter requests',
-  allocations: 'Allocation', deliveries: 'Deliveries', donations: 'Donations',
-  dashboard: 'Dashboard', centres: 'Collection centres', shelters: 'Shelters', volunteers: 'Volunteers'
-}
-type Page = keyof typeof pages
 const routes = { dashboard: 'dashboard', centres: 'listCentres', shelters: 'listShelters', volunteers: 'listVolunteers' } as const
-const links: Page[] = ['dashboard','centres','shelters','requests','volunteers','donations','allocations','deliveries','map','analytics']
-function current(): Page | 'home' {
-  if (!location.hash || location.hash === '#home' || location.hash.startsWith('#journey')) return 'home'
-  return links.find(key => location.hash.split('?')[0] === '#' + key) ?? 'dashboard'
+type Route = Page | 'home' | 'signin' | 'join' | 'workspace' | 'unknown'
+const demoRoleKey = 'blanket-run:dataset-role'
+
+function storedDemoRole(): Role | undefined {
+  if (!mock) return undefined
+  try {
+    const role = sessionStorage.getItem(demoRoleKey)
+    if (role !== null && Object.hasOwn(roleNames, role)) return role as Role
+  } catch { /* Role selection still works in memory when tab storage is unavailable. */ }
+}
+
+function rememberDemoRole(role?: Role) {
+  try {
+    if (role) sessionStorage.setItem(demoRoleKey, role)
+    else sessionStorage.removeItem(demoRoleKey)
+  } catch { /* Dataset-only navigation preference. */ }
+}
+
+function current(): Route {
+  const route = location.hash.slice(1).split('?')[0]
+  if (!route || route === 'home' || route === 'journey') return 'home'
+  if (route === 'signin' || route === 'join' || route === 'workspace') return route
+  return Object.hasOwn(pages, route) ? route as Page : 'unknown'
 }
 function Content({page,admin,hosted,role}: {admin:boolean; hosted:boolean; role:string; page:keyof typeof routes}) {
   const readDirectory = page !== 'volunteers' || admin || (publicDemo && role === 'volunteer')
-  const {data,error,refreshing,refresh} = useResource(routes[page], get, readDirectory)
+  const {data,error,refreshing,refresh} = useResource(routes[page], mock && page === 'shelters' && role === 'shelter' ? shelterDemo.get : get, readDirectory)
   const warning = error && <p className="panel text-red-800" role="alert">
     {data && 'Showing the last successful update. '}{error}
   </p>
@@ -56,23 +72,22 @@ function Content({page,admin,hosted,role}: {admin:boolean; hosted:boolean; role:
     </div>
     {!data && refreshing && <><p className="loading" role="status">Loading {pages[page].toLowerCase()}…</p><WorkspaceSkeleton/></>}
     {warning}
-    {!mock && !readOnly && page === 'centres' && admin && <CentreRegistration refresh={refresh}/>}
-    {!mock && !readOnly && page === 'shelters' && (admin || role === 'shelter') &&
+    {!readOnly && page === 'centres' && admin && <CentreRegistration refresh={refresh}/>}
+    {!readOnly && page === 'shelters' && (admin || role === 'shelter') &&
       <ShelterRegistration admin={admin} hosted={hosted} refresh={refresh}/>}
-    {page === 'volunteers' && (mock ?
-      <p>Admin demo · Volunteer registration and management require a connected API.</p> : <>
+    {page === 'volunteers' && <>
         {!readOnly && <VolunteerApplication/>}
         {!readOnly && (admin || role === 'volunteer') && <VolunteerAvailability
-          admin={admin} entityId={hosted ? '' : localEntityId()}
+          admin={admin} entityId={mock && role === 'volunteer' ? datasetVolunteerId : hosted ? '' : localEntityId()}
           volunteers={admin && Array.isArray(data) && !error ? data.filter((row): row is Volunteer => 'volunteer_id' in row) : undefined}
           refresh={admin ? refresh : undefined}/>}
-        {admin && <ApplicationQueue allowReview={!readOnly}/>}
-      </>)}
+        {admin && (mock ? <p>Application review is available in a connected administrator workspace.</p> : <ApplicationQueue allowReview={!readOnly}/>)}
+      </>}
     {hosted && admin && page === 'shelters' && Array.isArray(data) && data.length > 0 && !error &&
       <a className="action" href="#requests">Open shelter requests</a>}
     {page!=='dashboard' && Array.isArray(data) &&
       <Suspense fallback={<p role="status" className="loading">Loading directory…</p>}>
-        <Directory items={data} kind={page} donationHistory={admin || role === 'centre'}/>
+        <Directory items={mock && role === 'centre' ? data.filter(row => 'centre_id' in row && row.centre_id === datasetCentreId) : data} kind={page} donationHistory={admin || role === 'centre'}/>
       </Suspense>}
   </main>
 }
@@ -84,72 +99,146 @@ export default function App() {
   const query = new URLSearchParams(routeQuery)
   const centreHistory = query.get('centre') ?? ''
   const deliveryId = query.get('delivery') ?? ''
-  const [role, setRole] = useState(mock ? 'admin' : '')
   const [practiceActor, setPracticeActor] = useState(demoActor)
-  const shownRole = publicDemo ? practiceActor.role : role
-  const [invalid, setInvalid] = useState(false)
+  const [demoRole, setDemoRole] = useState(storedDemoRole)
+  const [localRole, setLocalRole] = useState<Role>()
+  const [hostedRole, setHostedRole] = useState<Role>()
   const [signedIn, setSignedIn] = useState(hasHostedSession)
   const [authError, setAuthError] = useState('')
-  const [authBusy, setAuthBusy] = useState(!publicDemo && !mock && hostedEnabled && atCallback)
-  const [hostedAdmin, setHostedAdmin] = useState(false)
+  const [authBusy, setAuthBusy] = useState(!publicDemo && !mock && !connectedDemo && hostedEnabled && atCallback)
+  const [accessError, setAccessError] = useState('')
+  const [accessAttempt, retryAccess] = useState(0)
   const [navigationCollapsed, setNavigationCollapsed] = useState(false)
-  const hosted = !publicDemo && !mock && (hostedEnabled || explicitSecure)
+  const hosted = !publicDemo && !mock && !connectedDemo && hostedEnabled
+  const local = !publicDemo && !explicitSecure && !mock && !connectedDemo && !hosted && import.meta.env.DEV
+  const role = publicDemo ? practiceActor.role : mock ? demoRole : hosted ? (signedIn ? hostedRole : undefined) : localRole
+  const admin = role === 'admin'
+  const visible = publicDemo && role === 'donor' ? (['dashboard', 'centres', 'donations'] as const)
+    : publicDemo && (role === 'centre' || role === 'shelter') ? pagesFor(role).filter(key => key !== 'volunteers')
+    : role ? pagesFor(role) : []
+  const accessPage = page === 'signin' || page === 'join'
+  const active = (page === 'workspace' || page === 'unknown' || accessPage || page === 'home')
+    ? (role ? startPage[role] : 'dashboard') : page
+  const restricted = !visible.some(key => key === active)
+
+  useEffect(() => {
+    if (!local) return
+    return watchLocalSession(() => setLocalRole(undefined))
+  }, [local])
+
   useEffect(() => {
     if (!hosted) return
     const unsubscribe = watchHostedSession(() => {
       const active = hasHostedSession()
       setSignedIn(active)
-      if (!active) setHostedAdmin(false)
+      if (!active) {
+        cancelSessionRequests()
+        setHostedRole(undefined)
+        setAccessError('')
+        setAuthError('Sign in again to open your workspace.')
+      }
     })
     if (atCallback) {
       void finishHostedSignIn().catch(() => setAuthError('Sign-in could not be completed. Try again.'))
-        .finally(() => { navigate(current()); setAuthBusy(false) })
+        .finally(() => {
+          navigate(current())
+          setRouteQuery(location.hash.split('?')[1] ?? '')
+          setAuthBusy(false)
+        })
+    } else if (current() !== 'home' && current() !== 'join' && current() !== 'signin' &&
+        shouldRestoreHostedSession() && !hasHostedSession()) {
+      void signInHosted(location.hash).catch(() => setAuthError('Session restoration could not start. Sign in again.'))
     }
     return unsubscribe
   }, [hosted])
+
   useEffect(() => {
     if (!hosted || !signedIn) return
     const controller = new AbortController()
-    // Hosted tokens omit app roles. A successful admin-only API read enables
-    // admin controls. The backend still authorizes every read and mutation.
-    void get('listApplications', controller.signal).then(() => {
-      if (!controller.signal.aborted) setHostedAdmin(true)
-    }).catch(() => {})
+    void readHostedWorkspace(controller.signal).then(result => {
+      if (controller.signal.aborted) return
+      if (result) setHostedRole(result)
+      else setAccessError('The API could not identify a supported workspace for this account.')
+    }).catch(error => {
+      if (!controller.signal.aborted) setAccessError(error instanceof Error ? error.message : 'Unable to check workspace access.')
+    })
     return () => controller.abort()
-  }, [hosted, signedIn])
+  }, [hosted, signedIn, accessAttempt])
+
   async function beginHostedSignIn() {
     if (authBusy) return
     setAuthError('')
     setAuthBusy(true)
-    try { await signInHosted() }
+    try { await signInHosted(accessPage ? '#workspace' : location.hash) }
     catch {
       setAuthError('Sign-in could not start. Check the hosted sign-in configuration.')
       setAuthBusy(false)
     }
   }
-  const admin = hosted ? hostedAdmin : shownRole === 'admin'
-  const visible = links.filter(key => {
-    if (key === 'map' || key === 'analytics') return admin
-    if (hosted) return admin || key === 'dashboard' || key === 'centres' || key === 'shelters' ||
-      (key === 'volunteers' && !readOnly)
-    if (publicDemo) {
-      if (admin || key === 'dashboard') return true
-      if (shownRole === 'donor') return key === 'centres' || key === 'donations'
-      if (shownRole === 'centre') return ['centres','donations','deliveries'].includes(key)
-      if (shownRole === 'shelter') return ['shelters','requests','allocations','deliveries'].includes(key)
-      return key === 'volunteers' || key === 'deliveries'
+
+  async function beginLocalSignIn(value: string) {
+    setAuthError('')
+    setAuthBusy(true)
+    try {
+      setLocalRole(await connectLocal(value) as Role)
+      if (accessPage || page === 'unknown') location.hash = 'workspace'
+    } catch {
+      setAuthError('Unable to connect. Check that the local API is running and the development JWT is valid.')
+    } finally {
+      setAuthBusy(false)
     }
-    if (key === 'requests') return role === 'admin' || role === 'shelter'
-    if (key === 'allocations') return role === 'admin' || role === 'shelter'
-    if (key === 'deliveries') return role && role !== 'donor'
-    if (key === 'donations') return ['admin', 'centre', 'donor'].includes(role)
-    if (key === 'centres' && role === 'centre') return true
-    if (key === 'shelters' && role === 'shelter') return true
-    if (key === 'volunteers') return Boolean(role)
-    return key === 'dashboard' || role === 'admin' || !role
-  })
-  const active = page !== 'home' && visible.includes(page) ? page : 'dashboard'
-  const restricted = (page === 'map' || page === 'analytics') && !admin
+  }
+
+  async function enterDemo(chosen: Role) {
+    setAuthError('')
+    if (publicDemo) {
+      try {
+        const store = await demoStore()
+        changeDemoActor({role: chosen, entity: store.suggested(chosen)})
+      } catch {
+        setAuthError('The local demo fixtures could not be loaded. Reload to retry.')
+      }
+      return
+    }
+    if (mock) {
+      setDemoRole(chosen)
+      rememberDemoRole(chosen)
+      // Keep the page and query string when a bookmarked route belongs to the selected role.
+      if (!Object.hasOwn(pages, page) || !pagesFor(chosen).includes(page as Page)) location.hash = 'workspace'
+      return
+    }
+    if (!connectedDemo) return
+    setAuthBusy(true)
+    try {
+      const status = await get('health', AbortSignal.timeout(12000))
+      if (status.status !== 'ok' || !status.contract_version) throw new Error('Unexpected health response.')
+      setAuthError('The API health check passed. Workspace access requires an approved demo identity from the backend team.')
+    } catch {
+      setAuthError('The configured API health check failed. Verify the isolated API URL and browser CORS settings.')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  function leave() {
+    setAuthError('')
+    location.hash = 'signin'
+    if (mock) {
+      setDemoRole(undefined)
+      rememberDemoRole()
+    }
+    else if (hosted) {
+      setAuthBusy(true)
+      void signOutHosted().catch(() => setAuthError('Cognito sign-out could not be completed.'))
+        .finally(() => setAuthBusy(false))
+    } else disconnectLocal()
+  }
+  function changeDemoActor(actor: DemoActor, defaultPage = true) {
+    selectDemoActor(actor)
+    setPracticeActor(actor)
+    if (defaultPage) location.hash = 'dashboard'
+  }
+
   const [health, report] = useState('Checking service…')
   useEffect(() => {
     const change = () => {
@@ -161,47 +250,35 @@ export default function App() {
     return () => window.removeEventListener('hashchange',change)
   },[])
   useEffect(() => {
-    if (page === 'home') return
+    if (publicDemo || page === 'home' || accessPage || !role) return
     const controller = new AbortController()
     get('health',controller.signal).then(data => report('API '+ data.contract_version+' · '+data.status))
       .catch(() => { if (!controller.signal.aborted) report('Health check failed') })
     return () => controller.abort()
-  },[page])
-  const showHostedAccess = hosted && (authBusy || (!signedIn && page !== 'home'))
-  if (page === 'home' || showHostedAccess) return <ReducedMotion.Provider value={reduced}>
-    <Landing reduced={reduced} system={system} toggle={toggle} role={role}
-      hosted={hosted} signedIn={signedIn} signIn={() => { location.hash = 'dashboard' }}
-      access={showHostedAccess ? { busy: authBusy, error: authError, start: () => void beginHostedSignIn() } : undefined}
-      connect={value => setRole(connectLocal(value))}/>
+  },[page, accessPage, role])
+  if (page === 'home' && !authBusy) return <ReducedMotion.Provider value={reduced}>
+    <Landing reduced={reduced} system={system} toggle={toggle} role={role ?? ''} hosted={hosted}/>
   </ReducedMotion.Provider>
-  if (!publicDemo && !hosted && import.meta.env.DEV && !role) return <main className="wrap directory">
-    <form className="panel grid gap-4 justify-items-start" onSubmit={event => {
-      event.preventDefault()
-      try { setRole(connectLocal(String(new FormData(event.currentTarget).get('token')).trim())) }
-      catch { setInvalid(true) }
-    }}>
-      <a className="brand" href="#home">Blanket Run</a>
-      <h1>Connect to operations</h1>
-      <p>Local API. Paste a development JWT for this tab. Reload to disconnect.</p>
-      <input required type="password" name="token" aria-label="Development JWT" autoComplete="off"/>
-      {invalid && <p role="alert">Check the token and its role.</p>}
-      <button>Connect</button>
-    </form>
-  </main>
-  function changeDemoActor(actor: DemoActor, defaultPage = true) {
-    selectDemoActor(actor)
-    setPracticeActor(actor)
-    if (defaultPage) location.hash = 'dashboard'
-  }
+  if (accessPage || !role || authBusy) return <NetworkAccess key={page === 'join' ? 'join' : 'access'}
+    reduced={reduced} joining={page === 'join'}
+    mock={mock || publicDemo} connectedDemo={connectedDemo && !publicDemo} publicDemo={publicDemo} enterDemo={chosen => void enterDemo(chosen)} hosted={hosted} local={local} busy={authBusy || (signedIn && !role && !accessError)}
+    error={authError || accessError} signIn={() => void beginHostedSignIn()} connect={beginLocalSignIn}
+    leave={leave} active={!publicDemo && !mock && (Boolean(role) || signedIn)} ready={Boolean(role)}
+    retry={signedIn && accessError ? () => {
+      setAccessError('')
+      retryAccess(value => value + 1)
+    } : undefined}/>
+  const shownRole = role
   return <ReducedMotion.Provider value={reduced}><div className="operations" data-motion={reduced ? 'reduced' : 'full'}
-    data-workspace-page={active} data-navigation={navigationCollapsed ? 'collapsed' : 'expanded'}>
+    data-workspace-page={active} data-demo-workspace={mock || publicDemo ? role : undefined} data-navigation={navigationCollapsed ? 'collapsed' : 'expanded'}>
+    <InternalEffects reduced={reduced}/>
     <a className="workspace-skip" href="#workspace-content" onClick={event => {
       event.preventDefault()
       document.getElementById('workspace-content')?.focus()
     }}>Skip to content</a>
     <header className="workspace-sidebar">
       <a href="#home" className="brand workspace-brand" title="Blanket Run"><img src="/mark.svg" width="38" alt=""/><span>Blanket Run</span></a>
-      <nav id="workspace-navigation" aria-label="Operations">{visible.map(key => <a key={key} aria-current={active===key ? 'page' : undefined}
+      <nav id="workspace-navigation" aria-label="Operations">{visible.map(key => <a key={key} aria-current={!restricted && active===key ? 'page' : undefined}
         title={pages[key]} href={'#'+key}>
         <Icon name={key==='allocations'||key==='requests'?'pending':key==='deliveries'?'truck':key==='donations'?'heart':
           key==='map'?'location':key==='analytics'?'chart':key}/><span>{pages[key]}</span>
@@ -216,15 +293,13 @@ export default function App() {
             onClick={() => setNavigationCollapsed(value => !value)}>
             <Icon name="sidebar"/>
           </button>
-          <span className="workspace-context">Relief operations</span>
+          <span className="workspace-context">{roleNames[role]} workspace</span>
         </div>
         <div className="settings">
           <span className="mode">{publicDemo ? 'Public Demo' : mock ? 'Dataset demo' : hosted ? 'Connected API' : 'Local API'}</span>
           {publicDemo && <a href={secureEntry}>Secure Operations Login</a>}
           {readOnly && <span className="mode">Read-only</span>}
-          {hosted && <button onClick={() => {
-            void signOutHosted().catch(() => setAuthError('Sign-out could not be completed.'))
-          }}>Sign out</button>}
+          {!publicDemo && <button onClick={leave}>{mock ? 'Change demo role' : 'Sign out'}</button>}
           <button type="button" className="motion-switch" aria-pressed={reduced}
             disabled={system} aria-label="Reduce motion" onClick={toggle}
             title={system ? 'Motion reduced by device settings' : reduced ? 'Enable animations' : 'Reduce motion'}>
@@ -233,11 +308,12 @@ export default function App() {
         </div>
       </div>
       {publicDemo && <DemoConsole actor={practiceActor} onActor={changeDemoActor}/>}
+      {mock && <p className="wrap workspace-demo-notice">Synthetic records from the local dataset preview.</p>}
       {authError && <p className="wrap" role="alert">{authError}</p>}
     <Suspense key={publicDemo ? JSON.stringify(practiceActor) : 'secure'} fallback={<section className="wrap"><p role="status">Loading workspace…</p><WorkspaceSkeleton/></section>}>
       {restricted ? <main className="wrap directory">
-        <section className="panel grid gap-3"><h1>{pages[page]}</h1><p role="status">Administrator access is required.</p>
-          <a className="underline" href="#dashboard">Return to dashboard</a>
+        <section className="panel grid gap-3"><h1>{pages[active]}</h1><p role="status">{active === 'map' || active === 'analytics' ? 'Administrator access is required.' : 'This page is unavailable for your account.'}</p>
+          <a className="underline" href="#workspace">Return to my workspace</a>
         </section>
       </main> : active === 'map' ? <OperationsMap/> : active === 'analytics' ? <Analytics/> :
         active === 'requests' ? <main className="wrap directory grid gap-5">

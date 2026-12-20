@@ -1,7 +1,7 @@
 import { operations } from './blanket-run-contract/operations'
 import type { Operations, Error as ApiError } from './blanket-run-contract/types'
 import type { Read } from './reads'
-import { hostedAccessToken, hostedEnabled } from './hostedSession'
+import { expireHostedSession, hostedAccessToken, hostedEnabled } from './hostedSession'
 import { demoActor, demoStore, explicitSecure, publicDemo } from './demoSession'
 export type { Read } from './reads'
 
@@ -31,10 +31,11 @@ export type Mutation<K extends Write = Write> = K extends Write ? {
   signal?: AbortSignal
 } & (typeof operations[K]['path'] extends `${string}{id}${string}` ? {id: string} : {id?: never}) : never
 
-const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '')
+const base = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
 const mode = import.meta.env.VITE_USE_MOCKS
+export const connectedDemo = import.meta.env.VITE_CONNECTED_DEMO === 'true'
 // Vite chooses one transport for the whole app at startup.
-export const mock = !publicDemo && !explicitSecure && mode === 'true'
+export const mock = !publicDemo && !explicitSecure && !base && !connectedDemo && mode === 'true'
 export const readOnly = !publicDemo && (import.meta.env.VITE_READ_ONLY === 'true' || hostedEnabled || explicitSecure)
 
 // Only mounted readers subscribe. Inactive pages always load afresh on navigation.
@@ -66,6 +67,13 @@ export function createClient(token?: () => Promise<string>, demoRole: 'admin' | 
     }
     if (explicitSecure && !hostedEnabled) throw new Error('Hosted sign-in must be configured for Secure Operations.')
     if (mode !== undefined && mode !== 'true' && mode !== 'false') throw new Error('VITE_USE_MOCKS must be true or false.')
+    if (connectedDemo && key !== 'health') {
+      throw new Error('Connected demo operations need a server-issued demo identity.')
+    }
+    if (!mock && key !== 'health') {
+      if (!token) throw new Error('Sign in to continue.')
+      signal = signal ? AbortSignal.any([signal, sessionRequests.signal]) : sessionRequests.signal
+    }
     const { method, path } = operations[key]
     if (method === 'POST' && readOnly) throw new Error('Writes are disabled for this integration session.')
     const headers = new Headers({ Accept: 'application/json' })
@@ -91,10 +99,18 @@ export function createClient(token?: () => Promise<string>, demoRole: 'admin' | 
       }
       if (mutation.body !== null) headers.set('Content-Type', 'application/json')
     }
+    if (connectedDemo) {
+      const endpoint = new URL(url)
+      if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+        throw new Error('Set the approved isolated HTTPS API base, including /api/v1.')
+      }
+    }
     const send = () => {
+      signal?.throwIfAborted()
       const timeout = AbortSignal.timeout(12000)
       return fetch(url, {
         method, headers, cache:'no-store',
+        ...(connectedDemo ? {credentials: 'omit', redirect: 'error'} as const : {}),
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         body: mutation && mutation.body !== null ? JSON.stringify(mutation.body) : undefined,
       })
@@ -104,8 +120,11 @@ export function createClient(token?: () => Promise<string>, demoRole: 'admin' | 
       await response.body?.cancel()
       signal?.throwIfAborted()
       headers.set('Authorization', 'Bearer ' + await renew(bearer))
+      bearer = headers.get('Authorization')?.slice('Bearer '.length)
       response = await send()
     }
+    if (response.status === 401 && bearer && renew) expireHostedSession(bearer)
+    if (response.status === 401 && bearer && !renew && bearer === localToken) disconnectLocal()
     const body = await response.json().catch(() => null)
     if (response.status !== 200) throw new ApiFailure(response.status, body)
     if (!body || typeof body !== 'object' || key.startsWith('list') !== Array.isArray(body)) {
@@ -145,22 +164,48 @@ export function createClient(token?: () => Promise<string>, demoRole: 'admin' | 
   return {get, post, delivery}
 }
 
+let sessionRequests = new AbortController()
+export function cancelSessionRequests() {
+  sessionRequests.abort()
+  sessionRequests = new AbortController()
+}
+
 let localToken = ''
+let localExpiry: ReturnType<typeof setTimeout> | undefined
+const localChanges = new EventTarget()
+export function watchLocalSession(update: () => void) {
+  localChanges.addEventListener('disconnect', update)
+  return () => localChanges.removeEventListener('disconnect', update)
+}
+export function disconnectLocal() {
+  clearTimeout(localExpiry)
+  localToken = ''
+  localEntity = ''
+  cancelSessionRequests()
+  localChanges.dispatchEvent(new Event('disconnect'))
+}
 let localEntity = ''
 export function localEntityId() { return publicDemo ? demoActor().entity : localEntity }
 
-export function connectLocal(value: string): string {
-  if (!import.meta.env.DEV || mock || hostedEnabled || explicitSecure || publicDemo) throw new Error('Local authentication only')
+export async function connectLocal(value: string) {
+  if (!import.meta.env.DEV || mock || hostedEnabled || explicitSecure || publicDemo || connectedDemo) throw new Error('Local authentication only')
   // Navigation hint only. The API verifies JWTs, roles and ownership.
   const payload = value.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-  const {role, entity_id} = JSON.parse(atob(payload))
+  const {role, entity_id, exp} = JSON.parse(atob(payload))
   if (!['admin','shelter','centre','volunteer','donor'].includes(role)) throw new Error('Unknown role')
+  if (!Number.isFinite(exp) || exp * 1000 <= Date.now()) throw new Error('The development token has expired.')
+  await createClient(async () => value).get('dashboard', AbortSignal.timeout(12000))
   localToken = value
+  clearTimeout(localExpiry)
+  localExpiry = setTimeout(disconnectLocal, Math.min(2_147_483_647, Math.max(0, exp * 1000 - Date.now())))
   localEntity = typeof entity_id === 'string' ? entity_id : ''
   return role
 }
 export const {get, post, delivery} = createClient(
-  publicDemo ? undefined : hostedEnabled ? hostedAccessToken : import.meta.env.DEV ? async () => localToken : undefined,
+  publicDemo ? undefined : hostedEnabled ? hostedAccessToken : import.meta.env.DEV && !explicitSecure ? async () => {
+    if (!localToken) throw new Error('Connect to the local API first.')
+    return localToken
+  } : undefined,
   'admin', !publicDemo && hostedEnabled ? hostedAccessToken : undefined,
 )
 export const shelterDemo = createClient(undefined, 'shelter')

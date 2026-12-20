@@ -150,5 +150,5 @@ test('public transport bypasses all credentials and HTTP; secure transport still
   session.selectDemoActor(donor)
   const row=await client.post({key:'createDonation',body:{centre_id:'C001',donor_name:'Demo',quantity:3},idempotencyKey:'demo-only'})
   assert.equal(row.status,'pending')
-  assert.throws(()=>api.connectLocal('invalid'),/Local authentication only/)
+  await assert.rejects(api.connectLocal('invalid'),/Local authentication only/)
 })

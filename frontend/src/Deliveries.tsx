@@ -1,9 +1,11 @@
-﻿import { useEffect, useState } from 'react'
-import { delivery, mock, readOnly } from './api'
+import { useEffect, useMemo, useState } from 'react'
+import { delivery, mock, readOnly, shelterDemo } from './api'
 import type { AllocationCandidate, Delivery } from './blanket-run-contract/types'
 import { useResource } from './useResource'
 import { DeliveryControls } from './DeliveryControls'
 import { beforePickup, type DeliveryAction } from './deliveryActions'
+import { datasetCentreId, datasetVolunteerId } from './workspaceAccess'
+import { projectMap, routeSegments } from './operationsData'
 import { DeliveryTimeline, StatusPill } from './WorkspaceVisuals'
 
 const routeLabels = {
@@ -13,11 +15,22 @@ const routeLabels = {
 } satisfies Record<Delivery['route']['source'], string>
 
 export function Journey({item}: {item: AllocationCandidate | Delivery}) {
+  const paths = useMemo(() => {
+    const segments = routeSegments(item.route.geometry)
+    const project = projectMap(segments.flat())
+    return segments.map(segment => segment.map(point => project(point).join(',')).join(' '))
+  }, [item.route.geometry])
+
   return <div className="border-t border-stone-200 py-3">
     <b>{item.quantity} blankets</b> · {item.centre_id} → {item.shelter_id} · Volunteer {item.volunteer_id}
     <p>{item.route.geometry.length > 1
       ? <>{routeLabels[item.route.source]} · {item.route.distance_km} km · {item.route.duration_minutes} min</>
       : 'Route details unavailable'}</p>
+    {paths.length > 0 && <div className="relief-route-stage" data-source={item.route.source}>
+      <svg viewBox="0 0 800 500" role="img" aria-label={routeLabels[item.route.source] + ' shape'}>
+        {paths.map((points, index) => <polyline key={index} points={points} pathLength="1"/>)}
+      </svg>
+    </div>}
     {item.route.geometry.length > 1 && <details>
       <summary>Route waypoints</summary>
       <ol className="list-decimal pl-5 max-h-40 overflow-auto" tabIndex={0} aria-label="Backend route waypoints">
@@ -76,7 +89,12 @@ function Detail({record,role,refresh,inScope,onOutcome}: {
 }
 
 export default function Deliveries({role, initialId = ''}: {role:string; initialId?:string}) {
-  const {data,error,refresh,refreshing} = useResource('listDeliveries')
+  const {data: records, error, refresh, refreshing} = useResource('listDeliveries')
+  const shelter = useResource('listShelters', shelterDemo.get, mock && role === 'shelter')
+  const data = mock && role !== 'admin' ? records?.filter(record =>
+    (role === 'volunteer' && record.volunteer_id === datasetVolunteerId) ||
+    (role === 'centre' && record.centre_id === datasetCentreId) ||
+    (role === 'shelter' && record.shelter_id === shelter.data?.[0]?.shelter_id)) : records
   const [query, search] = useState(initialId)
   const [status, filter] = useState('')
   const [openedRecord, open] = useState<Delivery>()
@@ -107,6 +125,9 @@ export default function Deliveries({role, initialId = ''}: {role:string; initial
       </select>
       {mock && <span className="mode">Historical demo · read-only. Connect the local API for delivery actions.</span>}
     </div>
+    {mock && role === 'volunteer' && <p>Emergency reporting is available for eligible active assignments in a connected workspace. The dataset shows completed assignments.</p>}
+    {mock && role === 'centre' && <p>Pickup confirmation is available when an assigned volunteer is en route to your collection centre in a connected workspace.</p>}
+    {shelter.error && <p role="alert">{shelter.error} <button onClick={shelter.refresh}>Retry shelter</button></p>}
     {refreshing && <p role="status">Loading deliveries…</p>}
     {error && <p role="alert">{data && 'Showing last update. '}{error}</p>}
     {rows?.length === 0 && <p>No matching deliveries.</p>}

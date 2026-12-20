@@ -35,10 +35,21 @@ try{
   let acceptReset=false
   let resetPrompts=0
   let pausedFixture
+  let hostedAuthorization
   socket.addEventListener('message',event=>{
     const message=JSON.parse(event.data)
     if(message.method==='Fetch.requestPaused'){
-      pausedFixture=message.params.requestId
+      const {requestId,request}=message.params
+      const url=new URL(request.url)
+      if(url.pathname==='/oauth2/authorize'){
+        const params=url.searchParams
+        hostedAuthorization=request.method==='GET' && url.protocol==='https:' &&
+          params.get('response_type')==='code' && params.get('code_challenge_method')==='S256' &&
+          Boolean(params.get('code_challenge') && params.get('state') && params.get('nonce')) &&
+          params.get('redirect_uri')===origin+'/auth/callback' &&
+          params.get('scope')?.split(' ').includes('blanket-run/access')
+        void send('Fetch.failRequest',{requestId,errorReason:'Aborted'}).catch(()=>{})
+      } else pausedFixture=requestId
       return
     }
     if(message.method!=='Page.javascriptDialogOpening')return
@@ -229,9 +240,13 @@ try{
   assert(status&&status.external===0&&status.api===0&&status.errors===0,'Public demo emitted unexpected network or browser errors')
   results.push({publicEntry:true,loadingState:true,keyboardRole:true,mobileWidth:390,adminMap:true,analytics:true,resetCancelledAndConfirmed:true,...status})
   await send('Page.navigate',{url:origin+'/?mode=secure#dashboard'})
-  await waitText('Continue to hosted sign-in')
+  await waitText('Continue to Cognito')
   assert(await evaluate("!document.querySelector('.demo-console')"),'Demo role controls leaked into Secure Operations')
-  results.push({secureSignedOutGate:true})
+  await send('Fetch.enable',{patterns:[{urlPattern:'https://*/oauth2/authorize*'}]})
+  await click('Continue to Cognito')
+  await wait(()=>hostedAuthorization!==undefined,'Hosted sign-in did not start')
+  assert(hostedAuthorization,'Hosted sign-in did not use the configured PKCE flow')
+  results.push({secureSignedOutGate:true,hostedPkceS256:true})
   console.log(JSON.stringify(results))
 }catch(err){
   results.push({failed:err.message})

@@ -45,6 +45,18 @@ function sessionManager() {
   return manager
 }
 
+const restoreKey = 'blanket-hosted-session'
+export function shouldRestoreHostedSession() {
+  try { return sessionStorage.getItem(restoreKey) === 'active' }
+  catch { return false }
+}
+function rememberSession(active: boolean) {
+  try {
+    if (active) sessionStorage.setItem(restoreKey, 'active')
+    else sessionStorage.removeItem(restoreKey)
+  } catch { /* The OIDC client handles unavailable browser storage. */ }
+}
+
 export function hasHostedSession() { return Boolean(current) }
 
 export function watchHostedSession(update: () => void) {
@@ -52,18 +64,23 @@ export function watchHostedSession(update: () => void) {
   return () => changes.removeEventListener('change', update)
 }
 
-export async function signInHosted() {
-  await (await sessionManager()).signinRedirect({nonce: crypto.randomUUID()})
+export async function signInHosted(destination = '#workspace') {
+  rememberSession(false)
+  await (await sessionManager()).signinRedirect({nonce: crypto.randomUUID(), state: destination})
 }
 
 let callbackResult: Promise<void> | undefined
 export function finishHostedSignIn() {
   callbackResult ??= (async () => {
+    let destination = '#signin'
     try {
       current = await (await sessionManager()).signinRedirectCallback()
+      const requested = current.state
+      destination = typeof requested === 'string' && /^#[a-z]+(?:\?[^#]*)?$/.test(requested) ? requested : '#workspace'
+      rememberSession(true)
       changes.dispatchEvent(new Event('change'))
     } finally {
-      history.replaceState(null, '', '/#dashboard')
+      history.replaceState(null, '', '/' + destination)
     }
   })()
   return callbackResult
@@ -71,25 +88,32 @@ export function finishHostedSignIn() {
 
 async function clearSession() {
   current = null
+  rememberSession(false)
   changes.dispatchEvent(new Event('change'))
   await (await sessionManager()).removeUser()
 }
 
+export function expireHostedSession(rejected: string) {
+  if (current?.access_token === rejected) void clearSession().catch(() => {})
+}
+
 export async function hostedAccessToken(rejected?: string): Promise<string> {
-  if (refresh) return refresh
   if (!current) throw new Error('Sign in to continue.')
+  if (refresh) return refresh
   if (current.access_token !== rejected && (current.expires_in ?? 0) > 20) return current.access_token
   refresh = (async () => {
+    let user: User | null
     try {
       if (!current?.refresh_token) throw new Error('Session expired.')
-      const user = await (await sessionManager()).signinSilent()
-      if (!user?.access_token || !current) throw new Error('Session expired.')
-      current = user
-      return user.access_token
+      user = await (await sessionManager()).signinSilent()
+      if (!user?.access_token) throw new Error('Session expired.')
     } catch {
-      await clearSession()
+      if (current) await clearSession()
       throw new Error('Session expired. Sign in again.')
     }
+    if (!current) throw new Error('Sign in to continue.')
+    current = user
+    return user.access_token
   })().finally(() => { refresh = undefined })
   return refresh
 }
@@ -98,8 +122,12 @@ export async function signOutHosted() {
   const {client, domain, logout} = config()
   const endpoint = new URL('/logout', domain)
   endpoint.search = new URLSearchParams({client_id: client, logout_uri: logout}).toString()
+  const pendingRefresh = refresh
+  current = null
+  rememberSession(false)
+  changes.dispatchEvent(new Event('change'))
   try {
-    if (refresh) await refresh.catch(() => undefined)
+    if (pendingRefresh) await pendingRefresh.catch(() => undefined)
     await (await sessionManager()).revokeTokens(['refresh_token'])
   } finally {
     await clearSession()

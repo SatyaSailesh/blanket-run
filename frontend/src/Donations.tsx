@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { ApiFailure, localEntityId, mock, post, readOnly } from './api'
 import type { Donation, DonationCreate, DonationVerify } from './blanket-run-contract/types'
 import { useResource } from './useResource'
+import { datasetCentreId } from './workspaceAccess'
 import { StatusPill } from './WorkspaceVisuals'
 import { publicDemo } from './demoSession'
 
@@ -20,16 +21,19 @@ export default function Donations({role, centreFilter = ''}: {role: string; cent
   const pending = useRef<Intent | undefined>(undefined)
   const sending = useRef(false)
   const mayVerify = !mock && !readOnly && (role === 'admin' || role === 'centre')
-  const scopedCentre = role === 'centre' ? localEntityId() : ''
-  const centres = useResource('listCentres', undefined, mayVerify || publicDemo)
-  const rows = data?.filter(row => (!centreFilter || row.centre_id === centreFilter) && [row.donation_id, row.centre_id, row.status].some(
+  const scopedCentre = role === 'centre' ? (mock ? datasetCentreId : localEntityId()) : ''
+  const centres = useResource('listCentres', undefined, mayVerify || publicDemo || (mock && role === 'centre'))
+  const rows = data?.filter(row => (!mock || role === 'admin' ||
+    (role === 'centre' && row.centre_id === scopedCentre) ||
+    (role === 'donor' && row.donor_name === data[0]?.donor_name)) &&
+    (!centreFilter || row.centre_id === centreFilter) && [row.donation_id, row.centre_id, row.status].some(
     value => value.toLowerCase().includes(query.trim().toLowerCase()),
   )).sort((first, second) => Date.parse(second.created_at) - Date.parse(first.created_at))
   const pages = Math.max(1, Math.ceil((rows?.length ?? 0) / 25))
   const current = Math.min(page, pages - 1)
 
   async function run(input: Intent) {
-    if (sending.current) return
+    if (mock || sending.current) return
     const intent = input
     pending.current = intent
     sending.current = true
@@ -77,7 +81,9 @@ export default function Donations({role, centreFilter = ''}: {role: string; cent
       <button onClick={refresh} disabled={refreshing}>{error ? 'Retry' : 'Refresh'}</button>
     </div>
     {centreFilter && <p>Collection centre {centreFilter} · <a className="underline" href="#donations">All accessible donations</a></p>}
-    {mock && <p className="mode justify-self-start">Read-only donation demo · Connect the local API to register or verify donations.</p>}
+    {mock && <p className="mode justify-self-start">{role === 'donor' ? 'Fictional donor history' :
+      role === 'centre' ? 'Fictional centre history. Physical receipt verification opens for pending donations in a connected workspace.' :
+      'Dataset donation history'}</p>}
     {error && <p role="alert">{data && 'Showing the last successful update. '}{error}</p>}
     {failure && <p role="alert">{failure}</p>}
     {busy && <p className="action-progress" role="status">Submitting…</p>}
@@ -90,7 +96,7 @@ export default function Donations({role, centreFilter = ''}: {role: string; cent
     {retry && <button className="justify-self-start" disabled={busy} onClick={() => {
       if (pending.current) void run(pending.current)
     }}>Retry submission</button>}
-    {!mock && !readOnly && !retry && <form className="panel grid gap-3" key={receipt?.record.donation_id ?? 'entry'} onSubmit={register}>
+    {!readOnly && !retry && <form className="panel grid gap-3" key={receipt?.record.donation_id ?? 'entry'} onSubmit={register}>
       <h2>Register a donation</h2>
       <div className="donation-fields">
         <label>Collection centre ID{publicDemo && !scopedCentre ?
@@ -101,7 +107,7 @@ export default function Donations({role, centreFilter = ''}: {role: string; cent
         <label>Donor name<input name="donor" required/></label>
         <label>Blankets to register<input name="quantity" type="number" min={1} step={1} required/></label>
       </div>
-      <button className="justify-self-start" disabled={busy}>Register donation</button>
+      <button className="justify-self-start" disabled={mock || busy || (role === 'centre' && !scopedCentre)}>Register donation</button>
     </form>}
     <div className="filters">
       <input type="search" aria-label="Search donations" placeholder="Search by donation ID, centre ID or status"
@@ -118,7 +124,7 @@ export default function Donations({role, centreFilter = ''}: {role: string; cent
           {row.status === 'verified' && <p>Accepted quantity is not included in donation history.</p>}
         </div>
         <StatusPill status={row.status}/>
-        {mayVerify && row.status === 'pending' && !retry && (selected === row.donation_id ?
+        {!mock && mayVerify && row.status === 'pending' && !retry && (selected === row.donation_id ?
           <form className="donation-fields" onSubmit={event => {
             event.preventDefault()
             const accepted_quantity = Number(new FormData(event.currentTarget).get('accepted'))

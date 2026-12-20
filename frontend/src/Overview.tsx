@@ -3,6 +3,7 @@ import type { Dashboard } from './blanket-run-contract/types'
 import { Icon } from './Icon'
 import { Counter, Reveal } from './Motion'
 import { InventoryPhoto } from './Viewer'
+import { NetworkScene } from './NetworkScene'
 
 export function Overview({admin,data:d, refresh, refreshing, warning}: {admin:boolean,data:Dashboard, refresh:()=>void, refreshing:boolean, warning:ReactNode}) {
   const physical = d.available_blankets + d.reserved_blankets
@@ -29,7 +30,7 @@ export function Overview({admin,data:d, refresh, refreshing, warning}: {admin:bo
   ] as const
 
   return <>
-    <section className="wrap workspace-hero">
+    <section className="wrap workspace-hero" data-network={admin}>
       <div className="workspace-hero-copy">
         <h1>Dashboard</h1>
         <p>Blanket inventory and relief activity across the network.</p>
@@ -42,6 +43,7 @@ export function Overview({admin,data:d, refresh, refreshing, warning}: {admin:bo
           document.getElementById('blanket-inventory')?.focus()
         }}>View inventory <Icon name="arrow"/></a>
       </div>
+      {admin && <NetworkScene centres={d.centres} shelters={d.shelters} deliveries={d.active_deliveries}/>}
     </section>
     <div className="wrap dashboard">
       <div className="toolbar">
