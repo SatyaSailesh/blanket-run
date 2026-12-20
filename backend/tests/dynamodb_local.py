@@ -1,6 +1,8 @@
 """Opt-in emulator integration. This module never accepts a remote endpoint."""
 
 import asyncio
+import io
+import json
 import os
 import re
 import secrets
@@ -8,6 +10,7 @@ import socket
 import subprocess
 import time
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -17,7 +20,7 @@ import jwt
 from botocore.config import Config
 
 from backend.app.config import BACKEND, Settings
-from backend.app.dynamo_repository import DynamoRepository
+from backend.app.dynamo_repository import DynamoRepository, _encode_record
 from backend.app.factory import create_app
 from backend.app.repositories import RuleViolation
 from backend.app.security import AUDIENCE, ISSUER
@@ -28,13 +31,14 @@ from backend.tests.test_phase2 import example as api_example
 from backend.tests.lifecycle_cases import LifecycleCases, SHELTER
 from backend.tests.weather_cases import WeatherCases
 from backend.tests.integration_flow import DonationToReceipt
-from backend.app.contracts.blanket_run import Completion
+from backend.app.contracts.blanket_run import Completion, Delivery, Volunteer
 from backend.app.records import VerificationCode
 from backend.scripts.generate_dataset import generate
 from backend.scripts.import_seed import import_or_verify
 from backend.scripts.dynamo_check import reconcile, smoke
 from backend.tests.aws_reservations import CASES, run_case
 from backend.scripts.dynamo_template import template
+from backend.scripts.cognito_smoke import api_checks
 
 
 class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, DonationToReceipt,
@@ -191,6 +195,34 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, Do
         self.assertEqual(reconcile(self.repo, seed)["accepted"], 6007)
         with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
             import_or_verify(self.repo, seed, apply=True)
+
+    def test_demo_delivery_matrix_with_offline_jwks_and_exported_records(self):
+        self.assertTrue(self.client.meta.endpoint_url.startswith("http://127.0.0.1:"))
+        fixtures = BACKEND.parent / "datasets"
+        for table, model, field, wanted in (
+            ("Deliveries", Delivery, "delivery_id", {"DEL001", "DEL002"}),
+            ("Volunteers", Volunteer, "volunteer_id", {"V002"}),
+        ):
+            records = json.loads((fixtures / (table.lower() + ".json")).read_text(encoding="utf-8"))
+            for record in records:
+                if record[field] in wanted:
+                    row = model.model_validate_json(json.dumps(record))
+                    self.client.put_item(TableName=self.repo.table(table), Item=_encode_record(row, {}, 1))
+
+        pool = OfflinePool()
+        app = create_app(pool.settings, repository=self.repo)
+        for role, entity, expected in (
+            ("admin", None, (200, 200)), ("centre", "C002", (403, 200)),
+            ("shelter", "S002", (403, 200)), ("volunteer", "V002", (403, 200)),
+            ("donor", None, (403, 403)),
+        ):
+            with self.subTest(role=role), patch("urllib.request.build_opener", return_value=pool.transport):
+                self.client.put_item(TableName=self.repo.table("Users"), Item=pool.binding(role, entity, role))
+                with redirect_stdout(io.StringIO()) as output:
+                    asyncio.run(api_checks(app, role, pool.token(role), pool.token(role, token_use="id"), True))
+                for delivery, status in zip(("DEL001", "DEL002"), expected):
+                    self.assertIn(f"deliveries/{delivery} {status}", output.getvalue())
+        self.assertEqual(self.client.scan(TableName=self.repo.table("AuditEvents"))["Count"], 0)
 
     def test_cognito_scopes_donor_ownership_and_volunteer_promotion(self):
         """Local-only directory provisioning and simulated dispatch on the original 17 tables."""
