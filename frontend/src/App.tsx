@@ -113,7 +113,7 @@ export default function App() {
   const local = !publicDemo && !explicitSecure && !mock && !connectedDemo && !hosted && import.meta.env.DEV
   const role = publicDemo ? practiceActor.role : mock ? demoRole : hosted ? (signedIn ? hostedRole : undefined) : localRole
   const admin = role === 'admin'
-  const visible = publicDemo && role === 'donor' ? (['dashboard', 'centres', 'donations'] as const)
+  const visible = publicDemo && role === 'donor' ? (['dashboard', 'centres', 'donations', 'volunteers'] as const)
     : publicDemo && (role === 'centre' || role === 'shelter') ? pagesFor(role).filter(key => key !== 'volunteers')
     : role ? pagesFor(role) : []
   const accessPage = page === 'signin' || page === 'join'

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
+import { publicDemo } from './demoSession'
 import { get, mock } from './api'
 import type { Coordinate, Delivery, MapData } from './blanket-run-contract/types'
 import { mapMarkers } from './collections'
-import { projectMap, routeSegments, validCoordinate } from './operationsData'
+import { groupMapMarkers, projectMap, regionalPoints, routeSegments, validCoordinate } from './operationsData'
 import { useMapMarkers, useResource } from './useResource'
 import './OperationsViews.css'
 import { WorkspaceSkeleton } from './WorkspaceVisuals'
@@ -89,6 +90,8 @@ export default function OperationsMap() {
   const [priority, setPriority] = useState('')
   const [emergencies, setEmergencies] = useState(false)
   const [selectedKey, select] = useState('')
+  const [nearbyKeys, setNearby] = useState<string[]>([])
+  const [includeOutliers, showAll] = useState(false)
   const [camera, setCamera] = useState({zoom:1,x:0,y:0})
   const geometry = useMemo(() => {
     if (!map.data) return undefined
@@ -112,20 +115,50 @@ export default function OperationsMap() {
     const routes = deliveries.filter(row => visibleKeys.has(row.delivery_id))
       .map(row => ({row, segments:routeSegments(row.route?.geometry)}))
     const positioned = filtered.filter((marker): marker is PositionMarker => validCoordinate(marker.location))
-    const fitPoints = [...positioned.map(marker => marker.location),
-      ...endpoints.map(marker => marker.location).filter(validCoordinate),
-      ...routes.flatMap(route => route.segments.flat())]
+    const markerPoints = positioned.map(marker => marker.location)
+    const region = regionalPoints(markerPoints)
+    const fitPoints = markerPoints.length
+      ? includeOutliers ? markerPoints : region
+      : routes.flatMap(route => route.segments.flat())
     return {filtered, positioned, routes, endpoints, selected, deliveries, priorities, fitPoints,
-      project:projectMap(fitPoints)}
-  }, [map.data, map.markers, completed, history.data, emergencies, enabledLayers, priority, selectedKey])
+      outliers: markerPoints.length - region.length, project:projectMap(fitPoints)}
+  }, [map.data, map.markers, completed, history.data, emergencies, enabledLayers, priority, selectedKey, includeOutliers])
   const refresh = () => {
     map.refresh()
     if (completed) history.refresh()
   }
   const pan = (x: number, y: number) => setCamera(current => ({...current,x:current.x+x/current.zoom,y:current.y+y/current.zoom}))
   const zoom = (factor: number) => setCamera(current => ({...current,zoom:Math.max(1,Math.min(8,current.zoom*factor))}))
-  const fit = () => setCamera({zoom:1,x:0,y:0})
-  const choose = (key: string) => { select(key); fit() }
+  const fit = (all = false) => {
+    showAll(all)
+    setNearby([])
+    setCamera({zoom:1,x:0,y:0})
+  }
+  const choose = (key: string) => {
+    select(key)
+    setNearby([])
+    const marker = geometry?.positioned.find(item => item.key === key)
+    if (marker && geometry) {
+      const [x,y] = geometry.project(marker.location)
+      setCamera(current => ({zoom: Math.max(2, current.zoom), x:x-400, y:y-250}))
+    }
+  }
+  const groups = useMemo(() => {
+    if (!geometry) return []
+    const separate = (marker: PositionMarker) => marker.kind === 'delivery' || marker.key === selectedKey
+    const groups = groupMapMarkers(geometry.positioned.filter(marker => !separate(marker)), geometry.project, camera.zoom)
+    for (const marker of geometry.positioned.filter(separate)) {
+      const [x,y] = geometry.project(marker.location)
+      groups.push({x,y,members:[marker]})
+    }
+    return groups
+  }, [geometry,camera.zoom,selectedKey])
+  const nearby = geometry?.positioned.filter(marker => nearbyKeys.includes(marker.key)) ?? []
+  const openGroup = (members: PositionMarker[], x: number, y: number) => {
+    select('')
+    setNearby(members.map(marker => marker.key))
+    setCamera(current => ({zoom:Math.min(8, current.zoom*1.5),x:x-400,y:y-250}))
+  }
   const label = (marker: Marker) => {
     const kind = marker.kind === 'delivery' ? 'Delivery' : layers[marker.kind]
     const level = marker.kind === 'shelter' ? geometry?.priorities.get(marker.id) : undefined
@@ -135,7 +168,7 @@ export default function OperationsMap() {
   }
   return <main className="wrap directory grid gap-4">
     <div className="toolbar banner">
-      <div><h1>Operations Map</h1><p>{mock ? 'Read-only dataset demonstration' : 'Connected API · Reported positions and stored routes'}</p></div>
+      <div><h1>Operations Map</h1><p>{publicDemo ? 'Public Demo - Synthetic positions and routes' : mock ? 'Read-only dataset demonstration' : 'Connected API · Reported positions and stored routes'}</p></div>
       <button type="button" disabled={map.refreshing || (completed && history.refreshing)} onClick={refresh}>Refresh map</button>
     </div>
     <div className="map-refresh">
@@ -179,7 +212,8 @@ export default function OperationsMap() {
             <button type="button" aria-label="Pan east" onClick={() => pan(70,0)}>→</button>
             <button type="button" aria-label="Pan north" onClick={() => pan(0,-60)}>↑</button>
             <button type="button" aria-label="Pan south" onClick={() => pan(0,60)}>↓</button>
-            <button type="button" onClick={fit}>Fit map</button>
+            <button type="button" onClick={() => fit()}>Fit map</button>
+            {!!geometry.outliers && <button type="button" onClick={() => fit(true)}>Fit all records</button>}
           </div>
           {!geometry.fitPoints.length ? <p role="status">{geometry.filtered.length ?
             'No valid coordinates for these records.' : 'No map records match these filters.'}</p> :
@@ -190,9 +224,18 @@ export default function OperationsMap() {
                 key={row.delivery_id + ':' + index} data-route={row.delivery_id}
                 className={`map-route ${row.status === 'delivered' ? 'map-route-completed' : ''} ${row.status === 'handover_pending' ? 'map-route-emergency' : ''} ${row.route.source === 'simulated' ? 'map-route-simulated' : ''} ${selectedKey === 'delivery:'+row.delivery_id ? 'map-route-selected' : ''}`}
                 points={points.map(point => geometry.project(point).join(',')).join(' ')}><title>{row.delivery_id} · {row.status === 'delivered' ? 'Recorded' : 'Planned'} route · {routeNames[row.route.source]}</title></polyline>))}
-              {geometry.positioned.map(marker => {
+              {groups.map(({x,y,members}) => {
+                const [marker] = members
+                if (members.length > 1) return <g key={marker.key}
+                  transform={`translate(${x} ${y}) scale(${1/camera.zoom})`}
+                  className="map-marker map-cluster" role="button" tabIndex={0}
+                  aria-label={members.length + ' nearby records. Zoom and list records.'}
+                  onClick={() => openGroup(members,x,y)} onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); openGroup(members,x,y)}
+                  }}>
+                  <circle r="16"/><text textAnchor="middle" dominantBaseline="central">{members.length}</text>
+                </g>
                 const kind = markerKind(marker)
-                const [x,y] = geometry.project(marker.location)
                 return <g key={marker.key} transform={`translate(${x} ${y}) scale(${1/camera.zoom})`}
                   className={`map-marker map-${kind} map-priority-${geometry.priorities.get(marker.id) ?? 'none'}`}
                   role="button" tabIndex={0} aria-label={label(marker)} aria-pressed={selectedKey === marker.key}
@@ -211,6 +254,10 @@ export default function OperationsMap() {
               </g>
             </svg>}
           <p>{geometry.positioned.length} positioned records · {geometry.filtered.length - geometry.positioned.length} without valid coordinates</p>
+          {!!geometry.outliers && !includeOutliers &&
+            <p>{geometry.outliers} outside the regional fit. Use Fit all records to include them.</p>}
+          {groups.some(group => group.members.length > 1) &&
+            <p>Select a numbered marker to zoom and view its nearby records.</p>}
           <ul className="map-legend" aria-label="Map legend">
             {Object.entries({...layers,emergency:'Handover pending',completed:'Completed delivery'}).map(([kind,text]) =>
               <li key={kind}><svg aria-hidden="true" viewBox="-14 -14 28 28" className={`map-marker map-${kind}`}>
@@ -229,6 +276,9 @@ export default function OperationsMap() {
             <option value="">Select a record</option>
             {geometry.filtered.map(marker => <option key={marker.key} value={marker.key}>{label(marker)}</option>)}
           </select></label>
+          {!!nearby.length && <ul className="map-nearby" aria-label="Nearby map records">
+            {nearby.map(marker => <li key={marker.key}><button type="button" onClick={() => choose(marker.key)}>{label(marker)}</button></li>)}
+          </ul>}
           {geometry.selected ? <MarkerDetails key={geometry.selected.key} marker={geometry.selected} data={map.data} deliveries={geometry.deliveries}/> :
             <p>Select a marker or choose a record to see its details.</p>}
         </aside>

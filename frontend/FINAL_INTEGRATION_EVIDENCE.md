@@ -14,7 +14,7 @@ access the API grants. The client rejects mutations before sending requests.
 
 ## Verification
 
-- 175 backend regression tests, 44 DynamoDB Local tests, 33 frontend Node
+- 175 backend regression tests, 44 DynamoDB Local tests, 35 frontend Node
   tests, eight fixture tests, and six shared contract tests passed. Lint,
   TypeScript and the production build passed. Vite reported a bundle-size
   warning for Three.js. The frozen OpenAPI file, generated
@@ -35,6 +35,23 @@ access the API grants. The client rejects mutations before sending requests.
   An authenticated MFA session was outside this run.
 - No AWS configuration, deployment or record changes were made. Local
   screenshots, ignored environment files and compiled assets stay local.
+
+## Volunteer and map issue checks
+
+- The donor dashboard now links to Volunteer Applications. A synthetic
+  submission used a `DEMO-` contact, a valid Delhi coordinate, and fictional
+  verification and licence references. The first attempt showed a useful
+  document error, and an out-of-range coordinate showed a latitude error.
+  The corrected application received `APP-D001`, appeared in the admin queue,
+  and was approved with that same application ID in the isolated browser demo.
+- The synthetic baseline has 170 distinct centre, shelter and volunteer
+  coordinates around Delhi. A far-away valid point can widen the previous
+  fit enough to visually compress the local records. The map now keeps the
+  regional view, offers Fit all records for outliers, and groups overlapping
+  points into numbered markers. Selecting a group reveals each record.
+  Active delivery markers remain individually selectable. A mobile browser
+  check showed 171 positioned records as 18 markers, verified access to
+  individual records, and recorded zero external requests or browser errors.
 
 ## Local review
 

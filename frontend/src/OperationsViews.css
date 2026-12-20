@@ -34,6 +34,10 @@
 .map-marker:focus-visible .map-hit, .map-marker[aria-pressed=true] .map-hit {
   stroke: #142638; stroke-dasharray: 3 2;
 }
+.map-cluster { fill: #285765; }
+.map-cluster text { fill: #fffdf7; stroke: none; font-weight: 700; font-size: 13px; pointer-events: none; }
+.map-nearby { display: grid; gap: 4px; max-height: 230px; overflow-y: auto; }
+.map-nearby button { text-align: left; }
 .map-centre { fill: #285765; }
 .map-shelter { fill: #55724c; }
 .map-volunteer { fill: #6b537e; }

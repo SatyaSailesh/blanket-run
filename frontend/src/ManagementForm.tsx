@@ -74,7 +74,12 @@ export function ManagementForm<T, R>({children, action, parse, send, receipt, bl
     {again && <button type="button" onClick={() => setResult(undefined)}>{again}</button>}
   </div>
 
-  return <form className="management-form" onSubmit={submit}>
+  return <form className="management-form" onSubmit={submit} onInvalid={event => {
+    const input = event.target
+    if (!(input instanceof HTMLInputElement || input instanceof HTMLSelectElement || input instanceof HTMLTextAreaElement)) return
+    const name = input.labels?.[0]?.firstChild?.textContent?.trim()
+    setError(name ? name + ': ' + input.validationMessage : input.validationMessage)
+  }}>
     {error && <p role="alert">{error}</p>}
     {busy && <p className="action-progress" role="status">Saving…</p>}
     <fieldset disabled={busy || retry} aria-label={action}>

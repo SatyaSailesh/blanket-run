@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readDemo } from './mock/fixtures.ts'
-import { deliveryCounts, donationCounts, projectMap, routeSegments, snapshotCounts, validCoordinate } from './src/operationsData.ts'
+import { deliveryCounts, donationCounts, groupMapMarkers, projectMap, regionalPoints, routeSegments, snapshotCounts, validCoordinate } from './src/operationsData.ts'
 
 test('coordinates are bounded and bad points never connect disjoint route segments', () => {
   const a = {latitude:28, longitude:76}
@@ -17,6 +17,30 @@ test('coordinates are bounded and bad points never connect disjoint route segmen
   const [bx,by] = project(b)
   assert.ok(ax < bx && ay > by && ax >= 0 && bx <= 800 && ay <= 500 && by >= 0)
   assert.deepEqual(projectMap([a])(a),[400,250])
+})
+
+test('regional fit keeps the Delhi network readable in the presence of an isolated valid point', async () => {
+  const {centres,shelters,volunteers} = await readDemo('getMap')
+  const positions = [...centres,...shelters,...volunteers].map(row => row.location)
+  const distant = {latitude:19.076,longitude:72.878}
+  const points = [...positions,distant]
+  assert.equal(positions.length,170)
+  assert.deepEqual(regionalPoints(points),positions)
+  const regional = projectMap(regionalPoints(points))
+  const full = projectMap(points)
+  const span = project => Math.max(...positions.map(point => project(point)[1])) -
+    Math.min(...positions.map(point => project(point)[1]))
+  assert.ok(span(regional) > span(full) * 10)
+  assert.ok(regional(distant)[1] > 500)
+  assert.ok(full(distant)[1] <= 500)
+})
+
+test('nearby and identical coordinates account for every record and separate when zoomed', () => {
+  const at = (id,x,y) => ({id,location:{latitude:y,longitude:x}})
+  const markers = [at('a',0,0),at('b',3,3),at('c',0,0),at('d',80,0),at('e',10,0)]
+  const project = ({longitude,latitude}) => [longitude,latitude]
+  assert.deepEqual(groupMapMarkers(markers,project,1).map(group => group.members.map(m => m.id)),[['a','b','c','e'],['d']])
+  assert.deepEqual(groupMapMarkers(markers,project,8).map(group => group.members.map(m => m.id)),[['a','b','c'],['d'],['e']])
 })
 
 test('dataset chart counts use complete snapshots and keep unscored separate', async () => {

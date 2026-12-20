@@ -40,6 +40,39 @@ export function projectMap(points: Coordinate[]) {
     [400 + (longitude - midLon) * correction * scale, 250 - (latitude - midLat) * scale]
 }
 
+// Keep an isolated point from collapsing the default network view. Records
+// outside the regional fit stay selectable, and Fit all includes them.
+export function regionalPoints(points: Coordinate[]) {
+  if (points.length < 8) return points
+  function limits(key: keyof Coordinate) {
+    const values = points.map(point => point[key]).sort((a, b) => a - b)
+    const low = values[Math.floor((values.length - 1) / 4)]
+    const high = values[Math.ceil((values.length - 1) * 3 / 4)]
+    const padding = Math.max(0.05, 3 * (high - low))
+    return [low - padding, high + padding] as const
+  }
+  const [south, north] = limits('latitude')
+  const [west, east] = limits('longitude')
+  const region = points.filter(({latitude,longitude}) =>
+    latitude >= south && latitude <= north && longitude >= west && longitude <= east)
+  return region.length >= points.length * 0.8 ? region : points
+}
+
+export function groupMapMarkers<T extends {location: Coordinate}>(
+  markers: T[], project: ReturnType<typeof projectMap>, zoom: number,
+) {
+  const groups: {x: number, y: number, members: T[]}[] = []
+  // Coordinates are in the SVG viewBox. Marker hit targets do not grow with zoom.
+  const separation = 34 / zoom
+  for (const marker of markers) {
+    const [x, y] = project(marker.location)
+    const group = groups.find(other => Math.hypot(other.x - x, other.y - y) < separation)
+    if (group) group.members.push(marker)
+    else groups.push({x, y, members: [marker]})
+  }
+  return groups
+}
+
 export const deliveryStatuses = [
   'pending_acceptance', 'reserved', 'en_route_pickup', 'in_transit',
   'handover_pending', 'delivered', 'cancelled', 'expired',
