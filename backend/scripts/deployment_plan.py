@@ -56,11 +56,7 @@ def plan():
                transactional=True),
         tables("DeleteItem", "UniqueContacts", transactional=True),
     ]
-    api = policy(
-        "api", *business, tables("GetItem", "Users"),
-        {"Effect": "Allow", "Action": ["geo-routes:CalculateRoutes"],
-         "Resource": f"arn:aws:geo-routes:{REGION}::provider/default"},
-    )
+    api = policy("api", *business, tables("GetItem", "Users"))
     expiry = policy(
         "expiry", tables("Scan", "Reservations"), tables("GetItem", RESOURCES + " Idempotency"),
         tables("UpdateItem", RESOURCES, transactional=True),
@@ -79,6 +75,7 @@ def plan():
     verify = policy("verify", importer["Statement"][0], tables("GetItem", "Centres Deliveries"))
     # Local profile permissions for a dedicated synthetic stack only.
     development = policy("development", *business)
+    cognito_development = policy("cognito_development", *business, tables("GetItem", "Users"))
     race = policy(
         "race", tables("Scan", " ".join(k for k in KEYS if k != "Users")),
         dict(tables("Scan", "Users"), Condition={"StringEquals": {"dynamodb:Select": "COUNT"}}),
@@ -92,7 +89,8 @@ def plan():
         "handlers": {name: "backend.app.aws_runtime." + name + "_handler"
                      for name in ("api", "expiry", "weather")},
         "iam": {"api": api, "expiry": expiry, "weather": weather, "import": importer,
-                "metadata": metadata, "verify": verify, "development": development, "race": race},
+                "metadata": metadata, "verify": verify, "development": development,
+                "cognito_development": cognito_development, "race": race},
         "http_api": {
             "payloadFormatVersion": "2.0", "stage": "$default", "routes": routes,
             "jwt": {"issuer": "https://cognito-idp.<region>.amazonaws.com/<pool-id>",

@@ -139,6 +139,7 @@ this preparation attaches a policy.
 | Import | `import` permits scans outside Users and transactional puts for seed rows and audit markers. Revoke it after verification. |
 | Read-only verification | `verify` permits scans outside Users and point reads for smoke checks. It can access private synthetic fields. Restrict this to trusted operators. |
 | Development API | `development` allows the business reads and transactional writes plus standalone conflict audits. No Cognito Users access or Amazon Location grant. |
+| Step 6 development API | `cognito_development` adds only `GetItem` on Users to the business policy. Review [Cognito configuration](COGNITO.md) before switching. |
 | Isolated tests | `race` grants test fixture writes, reservations, read checks and a count-only Users scan on a dedicated race prefix. Never grant it on development tables. |
 
 DynamoDB checks the underlying item actions for
@@ -224,6 +225,7 @@ $env:AWS_REGION = $region
 $env:AWS_EXPECTED_ACCOUNT_ID = $account
 $env:TABLE_PREFIX = $prefix
 $env:APP_ENV = "development"
+$env:AUTH_MODE = "local"
 $env:DATA_MODE = "synthetic"
 $env:ROUTING_MODE = "simulated"
 $env:REPOSITORY_BACKEND = "dynamodb"

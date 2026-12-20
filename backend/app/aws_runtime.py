@@ -11,14 +11,13 @@ import httpx
 from botocore.config import Config
 from mangum import Mangum
 
-from .cognito import CognitoIdentityProvider
 from .config import Settings, synthetic_prefix
 from .dynamo_repository import DynamoRepository
 from .errors import error_response
 from .factory import create_app
 from .jobs import ScheduledJobs
 from .reservations import expire_due
-from .routing import AmazonLocationRouting, limit_routes
+from .routing import limit_routes
 from .weather import OpenMeteo
 
 
@@ -51,17 +50,12 @@ def storage(session, prefix):
 
 
 def build_api(session):
-    settings, prefix, region = configuration()
+    settings, prefix, _ = configuration()
     if (not settings.cors_origins or any(not origin.startswith("https://") for origin in settings.cors_origins)
-            or settings.routing_mode != "amazon_location"):
-        raise ValueError("Require explicit HTTPS origins and Amazon Location routing")
+            or settings.auth_mode != "cognito" or settings.routing_mode != "simulated"):
+        raise ValueError("Require explicit HTTPS origins, Cognito and synthetic simulated routing")
     repository = storage(session, prefix)
-    identity = CognitoIdentityProvider(
-        region, required("COGNITO_USER_POOL_ID"), required("COGNITO_CLIENT_ID"),
-        required("COGNITO_SCOPE"), lambda sub: repository.lookup("Users", sub),
-    )
-    app = create_app(settings, repository=repository, identity_provider=identity,
-                     routing_provider=AmazonLocationRouting.from_session(session))
+    app = create_app(settings, repository=repository)
     return Mangum(app, lifespan="off")
 
 

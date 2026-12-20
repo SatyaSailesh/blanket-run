@@ -26,7 +26,8 @@ from backend.tests.reservation_cases import example
 ENV = dict(APP_ENV="production", DATA_MODE="synthetic", AWS_REGION="ap-south-1",
            COGNITO_USER_POOL_ID="ap-south-1_Example", COGNITO_CLIENT_ID="exampleClient",
            COGNITO_SCOPE="blanket-run/access", TABLE_PREFIX="review-synthetic",
-           CORS_ORIGINS="https://demo.example.invalid", ROUTING_MODE="amazon_location")
+           AUTH_MODE="cognito", REPOSITORY_BACKEND="dynamodb",
+           CORS_ORIGINS="https://demo.example.invalid", ROUTING_MODE="simulated")
 
 
 class DeploymentTests(unittest.TestCase):
@@ -38,8 +39,11 @@ class DeploymentTests(unittest.TestCase):
         env = patch.dict(os.environ, ENV, clear=True)
         env.start()
         self.addCleanup(env.stop)
-        self.row = {"role": {"S": "volunteer"}, "entity_id": {"S": "V001"}, "approved": {"BOOL": True}}
-        self.lookup = Mock(return_value=self.row)
+        self.row = {"role": {"S": "volunteer"}, "entity_id": {"S": "V001"}, "approved": {"BOOL": True},
+                    "user_id": {"S": "operator"}, "issuer": {"S": "https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_Example"}}
+        self.volunteer = {"volunteer_id": {"S": "V001"}, "verification_status": {"S": "approved"},
+                          "private": {"S": "{}"}}
+        self.lookup = Mock(side_effect=lambda table, key: self.row if table == "Users" else self.volunteer)
         self.auth = CognitoIdentityProvider(
             ENV["AWS_REGION"], ENV["COGNITO_USER_POOL_ID"], ENV["COGNITO_CLIENT_ID"],
             ENV["COGNITO_SCOPE"], self.lookup,
@@ -58,13 +62,16 @@ class DeploymentTests(unittest.TestCase):
         token = self.token()
         user = self.auth.authenticate(token)
         self.assertEqual((user.sub, user.role, user.entity_id), ("operator", "volunteer", "V001"))
-        self.lookup.assert_called_once_with("operator")
+        self.assertEqual([c.args for c in self.lookup.call_args_list], [("Users", "operator"), ("Volunteers", "V001")])
         self.row.pop("entity_id")
-        self.assertIsNone(self.auth.authenticate(token))
+        with self.assertRaisesRegex(RuleViolation, "Forbidden"):
+            self.auth.authenticate(token)
         self.row.update(role={"S": "admin"}, approved={"BOOL": False})
-        self.assertIsNone(self.auth.authenticate(token))
-        self.lookup.return_value = None
-        self.assertIsNone(self.auth.authenticate(token))
+        with self.assertRaisesRegex(RuleViolation, "Forbidden"):
+            self.auth.authenticate(token)
+        self.row = None
+        with self.assertRaisesRegex(RuleViolation, "Forbidden"):
+            self.auth.authenticate(token)
 
     def test_wrong_use_issuer_scope_client_expiry_and_signature_rejected(self):
         for claims in ({"token_use": "id"}, {"iss": "other"}, {"scope": "unrelated"},
@@ -82,7 +89,8 @@ class DeploymentTests(unittest.TestCase):
 
     def test_unsafe_lambda_settings_fail_closed(self):
         for key, value in {
-            "APP_ENV": "development", "ROUTING_MODE": "simulated", "AWS_PROFILE": "personal",
+            "APP_ENV": "development", "ROUTING_MODE": "amazon_location", "AWS_PROFILE": "personal",
+            "AUTH_MODE": "disabled", "REPOSITORY_BACKEND": "sqlite",
             "COGNITO_USER_POOL_ID": "wrong", "CORS_ORIGINS": "http://localhost:5173",
             "LOCAL_JWT_SECRET": secrets.token_urlsafe(32), "AWS_ENDPOINT_URL": "http://localhost",
             "TABLE_PREFIX": "operational", "COGNITO_CLIENT_ID": "", "COGNITO_SCOPE": "",
@@ -102,7 +110,9 @@ class DeploymentTests(unittest.TestCase):
         session = Mock()
         dynamo, routes = Mock(), Mock()
         session.client.side_effect = lambda name, **kw: {"dynamodb": dynamo, "geo-routes": routes}[name]
-        dynamo.get_item.return_value = {"Item": self.row}
+        dynamo.get_item.side_effect = lambda **kw: {
+            "Item": self.row if kw["TableName"].endswith("-Users") else self.volunteer,
+        }
         dynamo.scan.return_value = {"Items": []}
         app = runtime.build_api(session)
         ctx = Mock()
@@ -125,7 +135,10 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(response["headers"]["cache-control"], "no-store")
         self.assertEqual(response["headers"]["access-control-allow-origin"], ENV["CORS_ORIGINS"])
         dynamo.scan.assert_called_once_with(TableName="review-synthetic-Deliveries", ConsistentRead=True)
-        self.assertEqual(dynamo.get_item.call_args.kwargs["TableName"], "review-synthetic-Users")
+        self.assertEqual([c.kwargs["TableName"] for c in dynamo.get_item.call_args_list],
+                         ["review-synthetic-Users", "review-synthetic-Volunteers"] * 2)
+        self.assertTrue(all(c.kwargs["ConsistentRead"] for c in dynamo.get_item.call_args_list))
+        self.assertEqual([c.args[0] for c in session.client.call_args_list], ["dynamodb"])
         self.assertEqual(get("/api/v1/map", authorization="a,b")["statusCode"], 422)
         routes.calculate_routes.assert_not_called()
 

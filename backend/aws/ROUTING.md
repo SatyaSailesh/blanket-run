@@ -57,8 +57,8 @@ The statement below is for review only.
 }
 ```
 
-The existing [deployment plan](../scripts/deployment_plan.py) already includes
-this action for the API role. A matching STS identity alone cannot confirm
+The Step 6 [deployment plan](../scripts/deployment_plan.py) excludes
+this action while routing remains simulated. A matching STS identity alone cannot confirm
 effective access. No IAM changes are part of this step.
 
 The [Routes pricing guide](https://docs.aws.amazon.com/location/latest/developerguide/routes-pricing.html)

@@ -62,7 +62,8 @@ class DynamoIntegration(unittest.TestCase):
     def test_settings_and_repository_use_explicit_profile_without_implicit_seeding(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):
             path = Path(directory, ".env")
-            path.write_text(f"AWS_PROFILE={PROFILE}\nAWS_REGION={REGION}\nTABLE_PREFIX={PREFIX}\n"
+            path.write_text("APP_ENV=development\nAUTH_MODE=local\n"
+                            f"AWS_PROFILE={PROFILE}\nAWS_REGION={REGION}\nTABLE_PREFIX={PREFIX}\n"
                             f"AWS_EXPECTED_ACCOUNT_ID={ACCOUNT}\nLOCAL_JWT_SECRET={secrets.token_hex(32)}\n",
                             encoding="utf-8")
             self.assertEqual(Settings.load(path).repository_backend, "sqlite")
@@ -81,7 +82,7 @@ class DynamoIntegration(unittest.TestCase):
         for prefix, env in [("test-synthetic", "development"), (PREFIX, "production"),
                             ("jobs-race-synthetic", "development")]:
             with self.assertRaises(ValueError):
-                create_app(Settings(app_env=env, repository_backend="dynamodb", table_prefix=prefix,
+                create_app(Settings(app_env=env, auth_mode="local", repository_backend="dynamodb", table_prefix=prefix,
                                     local_jwt_secret=secrets.token_hex(32), aws_profile=PROFILE,
                                     aws_region=REGION, aws_expected_account=ACCOUNT))
         for args in (("", REGION, ACCOUNT, PREFIX), (PROFILE, "", ACCOUNT, PREFIX),

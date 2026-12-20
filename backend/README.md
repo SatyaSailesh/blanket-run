@@ -1,4 +1,17 @@
-# Blanket Run backend · Phase 5A
+# Blanket Run backend · Step 6
+
+The [Cognito runbook and frontend handoff](aws/COGNITO.md) cover the
+offline-tested integration and isolated CloudFormation proposal. Live
+provisioning and user onboarding require separate approval. Keep routing
+simulated. No identity resource is created by starting FastAPI.
+
+**Existing installations** must explicitly select authentication. For the
+previous synthetic JWT workflow, set `APP_ENV=development` and
+`AUTH_MODE=local` in the ignored `backend/.env` or in each local PowerShell
+session. A signing secret alone no longer enables login. Without a mode the
+default SQLite app denies protected calls and the development DynamoDB
+adapter refuses startup. Use `AUTH_MODE=cognito` with a configured DynamoDB
+directory and no local signing secret for the approved Cognito workflow.
 
 The [integration review and measured benchmark](READINESS.md) summarize the
 local results and limitations. The [AWS deployment runbook](DEPLOYMENT.md)
@@ -25,7 +38,7 @@ uses its execution role and a separate requirements lock. Keep
 `REPOSITORY_BACKEND=sqlite` for normal local testing. For an approved isolated
 stack only, `REPOSITORY_BACKEND=dynamodb` also requires `AWS_PROFILE`,
 `AWS_REGION`, `AWS_EXPECTED_ACCOUNT_ID`, `TABLE_PREFIX` ending in
-`-dev-synthetic` and a local signing secret. The profile and region alone
+`-dev-synthetic` and explicit authentication. The profile and region alone
 never select remote storage. The SQLite-only code, weather and expiry commands
 refuse to run with DynamoDB selected.
 
@@ -37,7 +50,8 @@ python -m venv backend/.venv
 if (-not (Test-Path -LiteralPath .\backend\.env)) {
     $key = .\backend\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
     if ($LASTEXITCODE -ne 0) { throw "Key generation failed" }
-    "LOCAL_JWT_SECRET=$key" | Out-File -FilePath .\backend\.env -Encoding ascii -NoClobber
+    @("APP_ENV=development", "AUTH_MODE=local", "LOCAL_JWT_SECRET=$key") |
+        Out-File -FilePath .\backend\.env -Encoding ascii -NoClobber
     Remove-Variable -Name key
 }
 ```
@@ -46,7 +60,8 @@ If you use uv, the equivalent environment and installation commands are
 `uv venv --python 3.12 backend/.venv` and
 `uv pip install --python backend/.venv/Scripts/python.exe -r backend/requirements-dev.txt`.
 Run the key generation block above once. If `backend/.env` already exists, keep
-its contents and add a random `LOCAL_JWT_SECRET` of at least 32 bytes.
+its contents. For local JWTs only, configure the two settings above and
+a random `LOCAL_JWT_SECRET` of at least 32 bytes.
 
 ## Generate and seed
 
@@ -90,7 +105,7 @@ fresh dashboard shows 3,460 unmet blankets. Emergency exercises reference
 historical deliveries and include both pickup stages and unavailable backups.
 They have no effect on live counters. Weather and routes in the seed are simulated.
 
-## Launch and check access
+## Launch and check access with local JWTs
 
 ```powershell
 .\backend\.venv\Scripts\python.exe -m backend.app.dev_token admin
@@ -135,7 +150,7 @@ To test scope, replace `admin` in the token command with `centre C001`,
 `shelter S001`, `volunteer V001`, or `donor`. The lists include contacts and
 coordinates, so a role and matching entity ID are both required for owner access.
 Missing or invalid tokens return 401. Errors include `code`, `message` and `request_id`.
-For self-registration, use a new scoped ID such as `shelter S-NEW` or
+For local JWT registration tests, use a new scoped ID such as `shelter S-NEW` or
 `volunteer V-NEW`. Other applicant roles get a generated volunteer ID on approval.
 Use unique fictional contacts and `DEMO-` document identifiers only. A vehicle
 requires positive capacity and a dummy licence. No vehicle requires zero
@@ -143,8 +158,8 @@ capacity and unavailable status. The API never returns document references.
 
 Process variables override `backend/.env`. The defaults are `APP_ENV=development`,
 `DATA_MODE=synthetic` and `CORS_ORIGINS=http://localhost:5173`. Use comma-separated
-exact origins without trailing slashes. The local issuer and verifier are disabled
-outside development or without a key. The server only initializes SQLite in
+exact origins without trailing slashes. The local issuer and verifier require
+development, explicit local mode and a key. The server only initializes SQLite in
 development. Operational mode is unsupported. No AWS services are required.
 
 ## Receipt and retry check
@@ -452,7 +467,8 @@ targets each item. A conditional failure rolls back the entire task.
 Before deployment, coordinate table initialization, IAM, identity verification,
 item-size checks for large route geometries, indexes for listing and expiry,
 and a scheduler calling `expire_due(repository, utc_now)`. Inject
-`DynamoRepository(client, prefix)` and the identity provider into `create_app`.
+`DynamoRepository(client, prefix)` into `create_app`. Cognito mode builds
+the verifier from settings and the repository's strongly consistent lookup.
 Development uses a named profile and Lambda uses its execution role. Both
 require a reviewed code change after the [routing rollout checks](aws/ROUTING.md)
 and separate approval before any live application routing.

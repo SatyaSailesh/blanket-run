@@ -23,6 +23,8 @@ from backend.app.repositories import RuleViolation
 from backend.app.security import AUDIENCE, ISSUER
 from backend.tests.reservation_cases import ReservationCases
 from backend.tests.retention_cases import RetentionCases
+from backend.tests.cognito_support import OfflinePool
+from backend.tests.test_phase2 import example as api_example
 from backend.tests.lifecycle_cases import LifecycleCases, SHELTER
 from backend.tests.weather_cases import WeatherCases
 from backend.tests.integration_flow import DonationToReceipt
@@ -165,7 +167,7 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, Do
         seed = generate()
         import_or_verify(self.repo, seed, apply=True)
         settings = Settings(repository_backend="dynamodb", table_prefix="test-dev-synthetic",
-                            local_jwt_secret=secrets.token_hex(32))
+                            auth_mode="local", local_jwt_secret=secrets.token_hex(32))
         now = int(time.time())
         token = jwt.encode(dict(sub="operator", role="admin", iss=ISSUER, aud=AUDIENCE, iat=now,
                                 exp=now + 120), settings.local_jwt_secret, algorithm="HS256")
@@ -189,6 +191,80 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, Do
         self.assertEqual(reconcile(self.repo, seed)["accepted"], 6007)
         with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
             import_or_verify(self.repo, seed, apply=True)
+
+    def test_cognito_scopes_donor_ownership_and_volunteer_promotion(self):
+        """Local-only directory provisioning and simulated dispatch on the original 17 tables."""
+        self.assertTrue(self.client.meta.endpoint_url.startswith("http://127.0.0.1:"))
+        self.load(stocks=(100, 50), capacities=(50, 50), requests=(30, 20))
+        pool = OfflinePool()
+        app = create_app(pool.settings, repository=self.repo)
+        users = self.repo.table("Users")
+
+        def grant(sub, role, entity=None):
+            self.client.put_item(TableName=users, Item=pool.binding(role, entity, sub))
+
+        async def verify():
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                         base_url="http://localhost/api/v1/") as api:
+                async def call(sub, path, body=None, status=200, *, key=None):
+                    token = pool.token(sub, role="admin", entity_id="V0", **{"cognito:groups": ["admin"]})
+                    headers = {"Authorization": "Bearer " + token}
+                    if body is None and key is None:
+                        response = await api.get(path, headers=headers)
+                    else:
+                        headers["Idempotency-Key"] = key or secrets.token_hex(12)
+                        response = await api.post(path, json=body, headers=headers)
+                    self.assertEqual(response.status_code, status, (sub, path))
+                    return response.json()
+
+                await call("applicant", "dashboard", status=403)
+                self.assertEqual(self.client.scan(TableName=users)["Count"], 0)
+                grant("operator", "admin")
+                grant("applicant", "donor")
+                grant("other", "donor")
+                for i in (0, 1):
+                    grant(f"facility{i}", "centre", f"C{i}")
+                    grant(f"recipient{i}", "shelter", f"S{i}")
+                    grant(f"driver{i}", "volunteer", f"V{i}")
+                self.assertEqual(len(await call("operator", "volunteers")), 2)
+                await call("applicant", "volunteers", status=403)
+                gift = await call("applicant", "donations", {"centre_id": "C0", "donor_name": "Test", "quantity": 2})
+                self.assertEqual(await call("other", "donations"), [])
+                self.assertEqual(await call("applicant", "donations"), [gift])
+                self.assertEqual(await call("facility1", "donations"), [])
+                self.assertEqual(await call("facility0", "donations"), [gift])
+                await call("facility1", "donations/" + gift["donation_id"] + "/verify",
+                           {"accepted_quantity": 2}, 403)
+                self.assertEqual([r["request_id"] for r in await call("recipient0", "requests")], ["R0"])
+                await call("recipient1", "requests", api_example("createRequest", shelter_id="S0"), 403)
+                preview = await call("operator", "allocations", {"request_id": "R0"})
+                task, = (await call("operator", "allocations/approve", {"plan_id": preview["plan_id"]}))["deliveries"]
+                self.assertEqual(task["route"]["source"], "simulated")
+                self.assertEqual(task["volunteer_id"], "V0")
+                path = "deliveries/" + task["delivery_id"]
+                await call("driver1", path + "/claim", status=403, key="claim")
+                self.assertEqual(await call("driver1", "deliveries"), [])
+                self.assertEqual(await call("recipient1", "deliveries"), [])
+                self.assertEqual((await call("driver0", path + "/claim", key="claim"))["status"], "reserved")
+                self.assertEqual((await call("operator", "dashboard"))["reserved_blankets"], 30)
+
+                application = await call("applicant", "volunteers/apply", api_example("applyVolunteer"))
+                self.assertEqual(application["status"], "pending_verification")
+                review = "volunteer-applications/" + application["application_id"] + "/review"
+                await call("applicant", review, api_example("reviewApplication"), 403)
+                await call("operator", review, api_example("reviewApplication"))
+                await call("applicant", "deliveries", status=403)
+                added, = [v for v in await call("operator", "volunteers") if v["volunteer_id"] not in {"V0", "V1"}]
+                grant("other", "volunteer", added["volunteer_id"])
+                await call("other", "deliveries", status=403)
+                grant("applicant", "volunteer", added["volunteer_id"])
+                self.assertEqual(await call("applicant", "deliveries"), [])
+                self.assertFalse(self.repo.route_storage)
+                self.assertEqual(self.client.scan(TableName=users)["Count"], 9)
+
+        with patch("urllib.request.build_opener", return_value=pool.transport):
+            asyncio.run(verify())
+        pool.transport.open.assert_called_once()
 
     def test_condition_failing_mid_transaction_creates_no_partial_state(self):
         self.load()

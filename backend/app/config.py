@@ -17,6 +17,15 @@ def synthetic_prefix(value: str) -> bool:
     return len(value) <= 61 and re.fullmatch(r"[a-z][a-z0-9-]+-synthetic", value) is not None
 
 
+def cognito_issuer(region: str, pool: str, client: str, scope: str) -> str:
+    if (not re.fullmatch(r"[a-z]{2}-[a-z]+-[0-9]+", region)
+            or not re.fullmatch(re.escape(region) + r"_[A-Za-z0-9]+", pool)
+            or not re.fullmatch(r"[A-Za-z0-9]{1,128}", client)
+            or scope != "blanket-run/access"):
+        raise ValueError("Invalid regional Cognito pool, client or API scope")
+    return f"https://cognito-idp.{region}.amazonaws.com/{pool}"
+
+
 class WeatherPolicy(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 
@@ -38,7 +47,11 @@ class Settings:
     app_env: str = "development"
     data_mode: str = "synthetic"
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
+    auth_mode: str = "disabled"
     local_jwt_secret: str = field(default="", repr=False)
+    cognito_user_pool_id: str = ""
+    cognito_client_id: str = ""
+    cognito_scope: str = ""
     database_path: Path = BACKEND / ".local" / "blanket-run.sqlite3"
     priority: PriorityPolicy = field(default_factory=PriorityPolicy)
     weather: WeatherPolicy = field(default_factory=WeatherPolicy)
@@ -57,6 +70,19 @@ class Settings:
     table_prefix: str = ""
 
     def __post_init__(self) -> None:
+        if self.auth_mode not in {"disabled", "local", "cognito"}:
+            raise ValueError("AUTH_MODE must be disabled, local or cognito")
+        if self.auth_mode == "local":
+            if self.app_env != "development" or len(self.local_jwt_secret.strip().encode()) < 32:
+                raise ValueError("Local authentication requires development and a 32-byte secret")
+            if self.cognito_user_pool_id or self.cognito_client_id or self.cognito_scope:
+                raise ValueError("Do not mix Cognito configuration with local authentication")
+        if self.auth_mode == "cognito":
+            if self.local_jwt_secret or self.repository_backend != "dynamodb":
+                raise ValueError("Cognito requires DynamoDB and no local signing secret")
+            if self.routing_mode != "simulated":
+                raise ValueError("Cognito rollout requires simulated routing")
+            cognito_issuer(self.aws_region, self.cognito_user_pool_id, self.cognito_client_id, self.cognito_scope)
         if self.repository_backend not in {"sqlite", "dynamodb"}:
             raise ValueError("REPOSITORY_BACKEND must be sqlite or dynamodb")
         if self.plan_seconds <= 0 or self.reservation_seconds <= 0:
@@ -97,11 +123,19 @@ class Settings:
     def load(cls, env_file: Path | None = BACKEND / ".env") -> "Settings":
         env = {**(dotenv_values(env_file) if env_file else {}), **os.environ}
         origins = env.get("CORS_ORIGINS", "http://localhost:5173") or ""
+        if env.get("AUTH_MODE") == "local" and env.get("APP_ENV") != "development":
+            raise ValueError("Set APP_ENV=development explicitly for local authentication")
+        if env.get("COGNITO_CLIENT_SECRET"):
+            raise ValueError("This application requires a public Cognito client")
         return cls(
             app_env=env.get("APP_ENV", "development"),
             data_mode=env.get("DATA_MODE", "synthetic"),
             cors_origins=tuple(origin.strip() for origin in origins.split(",")),
             local_jwt_secret=env.get("LOCAL_JWT_SECRET") or "",
+            auth_mode=env.get("AUTH_MODE", "disabled"),
+            cognito_user_pool_id=env.get("COGNITO_USER_POOL_ID") or "",
+            cognito_client_id=env.get("COGNITO_CLIENT_ID") or "",
+            cognito_scope=env.get("COGNITO_SCOPE") or "",
             database_path=BACKEND / (env.get("LOCAL_DB_PATH") or ".local/blanket-run.sqlite3"),
             priority=PriorityPolicy.model_validate_json(env.get("PRIORITY_POLICY") or "{}"),
             weather=WeatherPolicy.model_validate_json(env.get("WEATHER_POLICY") or "{}"),

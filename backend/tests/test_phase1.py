@@ -29,7 +29,7 @@ ORIGIN = "http://localhost:5173"
 class PhaseOneTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.key = secrets.token_urlsafe(32)
-        self.app = create_app(Settings(local_jwt_secret=self.key), repository=LocalRepository())
+        self.app = create_app(Settings(auth_mode="local", local_jwt_secret=self.key), repository=LocalRepository())
         self.client = httpx.AsyncClient(
             transport=httpx.ASGITransport(app=self.app, raise_app_exceptions=False),
             base_url="http://localhost:8000/api/v1/",

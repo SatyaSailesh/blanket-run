@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from .allocation import Allocator
 from .api import VERSION, router
+from .cognito import CognitoIdentityProvider
 from .dispatch_api import router as dispatch_router
 from .config import Settings
 from .delivery_api import router as delivery_router
@@ -12,7 +13,7 @@ from .errors import ApiCORS, error_response, register_errors
 from .management import router as management_router
 from .repositories import LocalRepository, Repository, WritableRepository
 from .routing import AmazonLocationRouting, JourneyCache, RoutingProvider, SimulatedRouting, limit_routes
-from .security import IdentityProvider, LocalIdentityProvider
+from .security import DisabledIdentityProvider, IdentityProvider, LocalIdentityProvider
 
 
 def create_app(
@@ -25,11 +26,15 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings.load()
     development = settings.app_env == "development"
-    if not development and isinstance(identity_provider, LocalIdentityProvider):
-        raise ValueError("Local tokens are disabled outside development")
-    if not development and isinstance(repository, WritableRepository):
-        if identity_provider is None or routing_provider is None or isinstance(routing_provider, SimulatedRouting):
-            raise ValueError("Explicit production identity and road routing providers required")
+    if isinstance(identity_provider, LocalIdentityProvider) and settings.auth_mode != "local":
+        raise ValueError("Local tokens require explicit local authentication")
+    if not development and isinstance(repository, WritableRepository) and settings.auth_mode != "cognito":
+        raise ValueError("Deployed applications require Cognito")
+    if settings.auth_mode == "cognito":
+        if identity_provider is not None or routing_provider is not None:
+            raise ValueError("Cognito mode owns the identity and simulated routing providers")
+        if not development and repository is None:
+            raise ValueError("Use the dedicated Lambda handler with execution-role storage")
     if development and settings.routing_mode == "amazon_location" and routing_provider is None:
         routing_provider = AmazonLocationRouting.from_profile(
             settings.aws_profile, settings.aws_region, settings.aws_expected_account,
@@ -37,7 +42,7 @@ def create_app(
     app = FastAPI(
         title="Blanket Run API",
         version=VERSION,
-        description="Synthetic local data. Authorize with a development JWT. Reuse the same "
+        description="Synthetic data. Authorize with a bearer access token. Reuse the same "
                     "Idempotency-Key only when retrying the same action.",
         redirect_slashes=False,
         openapi_url="/openapi.json" if development else None,
@@ -57,11 +62,19 @@ def create_app(
             # Never seed a persistent database implicitly outside local development.
             repository = LocalRepository()
     app.state.repository = repository
-    app.state.identity_provider = (
-        identity_provider
-        if identity_provider is not None
-        else LocalIdentityProvider.from_settings(settings)
-    )
+    if settings.auth_mode == "cognito":
+        from .dynamo_repository import DynamoRepository
+
+        if not isinstance(repository, DynamoRepository):
+            raise ValueError("Cognito requires the DynamoDB Users directory")
+        identity_provider = CognitoIdentityProvider(
+            settings.aws_region, settings.cognito_user_pool_id, settings.cognito_client_id,
+            settings.cognito_scope, repository.lookup,
+        )
+    elif identity_provider is None:
+        identity_provider = (LocalIdentityProvider.from_settings(settings)
+                             if settings.auth_mode == "local" else DisabledIdentityProvider())
+    app.state.identity_provider = identity_provider
 
     @app.middleware("http")
     async def private_response(request, call_next):

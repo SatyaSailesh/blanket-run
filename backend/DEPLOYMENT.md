@@ -115,7 +115,8 @@ physical stock, current custody and confirmed receipts against audit events.
 
 ## 3. Identity and configuration
 
-Create a public Cognito app client without a client secret. Use authorization
+Review the [Step 6 Cognito runbook](aws/COGNITO.md) and its separate template
+before provisioning. Create a public Cognito app client without a client secret. Use authorization
 code flow with PKCE, approved HTTPS callbacks and sign-out URLs, a resource
 server scope `blanket-run/access`, short token lifetimes and MFA for privileged
 operators. Require administrator review for role and ownership assignments.
@@ -125,7 +126,8 @@ Use the standard regional issuer. Resource-bound tokens with another audience
 require a separately reviewed configuration change.
 
 Provision each Users row through an independent trusted administrative path.
-Its string `user_id` equals the verified Cognito `sub`. Its `approved` value
+Its string `user_id` equals the verified Cognito `sub`. Its string `issuer`
+must equal the exact configured regional issuer URL. Its `approved` value
 is a DynamoDB Boolean. Its `role` is one of `admin`, `centre`, `shelter`,
 `volunteer` or `donor`. A centre, shelter or volunteer requires an exact string
 `entity_id`. Confirm that the intended facility or volunteer owns that ID.
@@ -137,13 +139,14 @@ See [Cognito token verification](https://docs.aws.amazon.com/cognito/latest/deve
 | Setting | Value and function |
 | --- | --- |
 | `APP_ENV` | `production` on all three functions |
+| `AUTH_MODE`, `REPOSITORY_BACKEND` | `cognito`, `dynamodb` on the API |
 | `DATA_MODE` | `synthetic` on all three |
 | `AWS_REGION` | Supplied by the Lambda runtime, matching the pool and tables |
 | `TABLE_PREFIX` | Identical approved prefix, for example `review-synthetic` |
 | `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID` | Regional pool and public client ID on API |
 | `COGNITO_SCOPE` | `blanket-run/access` on API |
 | `CORS_ORIGINS` | Exact comma-separated HTTPS origins, no trailing slash, on API |
-| `ROUTING_MODE`, `ROUTING_FALLBACK`, `ROUTE_CALL_LIMIT` | After approval, `amazon_location`, `disabled` and an explicit limit of 1–100 per API request |
+| `ROUTING_MODE`, `ROUTING_FALLBACK` | `simulated`, `disabled` for Step 6 |
 | `WEATHER_MODE` | `open_meteo` on the weather function only after approval |
 | `PLAN_SECONDS`, `RESERVATION_SECONDS` | Default 300 and 900 on API |
 | `PRIORITY_POLICY`, `WEATHER_POLICY` | Optional reviewed JSON policy overrides from the README |
@@ -168,8 +171,7 @@ staging smoke test. Keep the temporary import role independent of the functions.
 
 - The API can read approved Users records and transactionally modify business
   data. It can only update an existing verification challenge. It cannot issue
-  one or administer Users. Grant `geo-routes:CalculateRoutes` only on the
-  regional default provider. See [Amazon Location Routes permissions](https://docs.aws.amazon.com/service-authorization/latest/reference/list_geo-routes.html).
+  one or administer Users. The Step 6 plan excludes paid routing permissions.
 - Expiry scans Reservations and updates only linked holds, deliveries, centres,
   shelters, requests and volunteers. Weather scans Shelters and writes forecasts
   and cache records. Both need audit and idempotency access.
@@ -217,8 +219,8 @@ Check VPC egress and NAT charges before adding network components.
    Expiry accepts `{}`. Configure bounded retries, failure alarms and an approved
    dead-letter destination before activation. See [Scheduler execution roles](https://docs.aws.amazon.com/scheduler/latest/UserGuide/setting-up.html)
    and [target input attributes](https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-schedule-context-attributes.html).
-5. The API integrates Amazon Location through an injected Boto3 `geo-routes`
-   client using a centre or handover waypoint. Real cache hits retain their
+5. Step 6 uses the simulated routing provider. A future Amazon Location rollout
+   would use a centre or handover waypoint. Real cache hits retain their
    original calculation timestamp. There is no automatic simulated fallback.
    The Step 5B application guard prevents paid SDK sends. Keep it in place.
    The [routing rollout checks](aws/ROUTING.md) require provider and overlay
