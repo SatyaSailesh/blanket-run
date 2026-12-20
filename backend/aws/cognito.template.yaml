@@ -25,7 +25,7 @@ Resources:
     UpdateReplacePolicy: Retain
     Properties:
       UserPoolName: blanket-run-dev-synthetic
-      UserPoolTier: LITE
+      UserPoolTier: ESSENTIALS
       IssuerConfiguration:
         Type: ORIGINAL
       DeletionProtection: ACTIVE

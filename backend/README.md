@@ -1,8 +1,8 @@
 # Blanket Run backend · Step 6
 
 The [Cognito runbook and frontend handoff](aws/COGNITO.md) cover the
-offline-tested integration and isolated CloudFormation proposal. Live
-provisioning and user onboarding require separate approval. Keep routing
+Essentials development stack, refresh-token rotation and backend verification.
+User onboarding and directory grants require separate approval. Keep routing
 simulated. No identity resource is created by starting FastAPI.
 
 **Existing installations** must explicitly select authentication. For the

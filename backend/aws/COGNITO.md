@@ -1,9 +1,9 @@
 # Step 6 | Cognito backend and browser handoff
 
-**Offline proposal.** No pool, client, domain, identities, grants or directory
-rows were created in AWS. The previously seeded development database remains
-outside these tests. Keep routing in `simulated` mode. There is no live
-activation step in the application or test suite.
+**Step 6A development infrastructure.** The Sydney stack uses an Essentials
+pool. The recovery created no users or directory grants. Application activation
+and onboarding require separate approval. Keep routing in `simulated` mode.
+The test suite uses offline authentication fixtures.
 
 ## Architecture and decisions
 
@@ -14,7 +14,7 @@ identity pool, new DynamoDB tables or changes to the 17-table data stack.
 
 | Resource | Purpose |
 |---|---|
-| UserPool | Lite, original regional issuer, case-insensitive email sign-in, verified email recovery, invitations only, required software-token MFA, deletion protection and retention on stack removal or replacement |
+| UserPool | Essentials, original regional issuer, case-insensitive email sign-in, verified email recovery, invitations only, required software-token MFA, deletion protection and retention on stack removal or replacement |
 | BrowserClient | Public client without a secret, authorization code grant, exactly one callback and logout URL, 10-minute access and ID tokens, one-day refresh token lifetime and rotation with five seconds of retry grace |
 | ApiScope | Resource server `blanket-run` with scope `access` |
 | HostedDomain | Cognito prefix domain, classic hosted UI version 1, unique lowercase hexadecimal suffix |
@@ -30,7 +30,14 @@ role attributes or automatic user-directory writes.
 [public client configuration](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpoolclient.html),
 [hosted domain versions](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-cognito-userpooldomain.html)
 and [TOTP setup](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html)
-describe the proposed settings.
+describe the configured settings.
+
+[Refresh-token rotation requires Essentials or Plus](https://aws.amazon.com/about-aws/whats-new/2025/04/amazon-cognito-refresh-token-rotation/).
+Keep the browser client on the OAuth token endpoint for refresh. The
+`ALLOW_REFRESH_TOKEN_AUTH` flow conflicts with rotation and is enabled by
+default if `ExplicitAuthFlows` is omitted. Run the template tests before
+deployment. CloudFormation validation alone accepted the incompatible Lite
+configuration that failed during client creation.
 
 ### Token and role checks
 
@@ -95,7 +102,7 @@ previous role, entity and approval state, record the reviewer and action in
 the administrative audit trail, then verify the new mapping consistently.
 No grant-management endpoint is added. With zero grants all signed-in accounts
 receive 403. Each approved binding is an additional record beyond the original
-1,286 seeded items. No such change is part of the offline implementation.
+1,286 seeded items. No such change was made during infrastructure recovery.
 
 ## Frontend integration handoff
 
@@ -104,8 +111,12 @@ The browser uses the Cognito hosted UI directly. The existing
 frontend branch can receive a function returning the current access token.
 The frontend owner should connect all reads and future writes through the
 centralized client. The existing API has no login, refresh, registration,
-role lookup or `/me` operation. Do not invent any. Public values to provide
-after the stack is approved are listed below.
+role lookup or `/me` operation. Do not invent any. Read the public values
+from the existing stack without creating a new change set.
+
+```powershell
+aws cloudformation describe-stacks --profile blanket-run --region ap-southeast-2 --stack-name blanket-run-dev-synthetic-cognito --query 'Stacks[0].Outputs[].{Name:OutputKey,Value:OutputValue}' --output table
+```
 
 | Frontend setting | Source |
 |---|---|
@@ -160,21 +171,22 @@ The [Cognito pricing page](https://aws.amazon.com/cognito/pricing/) lists
 10,000 direct or social monthly active users per eligible account or
 organization on Lite or Essentials. Assuming the allowance is unused,
 100 direct pilot users would cost an estimated **USD 0 per month** in
-Cognito MAU charges. At the published illustrative Lite rate of USD 0.0055
-per additional user, 1,000 billable users would cost about **USD 5.50**.
+Cognito MAU charges. At the Sydney Essentials rate of USD 0.015
+per additional user, 1,000 billable users would cost about **USD 15**.
 Check current Sydney rates and shared allowance before execution. These are
 estimates before taxes and credits. Default Cognito email has sending limits.
 No SMS, custom domain, custom sender, machine credentials or Plus features
 are proposed. DynamoDB reads, future Gateway or Lambda traffic, logging and
 external email services can add cost. Expect one strongly consistent Users
 read per verified request and one more for volunteers, in addition to the
-business reads. Polling volume matters. Step 6 incurred no live AWS usage.
+business reads. Polling volume matters. An empty Free Tier usage response
+does not establish the remaining shared allowance.
 
 Review [Cognito IAM actions](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncognitouserpools.html)
 and the offline [policy renderer](../scripts/deployment_plan.py).
 Do not change IAM as part of this review.
 
-- Operator access for the proposed stack includes STS identity verification,
+- Operator access for the development stack includes STS identity verification,
   CloudFormation ValidateTemplate, CreateChangeSet, DescribeChangeSet,
   DescribeStacks, DescribeStackEvents, ListStackResources and GetTemplate.
   Execution and termination protection require separate approval for
@@ -214,9 +226,30 @@ uvx --offline cfn-lint -r ap-southeast-2 -t backend/aws/cognito.template.yaml
 .\backend\.venv\Scripts\python.exe -B -m backend.scripts.export_fixtures --check
 ```
 
-### Future deployment commands | approval required
+### Recovering a retained pool
 
-Do not run the following commands during offline development. Confirm the
+For Step 6A, the failed stack reached `ROLLBACK_COMPLETE`. The domain and
+scope had rolled back, the client failed to create and the protected pool
+was retained. Before any cleanup, verify the exact failed stack ID, template,
+resource states and pool ownership. Check users, clients, domains, grants and
+other dependencies. Obtain explicit approval for any deletion.
+
+1. To reuse the stack name, remove only the approved failed stack after
+   confirming the pool is `DELETE_SKIPPED` with `DeletionPolicy: Retain`.
+   Verify that the pool survives with deletion protection active.
+2. [Import the pool by UserPoolId](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/import-resources-manually.html)
+   as `UserPool` using a pool-only template matching its live settings.
+   Review the single import and wait for `IMPORT_COMPLETE`.
+3. Update only `UserPoolTier` to `ESSENTIALS` in place. Reject replacements.
+   Verify the same pool ID, MFA, invite policy and tier before adding clients.
+4. Apply the full template as an update. Expect only three additions, each
+   reaching `CREATE_COMPLETE`. The imported stack ends in `UPDATE_COMPLETE`.
+   Verify termination protection, public outputs and hosted login. An
+   anonymous S256 redirect check cannot verify a token exchange or refresh.
+
+### New stack only | approval required
+
+Skip these creation commands for the recovered development stack. Confirm the
 approved account ID independently. Confirm the exact callback and sign-out
 origins with the frontend owner. The default HTTP localhost origin is for
 loopback development only. Require an exact HTTPS deployment origin otherwise.

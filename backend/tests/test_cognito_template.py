@@ -1,4 +1,4 @@
-"""Check the isolated CloudFormation proposal and SDK shapes without creating clients."""
+"""Check the isolated CloudFormation template and SDK shapes without creating clients."""
 
 import json
 import re
@@ -10,6 +10,18 @@ from botocore.validate import validate_parameters
 
 from backend.app.config import BACKEND
 from backend.scripts.deployment_plan import plan
+
+
+def check_rotation_compatibility(pool, client):
+    """CloudFormation and SDK shape checks miss these cross-resource constraints."""
+    if client.get("RefreshTokenRotation", {}).get("Feature") != "ENABLED":
+        return
+    if pool.get("UserPoolTier") not in {"ESSENTIALS", "PLUS"}:
+        raise ValueError("Refresh-token rotation requires Essentials or Plus")
+    # Omitting ExplicitAuthFlows enables ALLOW_REFRESH_TOKEN_AUTH by default.
+    flows = client.get("ExplicitAuthFlows")
+    if not flows or "ALLOW_REFRESH_TOKEN_AUTH" in flows:
+        raise ValueError("Rotation requires explicitly excluding ALLOW_REFRESH_TOKEN_AUTH")
 
 
 class CognitoTemplate(unittest.TestCase):
@@ -33,8 +45,30 @@ class CognitoTemplate(unittest.TestCase):
         self.assertEqual(self.pool["EnabledMfas"], ["SOFTWARE_TOKEN_MFA"])
         self.assertEqual(self.pool["MfaConfiguration"], "ON")
         self.assertEqual(self.pool["AutoVerifiedAttributes"], ["email"])
-        self.assertEqual(self.pool["UserPoolTier"], "LITE")
+        self.assertEqual(self.pool["UserPoolTier"], "ESSENTIALS")
         self.assertEqual(self.resources["HostedDomain"]["Properties"]["ManagedLoginVersion"], 1)
+
+    def test_rotation_is_supported_by_the_deployed_tier_and_auth_flows(self):
+        self.assertEqual(self.client["UserPoolId"], {"Ref": "UserPool"})
+        self.assertEqual(self.client["RefreshTokenRotation"], {
+            "Feature": "ENABLED", "RetryGracePeriodSeconds": 5,
+        })
+        check_rotation_compatibility(self.pool, self.client)
+
+    def test_reject_lite_with_rotation_even_when_sdk_shapes_are_valid(self):
+        with self.assertRaisesRegex(ValueError, "Essentials or Plus"):
+            check_rotation_compatibility({**self.pool, "UserPoolTier": "LITE"}, self.client)
+
+    def test_reject_explicit_or_default_refresh_auth_with_rotation(self):
+        for flows in (None, ["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]):
+            with self.subTest(flows=flows):
+                client = self.client.copy()
+                if flows is None:
+                    client.pop("ExplicitAuthFlows")
+                else:
+                    client["ExplicitAuthFlows"] = flows
+                with self.assertRaisesRegex(ValueError, "ALLOW_REFRESH_TOKEN_AUTH"):
+                    check_rotation_compatibility(self.pool, client)
 
     def test_public_code_client_and_gateway_agree_on_scope(self):
         client = self.client
@@ -44,8 +78,7 @@ class CognitoTemplate(unittest.TestCase):
         self.assertEqual(client["SupportedIdentityProviders"], ["COGNITO"])
         self.assertEqual(client["WriteAttributes"], ["email"])
         self.assertTrue(client["EnableTokenRevocation"])
-        self.assertEqual(client["RefreshTokenRotation"]["Feature"], "ENABLED")
-        self.assertNotIn("ALLOW_REFRESH_TOKEN_AUTH", client["ExplicitAuthFlows"])
+        self.assertEqual(client["ExplicitAuthFlows"], ["ALLOW_USER_SRP_AUTH"])
         self.assertEqual((client["AccessTokenValidity"], client["TokenValidityUnits"]["AccessToken"]), (10, "minutes"))
         api = self.resources["ApiScope"]["Properties"]
         scope = api["Identifier"] + "/" + api["Scopes"][0]["ScopeName"]
