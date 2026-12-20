@@ -325,9 +325,12 @@ The template supplies separate Lambda roles from the existing permission
 plan, confined to the development table ARNs and dedicated log groups.
 Scheduler can invoke only the expiry alias and deliver failures to its SQS
 queue. Each function has a published version and a `live` alias. The API
-starts at 512 MiB, 28 seconds and five concurrent invocations. Its stage
+starts at 512 MiB and 28 seconds. Its stage
 limits traffic to 10 requests per second with a burst of 20. The expiry
-worker starts at 256 MiB, 60 seconds and one concurrent invocation.
+worker starts at 256 MiB and 60 seconds. Both functions use the shared
+concurrency pool under the Sydney account quota of 10. Gateway rate and
+burst limits remain in place. Monitor Lambda throttles and adjust polling
+during authorized rollout if needed.
 
 Gateway access logs record the request ID, status, integration status and
 latency. They omit paths, headers, bodies, query strings and network identities.
@@ -345,9 +348,9 @@ and [Scheduler failure handling](https://docs.aws.amazon.com/scheduler/latest/Us
 The approval checkpoint comes before upload or change-set creation. Confirm
 the independently approved account ID with STS, the exact Sydney stack
 names, the 17 active table definitions and ledger, retained Cognito IDs and
-admin mapping. No hosted frontend URL is needed. Verify pre-existing artifact bucket
-ownership, Sydney location, public-access block, encryption and versioning.
-The bucket and its permissions are prerequisites for the deployment window.
+admin mapping. No hosted frontend URL is needed. Use the
+[artifact bucket runbook](aws/ARTIFACTS.md) before preparing the serverless
+change set. The retained bucket is a separate Sydney stack.
 
 Use `blanket-run-dev-synthetic-serverless` as the new stack name. Set
 `$artifactBucket`, `$poolId`, `$clientId` and `$expectedAccount`
@@ -454,7 +457,8 @@ Enable expiry only after checking live role permissions and the failure
 queue, the scan duration for the expected table size and retry handling.
 It runs once a minute. Scheduler delivery and Lambda execution each have
 one retry and a 120-second event age limit. A 60-second worker timeout
-and single worker concurrency keep overlap bounded. Alert on failure
+keeps individual runs bounded. A later schedule activation must review
+overlap in the shared concurrency pool. Alert on failure
 backlog, throttling and overdue active reservations. Review the ledger
 before retrying any failed or timed-out job. The next scheduled invocation
 can process still-eligible holds with the same safety checks.

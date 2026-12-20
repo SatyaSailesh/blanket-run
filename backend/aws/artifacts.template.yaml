@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: BLANKET RUN private Sydney deployment artifacts only
+Rules:
+  SydneyOnly:
+    Assertions:
+      - Assert:
+          Fn::Equals:
+            - Ref: AWS::Region
+            - ap-southeast-2
+        AssertDescription: The artifact bucket must share the Sydney Lambda region
+Resources:
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: blanket-run-dev-synthetic-artifacts-3da13f52fd9366ce
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      Tags:
+        - Key: Project
+          Value: blanket-run
+        - Key: Purpose
+          Value: deployment-artifacts
+  ArtifactBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Bucket:
+        Ref: ArtifactBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - Fn::GetAtt: [ArtifactBucket, Arn]
+              - Fn::Sub: '${ArtifactBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+          - Sid: RequireCreateOnlyReleaseUploads
+            Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource:
+              Fn::Sub: '${ArtifactBucket.Arn}/blanket-run/releases/*'
+            Condition:
+              StringNotEquals:
+                's3:if-none-match': '*'
+          - Sid: PreserveRollbackArtifacts
+            Effect: Deny
+            Principal: '*'
+            Action: [s3:DeleteObject, s3:DeleteObjectVersion]
+            Resource:
+              Fn::Sub: '${ArtifactBucket.Arn}/blanket-run/releases/*'
+Outputs:
+  ArtifactBucketName:
+    Value:
+      Ref: ArtifactBucket

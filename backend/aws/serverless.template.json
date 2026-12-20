@@ -389,7 +389,6 @@
         },
         "MemorySize": 512,
         "Timeout": 28,
-        "ReservedConcurrentExecutions": 5,
         "Environment": {
           "Variables": {
             "APP_ENV": "production",
@@ -620,7 +619,6 @@
         },
         "MemorySize": 256,
         "Timeout": 60,
-        "ReservedConcurrentExecutions": 1,
         "Environment": {
           "Variables": {
             "APP_ENV": "production",
