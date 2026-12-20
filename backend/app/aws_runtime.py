@@ -1,6 +1,7 @@
 """Explicit deployment adapters. Importing this module performs no I/O."""
 
 import json
+import logging
 import os
 import re
 from datetime import datetime, timezone
@@ -11,7 +12,7 @@ import httpx
 from botocore.config import Config
 from mangum import Mangum
 
-from .config import Settings, synthetic_prefix
+from .config import LOCAL_FRONTEND_ORIGIN, Settings, synthetic_prefix
 from .dynamo_repository import DynamoRepository
 from .errors import error_response
 from .factory import create_app
@@ -19,6 +20,8 @@ from .jobs import ScheduledJobs
 from .reservations import expire_due
 from .routing import limit_routes
 from .weather import OpenMeteo
+
+logger = logging.getLogger(__name__)
 
 
 def required(name):
@@ -51,11 +54,15 @@ def storage(session, prefix):
 
 def build_api(session):
     settings, prefix, _ = configuration()
-    if (not settings.cors_origins or any(not origin.startswith("https://") for origin in settings.cors_origins)
+    if (not settings.cors_origins or any(origin != LOCAL_FRONTEND_ORIGIN and not origin.startswith("https://")
+                                         for origin in settings.cors_origins)
             or settings.auth_mode != "cognito" or settings.routing_mode != "simulated"):
-        raise ValueError("Require explicit HTTPS origins, Cognito and synthetic simulated routing")
+        raise ValueError("Require exact frontend origins, Cognito and synthetic simulated routing")
     repository = storage(session, prefix)
     app = create_app(settings, repository=repository)
+    # Mangum logs the raw path at INFO, including user-supplied path parameters.
+    # Gateway access logs provide request IDs, latency and status instead.
+    logging.getLogger("mangum.http").disabled = True
     return Mangum(app, lifespan="off")
 
 
@@ -97,7 +104,14 @@ def _jobs_storage():
 
 def expiry_handler(event, context):
     _, repository = _jobs_storage()
-    return {"released": len(expire_due(repository, datetime.now(timezone.utc)))}
+    try:
+        released = len(expire_due(repository, datetime.now(timezone.utc)))
+    except Exception:
+        # Preserve async Lambda failure delivery without recording row-level errors.
+        logger.error("Reservation expiry failed")
+        raise RuntimeError("Reservation expiry failed") from None
+    logger.info("Reservation expiry released=%d", released)
+    return {"released": released}
 
 
 def weather_handler(event, context):

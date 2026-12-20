@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .priority import PriorityPolicy
 
 BACKEND = Path(__file__).resolve().parents[1]
+LOCAL_FRONTEND_ORIGIN = "http://localhost:5173"
 FIXTURES = BACKEND.parent / "docs" / "mock-data" / "responses.json"
 
 
@@ -46,7 +47,7 @@ class WeatherPolicy(BaseModel):
 class Settings:
     app_env: str = "development"
     data_mode: str = "synthetic"
-    cors_origins: tuple[str, ...] = ("http://localhost:5173",)
+    cors_origins: tuple[str, ...] = (LOCAL_FRONTEND_ORIGIN,)
     auth_mode: str = "disabled"
     local_jwt_secret: str = field(default="", repr=False)
     cognito_user_pool_id: str = ""

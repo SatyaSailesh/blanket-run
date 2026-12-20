@@ -1,0 +1,1546 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "BLANKET RUN Sydney synthetic API and reservation expiry using existing data and identity",
+  "Parameters": {
+    "ArtifactBucket": {
+      "Type": "String",
+      "AllowedPattern": "[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
+    },
+    "ArtifactKey": {
+      "Type": "String",
+      "AllowedPattern": "blanket-run/releases/[a-f0-9]{64}\\.zip"
+    },
+    "ArtifactVersion": {
+      "Type": "String",
+      "MinLength": 1
+    },
+    "ArtifactSHA256": {
+      "Type": "String",
+      "AllowedPattern": "[A-Za-z0-9+/]{43}="
+    },
+    "CognitoUserPoolId": {
+      "Type": "String",
+      "AllowedPattern": "ap-southeast-2_[A-Za-z0-9]+"
+    },
+    "CognitoClientId": {
+      "Type": "String",
+      "AllowedPattern": "[A-Za-z0-9]+"
+    },
+    "ProductionFrontendOrigin": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "(?:https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+)?",
+      "Description": "Optional exact HTTPS origin added at API Gateway"
+    },
+    "ExpiryState": {
+      "Type": "String",
+      "Default": "DISABLED",
+      "AllowedValues": [
+        "DISABLED",
+        "ENABLED"
+      ]
+    }
+  },
+  "Rules": {
+    "SydneyOnly": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Equals": [
+              {
+                "Ref": "AWS::Region"
+              },
+              "ap-southeast-2"
+            ]
+          },
+          "AssertDescription": "The existing data and Cognito pool are in Sydney"
+        }
+      ]
+    }
+  },
+  "Conditions": {
+    "HasProductionFrontend": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "ProductionFrontendOrigin"
+            },
+            ""
+          ]
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "ExpiryFailures": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 604800
+      }
+    },
+    "ApiLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/blanket-run-dev-synthetic-svc-api",
+        "RetentionInDays": 14
+      }
+    },
+    "ApiRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "api",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Centres"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Shelters"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Volunteers"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Requests"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Deliveries"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Reservations"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Donations"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Applications"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Plans"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-VerificationCodes"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Idempotency"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-UniqueContacts"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:Scan"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Centres"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Shelters"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Volunteers"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Requests"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Deliveries"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Donations"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Applications"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-AuditEvents"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Centres"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Shelters"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Volunteers"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Requests"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Deliveries"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Reservations"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Donations"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Applications"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Plans"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Idempotency"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-UniqueContacts"
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "dynamodb:EnclosingOperation": "TransactWriteItems"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-AuditEvents"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:UpdateItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Centres"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Shelters"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Volunteers"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Requests"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Deliveries"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Reservations"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Donations"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Applications"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Plans"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-VerificationCodes"
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "dynamodb:EnclosingOperation": "TransactWriteItems"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:ConditionCheckItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Centres"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Shelters"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Volunteers"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Requests"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Reservations"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Applications"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Deliveries"
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "dynamodb:EnclosingOperation": "TransactWriteItems"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:DeleteItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-UniqueContacts"
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "dynamodb:EnclosingOperation": "TransactWriteItems"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Users"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/blanket-run-dev-synthetic-svc-api:*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ApiFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "blanket-run-dev-synthetic-svc-api",
+        "Runtime": "python3.12",
+        "Architectures": [
+          "x86_64"
+        ],
+        "Handler": "backend.app.aws_runtime.api_handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "ApiRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucket"
+          },
+          "S3Key": {
+            "Ref": "ArtifactKey"
+          },
+          "S3ObjectVersion": {
+            "Ref": "ArtifactVersion"
+          }
+        },
+        "MemorySize": 512,
+        "Timeout": 28,
+        "ReservedConcurrentExecutions": 5,
+        "Environment": {
+          "Variables": {
+            "APP_ENV": "production",
+            "DATA_MODE": "synthetic",
+            "TABLE_PREFIX": "blanket-run-dev-synthetic",
+            "REPOSITORY_BACKEND": "dynamodb",
+            "ROUTING_MODE": "simulated",
+            "ROUTING_FALLBACK": "disabled",
+            "AUTH_MODE": "cognito",
+            "COGNITO_USER_POOL_ID": {
+              "Ref": "CognitoUserPoolId"
+            },
+            "COGNITO_CLIENT_ID": {
+              "Ref": "CognitoClientId"
+            },
+            "COGNITO_SCOPE": "blanket-run/access",
+            "CORS_ORIGINS": "http://localhost:5173"
+          }
+        },
+        "LoggingConfig": {
+          "LogFormat": "JSON",
+          "ApplicationLogLevel": "INFO",
+          "SystemLogLevel": "WARN",
+          "LogGroup": {
+            "Ref": "ApiLogs"
+          }
+        }
+      }
+    },
+    "ApiVersion": {
+      "Type": "AWS::Lambda::Version",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "ApiFunction"
+        },
+        "CodeSha256": {
+          "Ref": "ArtifactSHA256"
+        },
+        "Description": {
+          "Ref": "ArtifactVersion"
+        }
+      }
+    },
+    "ApiLive": {
+      "Type": "AWS::Lambda::Alias",
+      "Properties": {
+        "Name": "live",
+        "FunctionName": {
+          "Ref": "ApiFunction"
+        },
+        "FunctionVersion": {
+          "Fn::GetAtt": [
+            "ApiVersion",
+            "Version"
+          ]
+        }
+      }
+    },
+    "ExpiryLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/blanket-run-dev-synthetic-svc-expiry",
+        "RetentionInDays": 14
+      }
+    },
+    "ExpiryRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "expiry",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:Scan"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Reservations"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Centres"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Shelters"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Volunteers"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Requests"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Deliveries"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Reservations"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Idempotency"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:UpdateItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Centres"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Shelters"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Volunteers"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Requests"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Deliveries"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Reservations"
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "dynamodb:EnclosingOperation": "TransactWriteItems"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-AuditEvents"
+                    },
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/blanket-run-dev-synthetic-Idempotency"
+                    }
+                  ],
+                  "Condition": {
+                    "StringEquals": {
+                      "dynamodb:EnclosingOperation": "TransactWriteItems"
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/blanket-run-dev-synthetic-svc-expiry:*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "sqs:SendMessage",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "ExpiryFailures",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ExpiryFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": "blanket-run-dev-synthetic-svc-expiry",
+        "Runtime": "python3.12",
+        "Architectures": [
+          "x86_64"
+        ],
+        "Handler": "backend.app.aws_runtime.expiry_handler",
+        "Role": {
+          "Fn::GetAtt": [
+            "ExpiryRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucket"
+          },
+          "S3Key": {
+            "Ref": "ArtifactKey"
+          },
+          "S3ObjectVersion": {
+            "Ref": "ArtifactVersion"
+          }
+        },
+        "MemorySize": 256,
+        "Timeout": 60,
+        "ReservedConcurrentExecutions": 1,
+        "Environment": {
+          "Variables": {
+            "APP_ENV": "production",
+            "DATA_MODE": "synthetic",
+            "TABLE_PREFIX": "blanket-run-dev-synthetic",
+            "REPOSITORY_BACKEND": "dynamodb",
+            "ROUTING_MODE": "simulated",
+            "ROUTING_FALLBACK": "disabled"
+          }
+        },
+        "LoggingConfig": {
+          "LogFormat": "JSON",
+          "ApplicationLogLevel": "INFO",
+          "SystemLogLevel": "WARN",
+          "LogGroup": {
+            "Ref": "ExpiryLogs"
+          }
+        }
+      }
+    },
+    "ExpiryVersion": {
+      "Type": "AWS::Lambda::Version",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "ExpiryFunction"
+        },
+        "CodeSha256": {
+          "Ref": "ArtifactSHA256"
+        },
+        "Description": {
+          "Ref": "ArtifactVersion"
+        }
+      }
+    },
+    "ExpiryLive": {
+      "Type": "AWS::Lambda::Alias",
+      "Properties": {
+        "Name": "live",
+        "FunctionName": {
+          "Ref": "ExpiryFunction"
+        },
+        "FunctionVersion": {
+          "Fn::GetAtt": [
+            "ExpiryVersion",
+            "Version"
+          ]
+        }
+      }
+    },
+    "HttpApi": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {
+        "Name": "blanket-run-dev-synthetic-http",
+        "ProtocolType": "HTTP",
+        "CorsConfiguration": {
+          "AllowOrigins": [
+            "http://localhost:5173",
+            {
+              "Fn::If": [
+                "HasProductionFrontend",
+                {
+                  "Ref": "ProductionFrontendOrigin"
+                },
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
+            }
+          ],
+          "AllowCredentials": false,
+          "AllowMethods": [
+            "GET",
+            "POST",
+            "OPTIONS"
+          ],
+          "AllowHeaders": [
+            "Authorization",
+            "Content-Type",
+            "Idempotency-Key"
+          ],
+          "MaxAge": 300
+        }
+      }
+    },
+    "GatewayLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "RetentionInDays": 14
+      }
+    },
+    "HttpStage": {
+      "Type": "AWS::ApiGatewayV2::Stage",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "StageName": "$default",
+        "AutoDeploy": true,
+        "DefaultRouteSettings": {
+          "ThrottlingBurstLimit": 20,
+          "ThrottlingRateLimit": 10
+        },
+        "AccessLogSettings": {
+          "DestinationArn": {
+            "Fn::GetAtt": [
+              "GatewayLogs",
+              "Arn"
+            ]
+          },
+          "Format": "{\"request_id\":\"$context.requestId\",\"status\":\"$context.status\",\"response_ms\":\"$context.responseLatency\",\"integration_status\":\"$context.integrationStatus\"}"
+        }
+      }
+    },
+    "Jwt": {
+      "Type": "AWS::ApiGatewayV2::Authorizer",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "Name": "CognitoAccessToken",
+        "AuthorizerType": "JWT",
+        "IdentitySource": [
+          "$request.header.Authorization"
+        ],
+        "JwtConfiguration": {
+          "Audience": [
+            {
+              "Ref": "CognitoClientId"
+            }
+          ],
+          "Issuer": {
+            "Fn::Sub": "https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${CognitoUserPoolId}"
+          }
+        }
+      }
+    },
+    "Proxy": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Ref": "ApiLive"
+        },
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 29000
+      }
+    },
+    "GatewayInvoke": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "ApiLive"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceAccount": {
+          "Ref": "AWS::AccountId"
+        },
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/$default/*/api/v1/*"
+        }
+      }
+    },
+    "RouteGetApiV1Health": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/health",
+        "AuthorizationType": "NONE",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        }
+      }
+    },
+    "RouteGetApiV1Dashboard": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/dashboard",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1Centres": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/centres",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1Centres": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/centres",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1Shelters": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/shelters",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1Shelters": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/shelters",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1Volunteers": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/volunteers",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1VolunteersApply": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/volunteers/apply",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1VolunteerApplications": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/volunteer-applications",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1VolunteerApplicationsIdReview": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/volunteer-applications/{id}/review",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1VolunteersIdAvailability": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/volunteers/{id}/availability",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1Donations": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/donations",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1Donations": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/donations",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1DonationsIdVerify": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/donations/{id}/verify",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1Requests": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/requests",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1Requests": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/requests",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1Priorities": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/priorities",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1Allocations": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/allocations",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1AllocationsApprove": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/allocations/approve",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1Deliveries": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/deliveries",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1DeliveriesId": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/deliveries/{id}",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1DeliveriesIdClaim": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/deliveries/{id}/claim",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1DeliveriesIdStart": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/deliveries/{id}/start",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1DeliveriesIdPickup": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/deliveries/{id}/pickup",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1DeliveriesIdLocation": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/deliveries/{id}/location",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1DeliveriesIdComplete": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/deliveries/{id}/complete",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1DeliveriesIdEmergency": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/deliveries/{id}/emergency",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1DeliveriesIdHandover": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/deliveries/{id}/handover",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RoutePostApiV1DeliveriesIdCancel": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /api/v1/deliveries/{id}/cancel",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1Map": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/map",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "RouteGetApiV1Analytics": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /api/v1/analytics",
+        "AuthorizationType": "JWT",
+        "Target": {
+          "Fn::Sub": "integrations/${Proxy}"
+        },
+        "AuthorizerId": {
+          "Ref": "Jwt"
+        },
+        "AuthorizationScopes": [
+          "blanket-run/access"
+        ]
+      }
+    },
+    "ExpiryGroup": {
+      "Type": "AWS::Scheduler::ScheduleGroup",
+      "Properties": {
+        "Name": "blanket-run-dev-synthetic-expiry"
+      }
+    },
+    "SchedulerRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "scheduler.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  },
+                  "aws:SourceArn": {
+                    "Fn::GetAtt": [
+                      "ExpiryGroup",
+                      "Arn"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "InvokeExpiryOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "lambda:InvokeFunction",
+                  "Resource": {
+                    "Ref": "ExpiryLive"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "sqs:SendMessage",
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "ExpiryFailures",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ExpiryAsync": {
+      "Type": "AWS::Lambda::EventInvokeConfig",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "ExpiryFunction"
+        },
+        "Qualifier": "live",
+        "MaximumEventAgeInSeconds": 120,
+        "MaximumRetryAttempts": 1,
+        "DestinationConfig": {
+          "OnFailure": {
+            "Destination": {
+              "Fn::GetAtt": [
+                "ExpiryFailures",
+                "Arn"
+              ]
+            }
+          }
+        }
+      },
+      "DependsOn": "ExpiryLive"
+    },
+    "ExpirySchedule": {
+      "Type": "AWS::Scheduler::Schedule",
+      "Properties": {
+        "Name": "release-pre-pickup-holds",
+        "GroupName": {
+          "Ref": "ExpiryGroup"
+        },
+        "State": {
+          "Ref": "ExpiryState"
+        },
+        "ScheduleExpression": "rate(1 minute)",
+        "FlexibleTimeWindow": {
+          "Mode": "OFF"
+        },
+        "Target": {
+          "Arn": {
+            "Ref": "ExpiryLive"
+          },
+          "RoleArn": {
+            "Fn::GetAtt": [
+              "SchedulerRole",
+              "Arn"
+            ]
+          },
+          "Input": "{}",
+          "RetryPolicy": {
+            "MaximumEventAgeInSeconds": 120,
+            "MaximumRetryAttempts": 1
+          },
+          "DeadLetterConfig": {
+            "Arn": {
+              "Fn::GetAtt": [
+                "ExpiryFailures",
+                "Arn"
+              ]
+            }
+          }
+        }
+      },
+      "DependsOn": "ExpiryAsync"
+    },
+    "ExpiryFailureAlarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/SQS",
+        "MetricName": "ApproximateNumberOfMessagesVisible",
+        "Statistic": "Maximum",
+        "Period": 60,
+        "EvaluationPeriods": 1,
+        "Threshold": 1,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "TreatMissingData": "notBreaching",
+        "Dimensions": [
+          {
+            "Name": "QueueName",
+            "Value": {
+              "Fn::GetAtt": [
+                "ExpiryFailures",
+                "QueueName"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "ApiBaseUrl": {
+      "Value": {
+        "Fn::Sub": "${HttpApi.ApiEndpoint}/api/v1"
+      }
+    },
+    "ApiFunction": {
+      "Value": {
+        "Ref": "ApiLive"
+      }
+    },
+    "ExpiryFunction": {
+      "Value": {
+        "Ref": "ExpiryLive"
+      }
+    },
+    "ExpiryFailureQueue": {
+      "Value": {
+        "Ref": "ExpiryFailures"
+      }
+    }
+  }
+}
