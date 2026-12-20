@@ -189,6 +189,23 @@ class CognitoHTTP(unittest.IsolatedAsyncioTestCase):
         self.db.get_item.assert_not_called()
         self.pool.transport.open.assert_not_called()
 
+    async def test_cognito_self_service_scope_grants_no_application_permissions(self):
+        enrollment = "openid email aws.cognito.signin.user.admin"
+        self.row = self.pool.binding("admin")
+        await self.check(self.pool.token(scope=enrollment), 401, "volunteers")
+        self.db.get_item.assert_not_called()
+        combined = self.pool.token(scope=enrollment + " blanket-run/access", role="admin",
+                                   **{"cognito:groups": ["admin"]})
+        self.row = None
+        await self.check(combined, 403)
+        self.row = self.pool.binding("admin") | {"approved": {"BOOL": False}}
+        await self.check(combined, 403, "volunteers")
+        self.row = self.pool.binding("donor")
+        await self.check(combined, 403, "volunteers")
+        await self.check(combined, 200)
+        self.db.put_item.assert_not_called()
+        self.db.transact_write_items.assert_not_called()
+
     async def test_user_binding_and_revocation_checked_on_every_request(self):
         token = self.pool.token(role="admin", entity_id="V001", **{"cognito:groups": ["admin"], "custom:role": "admin"})
         await self.check(token, 403, "volunteers")

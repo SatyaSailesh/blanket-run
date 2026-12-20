@@ -130,7 +130,32 @@ aws cloudformation describe-stacks --profile blanket-run --region ap-southeast-2
 | `VITE_COGNITO_BASE_URL` | `HostedBaseUrl` output, including HTTPS |
 | `VITE_COGNITO_REDIRECT_URI` | `RedirectUri` output, development example `http://localhost:5173/auth/callback` |
 | `VITE_COGNITO_LOGOUT_URI` | `LogoutUri` output, development example `http://localhost:5173/` |
-| `VITE_COGNITO_SCOPES` | Space-separated `openid email blanket-run/access` |
+| `VITE_COGNITO_SCOPES` | Regular API login uses `openid email blanket-run/access` |
+| `VITE_COGNITO_ENROLLMENT_SCOPES` | Suggested setting for an explicit verification flow, `openid email aws.cognito.signin.user.admin` |
+
+The public client's allowlist includes all four scopes. Request only the
+scopes for the current action. Keep the application session separate from
+the short-lived enrollment session. Start a fresh S256 authorization request
+when the holder chooses verification. Existing tokens do not acquire new
+scopes. Use the same callback and validate state, nonce, subject, issuer,
+client and signatures. Return to regular login after enrollment.
+
+The [Cognito self-service scope](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-define-resource-servers.html)
+allows account management for the signed-in user, including more than email
+verification. It conveys no IAM or BLANKET RUN role. The client can write
+only `email` among the user attributes. The verification session lacks
+`blanket-run/access`, so FastAPI must reject it with 401. Even a token with
+both scopes requires an approved issuer/subject binding and all ordinary
+role and ownership checks. Never use this scope to unlock admin navigation.
+
+For a future SPA verification action, call Cognito directly in Sydney with
+the enrollment **access token**. Check the user's current verified status
+with [GetUser](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_GetUser.html).
+Ask for an explicit click before requesting one email code. Disable duplicate
+submissions and SDK retries. Use a masked input, never a URL parameter,
+and do not store or log the code. Confirm the updated attribute with GetUser
+after verification. Revoke the enrollment refresh token on exit, clear the
+session and sign out. No new BLANKET RUN endpoint is required.
 
 Use the registered development origin `http://localhost:5173`. The callback
 is `/auth/callback` and the sign-out destination is `/` on that origin.
@@ -199,26 +224,59 @@ transaction creates one **inactive** Users mapping per subject and one
 per role to prevent a second assignment. No email addresses belong in these
 records. Never resend invitations automatically, including on timeouts.
 
-1. Each recipient uses their own computer, desktop browser and authenticator.
-   Stop Vite on port 5173, sign out of other demo sessions and use a clean
-   browser profile. Run the standalone [enrollment helper](../scripts/cognito_enroll.py)
-   with Python 3 and the two public arguments below. The domain prefix is
-   the first hostname label in `HostedBaseUrl`. No AWS profile is needed.
+Start with the admin. Have the operator check the result before continuing
+one account at a time with centre C002, shelter S002, volunteer V002 and
+donor. The [enrollment helper](../scripts/cognito_enroll.py) is a standalone
+file. Each recipient uses their own desktop and authenticator. No AWS profile
+or operator credentials are needed. The operator supplies the first hostname
+label of `HostedBaseUrl`, the public `ClientId` and `UserPoolId`.
 
-   ```text
-   python cognito_enroll.py <domain-prefix> <browser-client-id>
-   ```
+Use the backend virtual environment or install the following dependencies
+in a private Python 3 environment. Run the command from the helper's folder
+with the three public placeholders replaced.
 
-2. Check the exact HTTPS hosted domain before entering the invited email
-   and temporary password. Within two days, replace it with a unique password
-   of at least 14 characters including uppercase, lowercase, numbers and symbols.
-   Register the QR code in an authenticator and enter its current verification
-   code only on Cognito. Keep the authenticator entry for subsequent sign-ins.
-3. The loopback listener accepts the matching callback once and redirects to
-   hosted sign-out. It never exchanges the authorization code. Close the tab
-   after returning to localhost. Report only the role and completion status.
-   Never share a callback URL, password, QR image, verification code or token.
-4. The operator must match the original invitation, subject and issuer,
+```text
+python -m pip install "boto3>=1.45.5,<2" "httpx>=0.28,<1" "PyJWT[crypto]>=2.15.1,<3"
+python cognito_enroll.py <domain-prefix> <browser-client-id> --verify-email <user-pool-id>
+```
+
+1. Stop Vite on port 5173, close other demo sessions and use a clean browser
+   profile. Use a real private terminal with no recording, transcript or
+   redirected input. Without `--verify-email`, the original helper completes
+   hosted enrollment and sign-out only. It discards the authorization code.
+2. Confirm the exact HTTPS Cognito hostname. Use the current password if
+   already confirmed. A first-time user replaces the invitation password
+   within two days with a unique password of at least 14 characters including
+   uppercase, lowercase, numbers and symbols. Complete any authenticator
+   QR setup and enter authenticator codes only on Cognito. Avoid sharing the
+   QR or replacing an existing authenticator. If the hosted page cannot finish
+   [TOTP setup](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html),
+   report the screen and error type to the operator. Do not reset or reinvite.
+3. Leave the browser open when it returns to localhost. The helper exchanges
+   the single-use code with PKCE, validates the signed tokens and matches
+   GetUser to the signed-in subject and email. Return to the terminal.
+   Responses are hidden. If email is unverified, enter your own invited
+   email, then type `SEND` to consent to **one** message. Use `USE` to
+   enter an existing valid code without another send. Enter cancels.
+4. Type the **email** code into the hidden prompt. The helper uses
+   [GetUserAttributeVerificationCode](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_GetUserAttributeVerificationCode.html)
+   and [VerifyUserAttribute](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_VerifyUserAttribute.html)
+   for `email` only. Three failed attempts end the session. If a code
+   expires or a request times out, check the inbox first. No automatic
+   resends occur. Already verified addresses skip the send step.
+5. If Cognito still reports no active software factor **and you registered
+   one on Cognito**, type `ENABLE` to opt in to
+   [SetUserMFAPreference](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_SetUserMFAPreference.html)
+   for that existing authenticator. This cannot register a missing device.
+   Otherwise press Enter. The helper rechecks status, attempts refresh-token
+   revocation, then returns the browser through hosted logout. If automatic
+   navigation is blocked after the terminal finishes, open
+   `http://localhost:5173/signout` in that same browser while the helper
+   is running. Close the tab after sign-out. A browser return alone does
+   not prove success.
+6. Report only the role and email/MFA status. Never share a callback URL,
+   password, QR image, verification code, access token or refresh token.
+   The operator must match the original invitation, subject and issuer,
    confirm enabled status, `CONFIRMED`, verified email and enrolled software
    MFA independently in Cognito. A successful redirect alone cannot prove
    enrollment. Keep access disabled if email verification is outstanding.
@@ -228,13 +286,8 @@ records. Never resend invitations automatically, including on timeouts.
 
 Check `email_verified=true` and `SOFTWARE_TOKEN_MFA` in
 [`AdminGetUser`](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminGetUser.html).
-Treat absent attributes as unverified. The deployed browser scopes do not
-include the self-service scope required by
-[`GetUserAttributeVerificationCode`](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_GetUserAttributeVerificationCode.html)
-and [`VerifyUserAttribute`](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_VerifyUserAttribute.html).
-An invited user can be confirmed without a verified address. Escalate a
-missing verification to the operator for an approved mailbox verification
-flow. Never infer verification from a completed password change.
+Treat absent attributes as unverified. Neither helper activates any grant.
+Never infer verification from a completed password change.
 
 ### Interactive operator smoke test
 
@@ -288,6 +341,52 @@ and clear stale permissions on logout or denial. Server ownership checks
 remain authoritative. This operation is absent from v1. Wait for team
 agreement, a shared generator change, regenerated clients and contract
 tests before adding the endpoint or calling it from the frontend.
+
+Proposed response for a scoped account
+
+```json
+{"role": "centre", "entity_id": "C002"}
+```
+
+Require both fields. Use the existing role enum
+`admin | centre | shelter | volunteer | donor`. The entity is null for
+admin and donor, and is the scoped entity ID for centre, shelter and
+volunteer. Use operation ID `getCurrentUser`. Resolve the response on each
+request using the existing verified access token and consistent Users
+lookup. Return the existing Error shape for failures. The GET has no body
+or idempotency key and performs no writes. Add contract fixtures and
+authorization tests for each role, missing and expired tokens, inactive
+grants and unavailable storage when the shared change is approved.
+
+### React session and navigation checklist
+
+1. Populate the documented `VITE_*` settings from the development stack
+   outputs and set `VITE_USE_MOCKS=false`. Request
+   `openid email blanket-run/access` explicitly for each regular login.
+   Use the separate enrollment scope set exclusively for verification.
+2. Use an OIDC library for S256, state and nonce. Route
+   `/auth/callback` to callback processing before opening the dashboard.
+   Keep access and refresh tokens in memory. Restore after a reload with a
+   new hosted authorization request and clear callback parameters from
+   browser history. A session still requires an approved application grant.
+3. Use the centralized API client with one in-flight refresh per session.
+   Replace the refresh token after a successful rotation. Retry a 401 once
+   with the fresh access token and the same idempotency key for a mutation.
+   For 403 show access denied without refreshing. On logout revoke the
+   current refresh token, clear session state and private caches, and redirect
+   through Cognito sign-out. Cancel protected requests on identity change.
+4. Until the proposed operation is approved, start at the shared dashboard
+   and only show role-specific navigation when a trusted display hint is
+   available. The API enforces authorization on every request. Once
+   `getCurrentUser` ships, drive links from its response. Admin sees the
+   administration views, facility and volunteer accounts see their scoped
+   views, and donor sees personal donations. Clear the navigation state on
+   logout, subject change or denied permission.
+
+The isolated DynamoDB Local withdrawal test uses a throwaway donor and
+one signed test access token. It expects 200 before withdrawal, 403 on the
+next request, and 200 after conditional restoration. Live token revocation
+and role authorization are measured separately by the smoke runner.
 
 ## AWS approval checklist
 

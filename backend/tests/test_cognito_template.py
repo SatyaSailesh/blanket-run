@@ -82,7 +82,9 @@ class CognitoTemplate(unittest.TestCase):
         self.assertEqual((client["AccessTokenValidity"], client["TokenValidityUnits"]["AccessToken"]), (10, "minutes"))
         api = self.resources["ApiScope"]["Properties"]
         scope = api["Identifier"] + "/" + api["Scopes"][0]["ScopeName"]
-        self.assertEqual(client["AllowedOAuthScopes"], ["openid", "email", scope])
+        self.assertEqual(client["AllowedOAuthScopes"],
+                         ["openid", "email", scope, "aws.cognito.signin.user.admin"])
+        self.assertEqual(scope, "blanket-run/access")
         self.assertEqual(self.spec["Outputs"]["AccessScope"]["Value"], scope)
         deployment = plan()
         self.assertEqual(deployment["http_api"]["jwt"]["authorizationScopes"], [scope])

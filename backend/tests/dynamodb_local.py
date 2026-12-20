@@ -224,6 +224,45 @@ class LocalDynamoReservations(ReservationCases, LifecycleCases, WeatherCases, Do
                     self.assertIn(f"deliveries/{delivery} {status}", output.getvalue())
         self.assertEqual(self.client.scan(TableName=self.repo.table("AuditEvents"))["Count"], 0)
 
+    def test_grant_withdrawal_and_restore_with_the_same_access_token(self):
+        self.assertTrue(self.client.meta.endpoint_url.startswith("http://127.0.0.1:"))
+        pool = OfflinePool()
+        app = create_app(pool.settings, repository=self.repo)
+        subject = "isolated-donor"
+        original = pool.binding("donor", sub=subject)
+        table = self.repo.table("Users")
+        self.client.put_item(TableName=table, Item=original,
+                             ConditionExpression="attribute_not_exists(user_id)")
+        token = pool.token(subject)
+
+        def update(before, after):
+            self.client.update_item(
+                TableName=table, Key={"user_id": original["user_id"]},
+                UpdateExpression="SET approved = :after",
+                ConditionExpression="approved = :before AND issuer = :issuer AND #role = :role",
+                ExpressionAttributeNames={"#role": "role"},
+                ExpressionAttributeValues={":before": {"BOOL": before}, ":after": {"BOOL": after},
+                                           ":issuer": original["issuer"], ":role": original["role"]},
+            )
+
+        async def verify():
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                         base_url="http://localhost/api/v1/",
+                                         headers={"Authorization": "Bearer " + token}) as api:
+                self.assertEqual((await api.get("dashboard")).status_code, 200)
+                update(True, False)
+                try:
+                    denied = await api.get("dashboard")
+                    self.assertEqual(denied.status_code, 403)
+                    self.assertEqual(denied.json()["code"], "FORBIDDEN")
+                finally:
+                    update(False, True)
+                self.assertEqual((await api.get("dashboard")).status_code, 200)
+
+        with patch("urllib.request.build_opener", return_value=pool.transport):
+            asyncio.run(verify())
+        self.assertEqual(self.repo.lookup("Users", subject), original)
+
     def test_cognito_scopes_donor_ownership_and_volunteer_promotion(self):
         """Local-only directory provisioning and simulated dispatch on the original 17 tables."""
         self.assertTrue(self.client.meta.endpoint_url.startswith("http://127.0.0.1:"))

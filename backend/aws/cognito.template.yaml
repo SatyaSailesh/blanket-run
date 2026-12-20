@@ -75,7 +75,7 @@ Resources:
       SupportedIdentityProviders: [COGNITO]
       AllowedOAuthFlowsUserPoolClient: true
       AllowedOAuthFlows: [code]
-      AllowedOAuthScopes: [openid, email, blanket-run/access]
+      AllowedOAuthScopes: [openid, email, blanket-run/access, aws.cognito.signin.user.admin]
       CallbackURLs:
         - Fn::Sub: '${FrontendOrigin}/auth/callback'
       LogoutURLs:
